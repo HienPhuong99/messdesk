@@ -106,7 +106,7 @@ Trên Windows và Linux, thay ⌘ bằng Ctrl.
 | `⌘+` / `⌘−` / `⌘0` | Phóng to / thu nhỏ / mặc định |
 | `⌘,` | Cài đặt |
 | `⌘/` | Xem tất cả phím tắt |
-| `⌘⇧M` (ở bất kỳ đâu) | Mở hoặc ẩn fMess (Cài đặt › Chung) |
+| `⌘⌥M` (ở bất kỳ đâu) | Mở hoặc ẩn fMess (Cài đặt › Chung) |
 
 ## So với app khác
 

@@ -72,7 +72,7 @@ pub struct Settings {
     /// fMess's own language, "en" or "vi"; none follows the system (i18n.rs).
     pub language: Option<String>,
     /// Keys that show fMess from any app, or hide it when it's in front, as
-    /// the global shortcut plugin reads them ("CmdOrCtrl+Shift+M"); none is off.
+    /// the global shortcut plugin reads them ("CmdOrCtrl+Alt+M"); none is off.
     pub global_shortcut: Option<String>,
 }
 
@@ -323,7 +323,8 @@ pub fn update_settings<R: Runtime>(
         if settings.zoom != previous.zoom {
             let _ = window.set_zoom(settings.zoom);
         }
-        if settings.badge != previous.badge {
+        // The tray's tooltip holds the name and, in the language, the count.
+        if settings.badge != previous.badge || settings.app_name != previous.app_name || language_changed {
             badge::refresh(&window);
         }
         if settings.block_typing != previous.block_typing
@@ -619,8 +620,10 @@ fn startup_flag_disabled(bytes: &[u8]) -> bool {
     bytes.first().is_some_and(|flag| flag & 1 == 1)
 }
 
-/// The Show fMess shortcut a fresh install has: Ctrl+Shift+M, ⌘⇧M on a Mac.
-const DEFAULT_SHORTCUT: &str = "CmdOrCtrl+Shift+M";
+/// The Show fMess shortcut a fresh install has: Ctrl+Alt+M, ⌘⌥M on a Mac.
+/// Not Ctrl+Shift+M: a global shortcut takes the keys from every app, and
+/// Teams (mute), Chrome/Edge (profiles) and VS Code (Problems) use that one.
+const DEFAULT_SHORTCUT: &str = "CmdOrCtrl+Alt+M";
 
 /// Why the shortcut last couldn't be set; none when it was, or is off.
 static SHORTCUT_ERROR: Mutex<Option<String>> = Mutex::new(None);

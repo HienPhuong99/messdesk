@@ -109,7 +109,7 @@ On Windows and Linux, use Ctrl instead of ⌘.
 | `⌘+` / `⌘−` / `⌘0` | Zoom in / out / actual size |
 | `⌘,` | Settings |
 | `⌘/` | Show all shortcuts |
-| `⌘⇧M` (anywhere) | Show or hide fMess (Settings › General) |
+| `⌘⌥M` (anywhere) | Show or hide fMess (Settings › General) |
 
 ## Compared with other apps
 

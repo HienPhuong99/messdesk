@@ -130,8 +130,14 @@
     { capture: true, passive: true },
   );
   document.addEventListener('keydown', (event) => event.key === 'Escape' && closeImageMenu(), { capture: true, passive: true });
-  window.addEventListener('blur', closeImageMenu, { passive: true });
-  window.addEventListener('wheel', closeImageMenu, { capture: true, passive: true });
+  // Closed without a second right-click: the next one on the picture is a first again.
+  const dismissImageMenu = () => {
+    if (!document.getElementById(IMAGE_MENU)) return;
+    closeImageMenu();
+    if (activeContextTarget instanceof HTMLImageElement) activeContextTarget = null;
+  };
+  window.addEventListener('blur', dismissImageMenu, { passive: true });
+  window.addEventListener('wheel', dismissImageMenu, { capture: true, passive: true });
 
   document.addEventListener(
     'contextmenu',

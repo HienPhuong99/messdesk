@@ -51,7 +51,7 @@ Bấm **`Ctrl+/`** trong app để xem toàn bộ phím tắt. Các phím hay d�
 
 | Phím | Chức năng |
 |---|---|
-| `Ctrl+Shift+M` | Mở fMess từ bất kỳ app nào; bấm lần nữa để ẩn (đổi hoặc tắt ở Cài đặt › Chung) |
+| `Ctrl+Alt+M` | Mở fMess từ bất kỳ app nào; bấm lần nữa để ẩn (đổi hoặc tắt ở Cài đặt › Chung) |
 | `Ctrl+K` | Tìm đoạn chat |
 | `Ctrl+N` | Tin nhắn mới |
 | `Ctrl+1` … `Ctrl+9` | Mở đoạn chat thứ 1 … 9 |
@@ -86,7 +86,7 @@ Mở bằng nút **Cài đặt** ở cuối cột trái, hoặc bấm `Ctrl+,`.
 |---|---|
 | Chung › Mở fMess khi đăng nhập máy | Tự mở app khi bật máy. Công tắc này khớp với Task Manager › Startup |
 | Chung › Mở ở chế độ chạy nền | Khi tự mở, app nằm sẵn ở khay hệ thống, không hiện cửa sổ |
-| Chung › Phím tắt mở fMess | Chọn `Ctrl+Shift+M`, `Ctrl+Alt+M`, `Ctrl+Alt+Z` hoặc Tắt. Nếu app khác đang dùng tổ hợp đó, Cài đặt sẽ hiện dòng chữ đỏ báo lỗi |
+| Chung › Phím tắt mở fMess | Mặc định `Ctrl+Alt+M`; đổi sang `Ctrl+Shift+M`, `Ctrl+Alt+Z` hoặc Tắt. Nếu app khác đang dùng tổ hợp đó, Cài đặt sẽ hiện dòng chữ đỏ báo lỗi |
 | Thông báo › Hiện người gửi và nội dung | Tắt đi thì thông báo chỉ ghi "Tin nhắn mới", tiện khi ở văn phòng |
 | Quyền riêng tư › Ẩn trạng thái đang nhập | Người khác không thấy "đang nhập…" khi bạn soạn tin |
 | Quyền riêng tư › Che thông tin nhạy cảm | Che tên, nội dung và ảnh, dùng khi chụp hoặc chia sẻ màn hình |
@@ -101,7 +101,7 @@ Mở bằng nút **Cài đặt** ở cuối cột trái, hoặc bấm `Ctrl+,`.
 | Danh sách chat trắng, không tải | Bấm `Ctrl+R`. App cũng tự tải lại sau khi máy ngủ dậy hoặc có mạng trở lại |
 | Giao diện Zalo bị lệch sau một thời gian | Facebook vừa đổi trang web. Chờ bản cập nhật của app; tạm thời có thể đổi sang theme Messenger gốc |
 | Không có thông báo | Kiểm tra Cài đặt › Thông báo › **Thử thông báo**, và Windows Settings › System › Notifications |
-| `Ctrl+Shift+M` không có tác dụng | Có app khác đang dùng tổ hợp này (ví dụ VS Code). Đổi sang `Ctrl+Alt+M` trong Cài đặt › Chung |
+| `Ctrl+Alt+M` không có tác dụng | Có app khác đang dùng tổ hợp này. Đổi sang tổ hợp khác trong Cài đặt › Chung |
 | Bị đưa ra trang Facebook | App tự quay về trang tin nhắn. Nếu không tự về, bấm `Ctrl+Shift+H` |
 
 ## 9. An toàn tài khoản

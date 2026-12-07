@@ -98,7 +98,7 @@
   withRoot((root) => root.append(cheatSheetStyle));
   const toggleCheatSheet = () => {
     const open = document.getElementById(CHEAT_SHEET);
-    if (open) return open.remove();
+    if (open) return closeCheatSheet(open);
     const keys = (text) => (isMac ? text : text.replace(/[⌘⌃]/g, 'Ctrl+').replace(/⇧/g, 'Shift+'));
     const list = [
       ['⌘K', say('Search chats', 'Tìm kiếm đoạn chat')],
@@ -139,8 +139,19 @@
     }
     box.append(title, table);
     sheet.append(box);
-    sheet.addEventListener('click', (event) => event.target === sheet && sheet.remove());
+    sheet.addEventListener('click', (event) => event.target === sheet && closeCheatSheet(sheet));
+    // Take the focus from the message box, so keys pressed while the sheet is
+    // open don't type in (or Enter send) the draft behind it; give it back on close.
+    cheatSheetReturnFocus = document.activeElement;
+    sheet.tabIndex = -1;
     document.body.append(sheet);
+    sheet.focus();
+  };
+  let cheatSheetReturnFocus = null;
+  const closeCheatSheet = (sheet) => {
+    sheet.remove();
+    cheatSheetReturnFocus?.focus?.();
+    cheatSheetReturnFocus = null;
   };
   window.addEventListener(
     'keydown',
@@ -149,10 +160,10 @@
       if (sheet && event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
-        sheet.remove();
+        closeCheatSheet(sheet);
         return;
       }
-      if ((isMac ? event.metaKey : event.ctrlKey) && !event.altKey && event.code === 'Slash') {
+      if ((isMac ? event.metaKey : event.ctrlKey) && !event.altKey && (event.key === '/' || event.code === 'NumpadDivide')) {
         event.preventDefault();
         event.stopPropagation();
         toggleCheatSheet();
