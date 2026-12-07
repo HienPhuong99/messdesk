@@ -8,6 +8,7 @@ use std::{
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, Runtime, Theme, WebviewWindow};
 use tauri_plugin_autostart::ManagerExt;
+use tauri_plugin_global_shortcut::GlobalShortcutExt;
 
 use crate::{
     badge,
@@ -19,6 +20,9 @@ use crate::{
 
 /// fMess's own preferences. Account settings (active status, sounds, dark
 /// mode) stay in Facebook's Preferences, which sync with the phone app.
+/// A setting missing from the saved file takes its value from `default()`,
+/// while one saved as null stays none: Messenger's own look, once chosen,
+/// isn't replaced by the default theme.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
@@ -45,7 +49,8 @@ pub struct Settings {
     /// Messenger's dark mode as last reported (ENABLED, DISABLED, USE_SYSTEM),
     /// so fMess starts in the right colours before the page has loaded.
     pub messenger_dark_mode: Option<String>,
-    /// The chosen theme (see themes.rs); none shows Messenger as it is.
+    /// The chosen theme (see themes.rs); none shows Messenger as it is. This
+    /// fork starts with Zalo's.
     pub theme: Option<String>,
     /// The app's icon shows the theme's (see icon.rs).
     pub theme_icon: bool,
@@ -66,6 +71,9 @@ pub struct Settings {
     pub pinned_chats: BTreeMap<String, AccountPinnedChats>,
     /// fMess's own language, "en" or "vi"; none follows the system (i18n.rs).
     pub language: Option<String>,
+    /// Keys that show fMess from any app, or hide it when it's in front, as
+    /// the global shortcut plugin reads them ("CmdOrCtrl+Shift+M"); none is off.
+    pub global_shortcut: Option<String>,
 }
 
 /// In CSS pixels. Set by the page (set_pane_widths), not the Settings window.
@@ -184,9 +192,9 @@ impl Default for Settings {
             block_typing: false,
             hide_avatars: false,
             redact_mode: false,
-            spell_check: true,
+            spell_check: false,
             messenger_dark_mode: None,
-            theme: None,
+            theme: Some("zalo".into()),
             theme_icon: true,
             app_name: None,
             font: None,
@@ -195,6 +203,7 @@ impl Default for Settings {
             show_pinned_chats: false,
             pinned_chats: BTreeMap::new(),
             language: None,
+            global_shortcut: Some(DEFAULT_SHORTCUT.into()),
         }
     }
 }
@@ -239,6 +248,8 @@ pub struct SettingsView {
     lang: Lang,
     /// None until the page has read them, or when logged out.
     messenger: Option<MessengerPrefs>,
+    /// Why the Show fMess shortcut couldn't be set (another app has the keys).
+    global_shortcut_error: Option<String>,
 }
 
 pub fn init<R: Runtime>(app: &AppHandle<R>) -> Settings {
@@ -268,7 +279,7 @@ pub fn update_settings<R: Runtime>(
 ) -> Result<SettingsView, String> {
     let previous = current(&app);
     let autostart = app.autolaunch();
-    if autostart.is_enabled().unwrap_or(false) != launch_at_login {
+    if opens_at_login(&app) != launch_at_login {
         let result = if launch_at_login { autostart.enable() } else { autostart.disable() };
         result.map_err(|err| match Lang::from_setting(settings.language.as_deref()) {
             Lang::En => format!("could not change Open at Login: {err}"),
@@ -293,6 +304,9 @@ pub fn update_settings<R: Runtime>(
     }
     if settings.app_name() != previous.app_name() {
         apply_app_name(&app, settings.app_name());
+    }
+    if settings.global_shortcut != previous.global_shortcut {
+        apply_global_shortcut(&app, settings.global_shortcut.as_deref());
     }
     let lang = Lang::from_setting(settings.language.as_deref());
     let language_changed = lang != Lang::from_setting(previous.language.as_deref());
@@ -554,10 +568,73 @@ fn view<R: Runtime>(app: &AppHandle<R>, settings: Settings) -> SettingsView {
     SettingsView {
         lang: Lang::from_setting(settings.language.as_deref()),
         settings,
-        launch_at_login: app.autolaunch().is_enabled().unwrap_or(false),
+        launch_at_login: opens_at_login(app),
         platform: std::env::consts::OS,
         messenger: app.state::<MessengerPrefsState>().0.lock().unwrap().clone(),
+        global_shortcut_error: SHORTCUT_ERROR.lock().unwrap().clone(),
     }
+}
+
+/// Whether fMess opens at login. On Windows, Task Manager › Startup can turn
+/// it off and leave it listed; turning it on here again (enable) marks it
+/// allowed there too.
+fn opens_at_login<R: Runtime>(app: &AppHandle<R>) -> bool {
+    let enabled = app.autolaunch().is_enabled().unwrap_or(false);
+    #[cfg(windows)]
+    let enabled = enabled && !startup_disabled(&app.package_info().name);
+    enabled
+}
+
+/// Whether Task Manager › Startup has turned off the login item `name`, as
+/// the autostart plugin names it. auto-launch guesses this from the time
+/// Task Manager writes, which other tools leave out.
+#[cfg(windows)]
+fn startup_disabled(name: &str) -> bool {
+    use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_BINARY};
+
+    let wide = |text: &str| text.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
+    let key = wide(r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run");
+    let value = wide(name);
+    let mut bytes = [0u8; 64];
+    let mut len = bytes.len() as u32;
+    let status = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            key.as_ptr(),
+            value.as_ptr(),
+            RRF_RT_REG_BINARY,
+            std::ptr::null_mut(),
+            bytes.as_mut_ptr().cast(),
+            &mut len,
+        )
+    };
+    status == 0 && startup_flag_disabled(&bytes[..(len as usize).min(bytes.len())])
+}
+
+/// Task Manager writes 02 and zeros when a login item is on, 03 and the time
+/// it was turned off when it is off: Windows skips the item when the first
+/// byte is odd.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn startup_flag_disabled(bytes: &[u8]) -> bool {
+    bytes.first().is_some_and(|flag| flag & 1 == 1)
+}
+
+/// The Show fMess shortcut a fresh install has: Ctrl+Shift+M, ⌘⇧M on a Mac.
+const DEFAULT_SHORTCUT: &str = "CmdOrCtrl+Shift+M";
+
+/// Why the shortcut last couldn't be set; none when it was, or is off.
+static SHORTCUT_ERROR: Mutex<Option<String>> = Mutex::new(None);
+
+/// Sets the Show fMess shortcut (main.rs handles it), or none. Another app
+/// may hold the keys already: fMess then runs without it and Settings says so.
+pub fn apply_global_shortcut<R: Runtime>(app: &AppHandle<R>, keys: Option<&str>) {
+    let shortcuts = app.global_shortcut();
+    let _ = shortcuts.unregister_all();
+    let error = keys.and_then(|keys| shortcuts.register(keys).err()).map(|err| err.to_string());
+    if let Some(err) = &error {
+        eprintln!("could not set the shortcut {keys:?}: {err}");
+    }
+    *SHORTCUT_ERROR.lock().unwrap() = error;
 }
 
 /// Errors are in the language of the settings being saved: `change` holds
@@ -647,5 +724,32 @@ mod tests {
         let parsed: Settings = serde_json::from_str("{\"zoom\": 1.0}").unwrap();
         assert!(!parsed.show_pinned_chats);
         assert!(parsed.pinned_chats.is_empty());
+    }
+
+    #[test]
+    fn starts_zalo_first_but_keeps_saved_choices() {
+        // A fresh install, or a file from before these settings.
+        let fresh: Settings = serde_json::from_str("{}").unwrap();
+        assert_eq!(fresh.theme.as_deref(), Some("zalo"));
+        assert!(fresh.theme_icon);
+        assert!(!fresh.spell_check);
+        assert_eq!(fresh.language, None);
+        assert_eq!(fresh.global_shortcut.as_deref(), Some(DEFAULT_SHORTCUT));
+
+        // Messenger's look and no shortcut, once chosen and saved, stay so.
+        let chosen = Settings { theme: None, global_shortcut: None, spell_check: true, ..Settings::default() };
+        let saved: Settings = serde_json::from_slice(&serde_json::to_vec(&chosen).unwrap()).unwrap();
+        assert_eq!(saved.theme, None);
+        assert_eq!(saved.global_shortcut, None);
+        assert!(saved.spell_check);
+    }
+
+    #[test]
+    fn reads_task_managers_startup_flag() {
+        assert!(!startup_flag_disabled(&[0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+        assert!(startup_flag_disabled(&[0x03, 0, 0, 0, 0x9a, 0x3b, 0x1e, 0x2c, 0x61, 0x4b, 0xdb, 0x01]));
+        // Off even without the time, which auto-launch goes by.
+        assert!(startup_flag_disabled(&[0x03, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+        assert!(!startup_flag_disabled(&[]));
     }
 }
