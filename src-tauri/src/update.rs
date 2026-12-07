@@ -94,7 +94,7 @@ async fn check<R: Runtime>(app: &AppHandle<R>, asked: bool) {
 /// software): its updates are downloaded for the user to use in its place,
 /// not installed.
 const PORTABLE: bool = option_env!("FMESS_PORTABLE").is_some();
-const PORTABLE_DOWNLOAD: &str = "https://github.com/toanbku/fmess/releases/latest/download/fMess-windows-portable.exe";
+const PORTABLE_DOWNLOAD: &str = "https://github.com/HienPhuong99/fmess/releases/latest/download/fMess-windows-portable.exe";
 
 fn offer<R: Runtime>(app: &AppHandle<R>, update: Update) {
     let lang = i18n::current(app);

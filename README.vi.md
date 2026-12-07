@@ -28,6 +28,28 @@ Messenger.com vào tháng 4/2026; toàn bộ đoạn chat trên web được chu
 facebook.com/messages. fMess đưa đoạn chat trở lại một cửa sổ riêng, mang lại
 trải nghiệm như ứng dụng gốc.
 
+## Bản fork này
+
+Đây là [HienPhuong99/fmess](https://github.com/HienPhuong99/fmess), bản fork của
+[toanbku/fmess](https://github.com/toanbku/fmess) (tác giả Toan Ho), chỉnh cho Windows
+và giao diện kiểu Zalo PC. Những gì khác bản gốc:
+
+- App ID riêng (`io.github.hienphuong99.fmess`): cài được cạnh fMess gốc, không dùng
+  chung cài đặt, đăng nhập hay thông báo. Lần đầu mở sẽ phải đăng nhập lại.
+- Bản cập nhật lấy từ [các bản phát hành của fork này](https://github.com/HienPhuong99/fmess/releases/latest),
+  ký bằng khoá riêng của fork; không bao giờ cài bản cập nhật của bản gốc.
+- Windows: biểu tượng trên thanh tác vụ hiện số đoạn chat chưa đọc (1-9, rồi 9+),
+  chú thích của icon khay hệ thống cũng ghi số đó, và nút trên thanh tác vụ nhấp nháy
+  khi có thông báo tin nhắn mà fMess không ở trên cùng.
+- Windows: Messenger chỉ tải một lần khi mở app, và cửa sổ ẩn xuống khay vẫn chạy
+  bộ hẹn giờ bình thường, để thông báo không bị đến trễ.
+
+Để phát hành, chủ repo thêm secret `TAURI_SIGNING_PRIVATE_KEY` (nội dung file khoá
+riêng để ngoài repo, `D:/Code/fmess-signing/fmess.key`; khoá không có mật khẩu nên
+không cần `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`) trong **Settings → Secrets and
+variables → Actions** của fork trên GitHub, rồi làm theo [Phát hành](#phát-hành).
+Không bao giờ commit khoá đó.
+
 ## Tính năng
 
 - **Thông báo native.** Hiển thị ảnh đại diện người gửi, tên nhóm và trả lời

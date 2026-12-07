@@ -1,11 +1,14 @@
 //! fMess's About panel: the standard macOS one, with credits that link to the
-//! project and its author.
+//! project and its author. This fMess is a fork: the credits link to its own
+//! repository and name the original.
 
 use tauri::{AppHandle, Runtime};
 
 use crate::i18n::{self, Lang};
 
-pub const REPOSITORY: &str = "https://github.com/toanbku/fmess";
+pub const REPOSITORY: &str = "https://github.com/HienPhuong99/fmess";
+/// The fMess this one is forked from.
+const UPSTREAM: (&str, &str) = ("toanbku/fmess", "https://github.com/toanbku/fmess");
 const AUTHOR: (&str, &str) = ("Toan Ho", "https://github.com/toanbku");
 const WEBSITE: &str = "https://fmess.app";
 
@@ -25,7 +28,9 @@ pub fn show<R: Runtime>(app: &AppHandle<R>) {
     let (name, profile) = AUTHOR;
     let site = WEBSITE.trim_start_matches("https://");
     let repo = REPOSITORY.trim_start_matches("https://");
-    let text = format!("{}\n{site} · {repo}", made_by(i18n::current(app), name));
+    let lang = i18n::current(app);
+    let (upstream, upstream_url) = UPSTREAM;
+    let text = format!("{}\n{}\n{site} · {repo}", made_by(lang, name), fork_of(lang, upstream));
     // NSString ranges count UTF-16 units.
     let range_of = |part: &str| {
         let start = text.find(part).expect("part of the text");
@@ -40,7 +45,7 @@ pub fn show<R: Runtime>(app: &AppHandle<R>) {
         // labelColor follows light and dark mode.
         credits.addAttribute_value_range(NSForegroundColorAttributeName, &NSColor::labelColor(), whole);
         credits.addAttribute_value_range(NSParagraphStyleAttributeName, &centred, whole);
-        for (part, link) in [(name, profile), (site, WEBSITE), (repo, REPOSITORY)] {
+        for (part, link) in [(name, profile), (upstream, upstream_url), (site, WEBSITE), (repo, REPOSITORY)] {
             if let Some(url) = NSURL::URLWithString(&NSString::from_str(link)) {
                 credits.addAttribute_value_range(NSLinkAttributeName, &url, range_of(part));
             }
@@ -65,9 +70,10 @@ pub fn show<R: Runtime>(app: &AppHandle<R>) {
         Lang::Vi => format!("Phiên bản {version}"),
     };
     let (name, _) = AUTHOR;
+    let (upstream, _) = UPSTREAM;
     let handle = app.clone();
     app.dialog()
-        .message(format!("{version}\n\n{}\n{WEBSITE}", made_by(lang, name)))
+        .message(format!("{version}\n\n{}\n{}\n{WEBSITE}", made_by(lang, name), fork_of(lang, upstream)))
         .title("fMess")
         .buttons(MessageDialogButtons::OkCancelCustom(
             i18n::pick(lang, "Open GitHub", "Mở GitHub").into(),
@@ -87,5 +93,13 @@ fn made_by(lang: Lang, name: &str) -> String {
     match lang {
         Lang::En => format!("Made with ♥ by {name}"),
         Lang::Vi => format!("Được làm với ♥ bởi {name}"),
+    }
+}
+
+/// The credits' second line, naming the fMess this one is forked from.
+fn fork_of(lang: Lang, upstream: &str) -> String {
+    match lang {
+        Lang::En => format!("This version is a fork of {upstream}"),
+        Lang::Vi => format!("Bản này là fork của {upstream}"),
     }
 }
