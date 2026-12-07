@@ -38,7 +38,9 @@
     // quick reactions, and its buttons are read again.
     for (const group of document.querySelectorAll('.messdesk-quick-reactions')) group.remove();
     quickReactions.at = 0;
+    listButtons.at = 0;
     windowButtons.at = 0;
+    searchBoxSpec.at = 0;
     withRoot((root) => {
       let style = document.getElementById(THEME);
       if (!theme) return style?.remove();

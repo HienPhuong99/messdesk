@@ -159,14 +159,21 @@
     else if (!details) detailsEdge.remove();
     markUi(main, list, log, details);
   };
-  setInterval(syncPanes, 1000);
+  setInterval(() => {
+    if (document.hidden || performance.now() - lastScrollAt < 500) return;
+    syncPanes();
+  }, 1000);
   // Opening a chat or its details is a click; look again once it has drawn.
+  let clickSyncShort = 0;
+  let clickSyncLong = 0;
   document.addEventListener(
     'click',
     () => {
       searchedLog = null;
-      setTimeout(syncPanes, 50);
-      setTimeout(syncPanes, 400);
+      clearTimeout(clickSyncShort);
+      clearTimeout(clickSyncLong);
+      clickSyncShort = setTimeout(syncPanes, 50);
+      clickSyncLong = setTimeout(syncPanes, 400);
     },
     { capture: true, passive: true },
   );

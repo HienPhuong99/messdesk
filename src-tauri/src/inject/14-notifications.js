@@ -255,14 +255,19 @@
       }
     } catch {}
     const counted = new Set();
-    const unread = [];
+    const candidates = [];
     for (const row of rows) {
       const href = row.getAttribute('href');
       if (counted.has(href)) continue;
       counted.add(href);
-      const thread = href?.match(/\/t\/(\d+)/)?.[1];
-      const known = thread && isUnreadInMessenger ? await isUnreadInMessenger(thread).catch(() => undefined) : undefined;
-      if (known ?? isUnreadChat(row)) unread.push(row);
+      candidates.push({ row, thread: href?.match(/\/t\/(\d+)/)?.[1] });
+    }
+    const checks = await Promise.all(
+      candidates.map(({ thread }) => (thread && isUnreadInMessenger ? isUnreadInMessenger(thread).catch(() => undefined) : Promise.resolve(undefined))),
+    );
+    const unread = [];
+    for (let i = 0; i < candidates.length; i += 1) {
+      if (checks[i] ?? isUnreadChat(candidates[i].row)) unread.push(candidates[i].row);
     }
     // Whether Messenger's copy answered: then no chat means none to count.
     unread.fromMessenger = Boolean(isUnreadInMessenger);

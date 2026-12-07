@@ -54,14 +54,20 @@
       mark(title, 'reply-title');
       mark(title.nextElementSibling, 'reply-quote');
     }
-    const field = [...composer.children].find((child) => child.querySelector('[role="textbox"]'));
+    let field = null;
+    for (const child of composer.children) {
+      if (child.querySelector('[role="textbox"]')) {
+        field = child;
+        break;
+      }
+    }
     const buttons = [...composer.querySelectorAll('[role="button"]')];
     const pathOf = (button) => button.querySelector('svg path')?.getAttribute('d') ?? '';
+    const items = buttons.map((button) => [button, pathOf(button)]);
     // Recording a voice clip, or replaying it: the cancel button is there, and
     // so is a play button that becomes pause (its icon is not listed).
-    const recording = buttons.some((button) => pathOf(button).startsWith(RECORD_CANCEL));
-    for (const button of buttons) {
-      const path = pathOf(button);
+    const recording = items.some(([, path]) => path.startsWith(RECORD_CANCEL));
+    for (const [button, path] of items) {
       const icon = COMPOSER_ICONS.find(([start]) => path.startsWith(start))?.[1];
       // The last part holds the like button, or send once there is text.
       const end = composer.lastElementChild?.tagName === 'SPAN' && composer.lastElementChild.contains(button);

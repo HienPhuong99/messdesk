@@ -12,13 +12,18 @@
   const ACTIVE_BUTTON = 'data-messdesk-active-button';
   const chatPath = (path) => path.match(/^\/messages\/(?:e2ee\/)?t\/([^/]+)/)?.[1];
   let lastChatPath = null;
-  setInterval(() => {
+  let lastActivePath = null;
+  syncActiveButton = () => {
     if (!/^\/messages(\/|$)/.test(location.pathname)) return;
+    if (location.pathname === lastActivePath) return;
+    lastActivePath = location.pathname;
     const chat = chatPath(location.pathname);
     const active = chat && chat === currentUserId() ? 'cloud' : 'chats';
     if (active === 'chats' && chat) lastChatPath = location.pathname;
     if (document.documentElement.getAttribute(ACTIVE_BUTTON) !== active) document.documentElement.setAttribute(ACTIVE_BUTTON, active);
-  }, 300);
+  };
+  syncActiveButton();
+  setInterval(() => !document.hidden && syncActiveButton(), 1500);
   // Through the page's own link when there is one (a chat in the list), or
   // else as a reply from a notification opens its chat.
   const openPath = (path) => {
@@ -37,31 +42,61 @@
       else invoke('menu_shortcut', { id: 'messages' }).catch(() => {});
     }
   };
+  const parseButtonSpecs = (value) =>
+    value
+      .split(',')
+      .map((spec) => spec.trim().replace(/"/g, '').split(/\s+/))
+      .map(([name, left, top, size]) => ({ name, left: Number(left), top: Number(top), size: Number(size) }))
+      .filter((spec) => spec.name && spec.size > 0);
+  let listButtons = { el: null, at: 0, specs: [] };
   const themeButtonAt = (list, x, y) => {
+    const now = performance.now();
+    if (list !== listButtons.el || now - listButtons.at > 1000) {
+      listButtons = {
+        el: list,
+        at: now,
+        specs: parseButtonSpecs(getComputedStyle(list).getPropertyValue('--messdesk-buttons')),
+      };
+    }
+    if (!listButtons.specs.length) return null;
     const box = list.getBoundingClientRect();
-    for (const spec of getComputedStyle(list).getPropertyValue('--messdesk-buttons').split(',')) {
-      const [name, left, top, size] = spec.trim().replace(/"/g, '').split(/\s+/);
-      if (!name || !(Number(size) > 0)) continue;
-      const button = { name, left: box.left + Number(left), size: Number(size) };
-      button.top = Number(top) < 0 ? box.bottom + Number(top) - button.size : box.top + Number(top);
-      if (x >= button.left && x <= button.left + button.size && y >= button.top && y <= button.top + button.size) return button;
+    for (const spec of listButtons.specs) {
+      const relLeft = spec.left;
+      const relTop = spec.top < 0 ? box.height + spec.top - spec.size : spec.top;
+      const left = box.left + relLeft;
+      const top = box.top + relTop;
+      if (x >= left && x <= left + spec.size && y >= top && y <= top + spec.size) {
+        return { name: spec.name, left, top, size: spec.size, relLeft, relTop };
+      }
     }
     return null;
   };
   let hoveredList = null;
+  let litListButton = '';
+  const unlightList = (el) => {
+    if (!el || !litListButton) return;
+    litListButton = '';
+    el.style.removeProperty('--messdesk-hover-top');
+    el.style.removeProperty('cursor');
+    el.removeAttribute('data-messdesk-hover');
+  };
   document.addEventListener(
     'mousemove',
     (event) => {
       const list = event.target instanceof Element && event.target.closest('[role="navigation"]');
-      const unlight = (el) => (el.style.removeProperty('--messdesk-hover-top'), el.style.removeProperty('cursor'), el.removeAttribute('data-messdesk-hover'));
-      if (hoveredList && hoveredList !== list) unlight(hoveredList);
-      hoveredList = list || null;
+      if (hoveredList && hoveredList !== list) unlightList(hoveredList);
+      if (hoveredList !== list) {
+        litListButton = '';
+        hoveredList = list || null;
+      }
       if (!list) return;
       const button = themeButtonAt(list, event.clientX, event.clientY);
-      if (!button) return unlight(list);
-      const box = list.getBoundingClientRect();
-      list.style.setProperty('--messdesk-hover-left', `${button.left - box.left}px`);
-      list.style.setProperty('--messdesk-hover-top', `${button.top - box.top}px`);
+      if (!button) return unlightList(list);
+      const lit = `${button.name}:${button.relLeft}:${button.relTop}`;
+      if (lit === litListButton) return;
+      litListButton = lit;
+      list.style.setProperty('--messdesk-hover-left', `${button.relLeft}px`);
+      list.style.setProperty('--messdesk-hover-top', `${button.relTop}px`);
       list.style.cursor = 'pointer';
       if (list.getAttribute('data-messdesk-hover') !== button.name) list.setAttribute('data-messdesk-hover', button.name);
     },
@@ -109,15 +144,16 @@
   };
   let windowButtons = { at: 0, specs: [] };
   const windowButtonAt = (x, y) => {
-    if (performance.now() - windowButtons.at > 1000) {
+    const now = performance.now();
+    if (now - windowButtons.at > 1000) {
       const value = getComputedStyle(document.documentElement).getPropertyValue('--messdesk-window-buttons');
-      windowButtons = { at: performance.now(), specs: value.split(',').map((spec) => spec.trim().replace(/"/g, '').split(/\s+/)) };
+      windowButtons = { at: now, specs: parseButtonSpecs(value) };
     }
-    for (const [name, left, top, size] of windowButtons.specs) {
-      if (!name || !(Number(size) > 0)) continue;
-      const button = { name, size: Number(size) };
-      button.left = Number(left) < 0 ? innerWidth + Number(left) - button.size : Number(left);
-      button.top = Number(top) < 0 ? innerHeight + Number(top) - button.size : Number(top);
+    if (!windowButtons.specs.length) return null;
+    for (const spec of windowButtons.specs) {
+      const button = { name: spec.name, size: spec.size };
+      button.left = spec.left < 0 ? innerWidth + spec.left - spec.size : spec.left;
+      button.top = spec.top < 0 ? innerHeight + spec.top - spec.size : spec.top;
       if (x >= button.left && x <= button.left + button.size && y >= button.top && y <= button.top + button.size) return button;
     }
     return null;
@@ -166,9 +202,18 @@
   // Messenger's search field, as ⌘K does, for the theme to show. It carries
   // the field's placeholder, so it reads in Facebook's language.
   const SEARCH_BOX = 'messdesk-search-box';
+  let searchBoxSpec = { at: 0, on: false };
   setInterval(() => {
+    const now = performance.now();
+    if (document.hidden || now - lastScrollAt < 500) return;
+    if (now - searchBoxSpec.at > 2000) {
+      searchBoxSpec = {
+        at: now,
+        on: getComputedStyle(document.documentElement).getPropertyValue('--messdesk-search-box').trim() === '1',
+      };
+    }
     let box = document.getElementById(SEARCH_BOX);
-    if (getComputedStyle(document.documentElement).getPropertyValue('--messdesk-search-box').trim() !== '1') return box?.remove();
+    if (!searchBoxSpec.on) return box?.remove();
     if (!box) {
       box = document.createElement('div');
       box.id = SEARCH_BOX;

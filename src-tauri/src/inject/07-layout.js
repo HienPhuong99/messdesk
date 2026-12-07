@@ -13,14 +13,17 @@
   // The chats lose the inset, rounded cards Facebook draws, so the panes sit
   // edge to edge with a divider, as in the old app.
   const LOGGED_OUT = 'data-messdesk-logged-out';
+  let loggedOutTimer = 0;
   const syncLoggedOut = () => {
     let out = false;
     try {
       out = String(window.require('CurrentUserInitialData').USER_ID) === '0';
+      clearInterval(loggedOutTimer);
     } catch {}
     document.documentElement?.toggleAttribute(LOGGED_OUT, out);
   };
-  setInterval(syncLoggedOut, 1000);
+  loggedOutTimer = setInterval(syncLoggedOut, 1000);
+  syncLoggedOut();
   // Popups (call windows) keep a normal title bar.
   const titleBarInset = window.opener ? 0 : window.__messdeskTitleBarInset || 0;
   const inset = `${titleBarInset}px`;
@@ -157,8 +160,11 @@
     }
     return [...classes];
   };
+  let gradientTimer = 0;
   const paintGradientBubbles = () => {
-    if (gradientStyle.isConnected || !document.querySelector(`[role="main"] [style*="${GRADIENT}"]`)) return;
+    if (gradientStyle.isConnected) return clearInterval(gradientTimer);
+    if (document.hidden || performance.now() - lastScrollAt < 500) return;
+    if (!document.querySelector(`[role="main"] [style*="${GRADIENT}"]`)) return;
     const classes = bubbleClasses();
     if (!classes.length) return;
     const chat = `html[${CHATS}] [role="main"] [style*="${GRADIENT}"]`;
@@ -172,6 +178,7 @@
       }
     `;
     withRoot((root) => root.append(gradientStyle));
+    clearInterval(gradientTimer);
   };
-  setInterval(paintGradientBubbles, 1000);
+  gradientTimer = setInterval(paintGradientBubbles, 1000);
 

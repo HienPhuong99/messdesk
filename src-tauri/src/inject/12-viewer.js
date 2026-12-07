@@ -7,10 +7,11 @@
   };
   // The viewer's own copy of Facebook's top bar (logo and close), while shown.
   function viewerCloseBox() {
-    const box = [...document.querySelectorAll('[role="dialog"] > div > a[href="/"]')]
-      .map((logo) => logo.parentElement)
-      .find((el) => el.getBoundingClientRect().width > 0);
-    return box?.querySelector('[role="button"]') ? box : null;
+    for (const logo of document.querySelectorAll('[role="dialog"] > div > a[href="/"]')) {
+      const box = logo.parentElement;
+      if (box?.getBoundingClientRect().width > 0 && box.querySelector('[role="button"]')) return box;
+    }
+    return null;
   }
   // The viewer in a chat (encrypted ones at least) is a layer over the page,
   // at the same address and with no dialog role. It is found by the download
@@ -18,12 +19,12 @@
   // role="main"), and the layer is the window-wide box holding that bar and
   // the photo.
   function viewerBar() {
-    const link = [...document.querySelectorAll('a[download]')].find((a) => {
-      if (a.closest('[role="main"]')) return false;
+    for (const a of document.querySelectorAll('a[download]')) {
+      if (a.closest('[role="main"]')) continue;
       const box = a.getBoundingClientRect();
-      return box.width > 0 && box.top < 120;
-    });
-    return link?.closest('div:has([role="button"])') ?? null;
+      if (box.width > 0 && box.top < 120) return a.closest('div:has([role="button"])') ?? null;
+    }
+    return null;
   }
   function viewerLayer() {
     for (let el = viewerBar(); el; el = el.parentElement) {
@@ -64,6 +65,9 @@
   // Dragging the zoomed photo; a drag isn't a click on whatever is under it.
   let drag = null;
   let dragged = false;
+  let dragFrame = 0;
+  let dragX = 0;
+  let dragY = 0;
   // The photo: the largest image in the viewer (the thumbnails at the bottom
   // are small). Behind it is a blurred backdrop that covers the window
   // (object-fit: cover). In an encrypted chat the backdrop is the same
@@ -86,7 +90,9 @@
   };
   function resetZoom(animate) {
     if (!zoom) return;
-    Object.assign(zoom.img.style, { transition: animate ? 'transform 0.2s' : '', transform: '', cursor: '' });
+    cancelAnimationFrame(dragFrame);
+    dragFrame = 0;
+    Object.assign(zoom.img.style, { transition: animate ? 'transform 0.2s' : '', transform: '', cursor: '', willChange: '' });
     zoom = null;
   }
   // Another photo (the viewer's URL names it, or the layer viewer swaps the
@@ -130,8 +136,9 @@
     zoom.y = clampOffset(y, base.top, base.height * zoom.scale, stage.top, stage.bottom);
     Object.assign(zoom.img.style, {
       transition: animate ? 'transform 0.2s' : '',
-      transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`,
+      transform: `translate3d(${zoom.x}px, ${zoom.y}px, 0) scale(${zoom.scale})`,
       cursor: drag ? 'grabbing' : 'grab',
+      willChange: 'transform',
     });
   };
   // Zooms to scale keeping the point of the photo under (x, y) where it is.
@@ -167,9 +174,15 @@
   // makes WebKit hold the first event of every scroll gesture, anywhere in
   // the page, until the page's main thread has run it (up to 50 ms; WebKit's
   // ScrollingTree), which made each scroll of a chat start late.
+  const onViewerMouseMove = (event) => (ctrlKeyDown = event.ctrlKey);
   function listenForViewerWheel(on) {
-    if (on) window.addEventListener('wheel', onViewerWheel, { capture: true, passive: false });
-    else window.removeEventListener('wheel', onViewerWheel, { capture: true });
+    if (on) {
+      window.addEventListener('wheel', onViewerWheel, { capture: true, passive: false });
+      window.addEventListener('mousemove', onViewerMouseMove, { capture: true, passive: true });
+    } else {
+      window.removeEventListener('wheel', onViewerWheel, { capture: true });
+      window.removeEventListener('mousemove', onViewerMouseMove, { capture: true });
+    }
   }
   // How much a Ctrl + wheel zooms. Chromium (WebView2) hands a pinch to the
   // page as Ctrl + wheel, deltaY being -100 × ln of the pinch's scale, so
@@ -182,7 +195,7 @@
   // many. A big step with no Ctrl key seen is a wheel too (the window may
   // not have had the keyboard).
   let ctrlKeyDown = false;
-  for (const type of ['keydown', 'keyup', 'mousemove']) {
+  for (const type of ['keydown', 'keyup']) {
     window.addEventListener(type, (event) => (ctrlKeyDown = event.ctrlKey), { capture: true, passive: true });
   }
   window.addEventListener('blur', () => (ctrlKeyDown = false));
@@ -250,7 +263,12 @@
     (event) => {
       if (!drag || !zoom) return;
       dragged ||= Math.hypot(event.clientX - drag.fromX, event.clientY - drag.fromY) > 3;
-      applyZoom(zoom.scale, event.clientX - drag.x, event.clientY - drag.y);
+      dragX = event.clientX - drag.x;
+      dragY = event.clientY - drag.y;
+      dragFrame ||= requestAnimationFrame(() => {
+        dragFrame = 0;
+        if (drag && zoom) applyZoom(zoom.scale, dragX, dragY);
+      });
     },
     true,
   );
@@ -258,6 +276,8 @@
     'pointerup',
     () => {
       if (!drag) return;
+      cancelAnimationFrame(dragFrame);
+      dragFrame = 0;
       drag = null;
       if (zoom) zoom.img.style.cursor = 'grab';
       // The click, if any, comes before this runs.
