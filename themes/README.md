@@ -53,7 +53,8 @@ or measures the real web app if you're logged in to it in Chrome. It writes the 
 under `themes/<app>/` and tests it in fMess.
 
 What a theme can reach (fMess's marks on the page, Messenger's colour variables, the
-traps) is in [`hooks.md`](../.claude/skills/fmess-theme/hooks.md).
+buttons it can draw and the ones fMess runs: `account`, `settings`, `chats`, `contacts`,
+`cloud`; the traps) is in [`hooks.md`](../.claude/skills/fmess-theme/hooks.md).
 
 ## What's here
 
