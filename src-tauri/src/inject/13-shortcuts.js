@@ -57,9 +57,107 @@
     },
     true,
   );
+  // Ctrl+/ (⌘/) lists these shortcuts, in fMess's language, over the page;
+  // Esc, the same keys again or a click outside closes the list. Kept in
+  // step with README's table and the keys here.
+  const CHEAT_SHEET = 'fmess-shortcuts';
+  const cheatSheetStyle = document.createElement('style');
+  cheatSheetStyle.textContent = `
+    #${CHEAT_SHEET} {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.4);
+      font: 14px/20px system-ui, -apple-system, sans-serif;
+    }
+    #${CHEAT_SHEET} > div {
+      min-width: 360px;
+      max-height: 80vh;
+      overflow: auto;
+      padding: 16px 20px;
+      border-radius: 8px;
+      background: var(--card-background, #fff);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      color: var(--primary-text, #050505);
+    }
+    #${CHEAT_SHEET} h2 { margin: 0 0 12px; font-size: 17px; font-weight: 600; }
+    #${CHEAT_SHEET} dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; margin: 0; }
+    #${CHEAT_SHEET} dt { white-space: nowrap; }
+    #${CHEAT_SHEET} dd { margin: 0; color: var(--secondary-text, #65676b); }
+    #${CHEAT_SHEET} kbd {
+      padding: 1px 6px;
+      border: 1px solid var(--divider, #ced0d4);
+      border-radius: 4px;
+      background: var(--comment-background, #f0f2f5);
+      font: inherit;
+    }
+  `;
+  withRoot((root) => root.append(cheatSheetStyle));
+  const toggleCheatSheet = () => {
+    const open = document.getElementById(CHEAT_SHEET);
+    if (open) return open.remove();
+    const keys = (text) => (isMac ? text : text.replace(/[⌘⌃]/g, 'Ctrl+').replace(/⇧/g, 'Shift+'));
+    const list = [
+      ['⌘K', say('Search chats', 'Tìm kiếm đoạn chat')],
+      ['⌘N', say('New message', 'Tin nhắn mới')],
+      ['⌘1 … ⌘9', say('Open the 1st … 9th chat', 'Mở đoạn chat thứ 1 … 9')],
+      ['⌘⇧] / ⌘⇧[', say('Next / previous chat', 'Đoạn chat sau / trước')],
+      ['⌃Tab / ⌃⇧Tab', say('Next / previous chat', 'Đoạn chat sau / trước')],
+      ['⌘⇧H', say('Back to the chat list', 'Về danh sách đoạn chat')],
+      ['⌘[ / ⌘]', say('Back / forward', 'Quay lại / tiến tới')],
+      ['⌘R', say('Reload', 'Tải lại')],
+      ['⌘+ / ⌘− / ⌘0', say('Zoom in / out / actual size', 'Phóng to / thu nhỏ / kích thước thực')],
+      ['⌘,', say('Settings', 'Cài đặt')],
+      ...(isMac ? [] : [['F11', say('Full screen', 'Toàn màn hình')]]),
+      ['Esc', say('Cancel a voice clip', 'Huỷ đoạn ghi âm')],
+      ['⌘/', say('These shortcuts', 'Danh sách phím tắt này')],
+    ];
+    const sheet = document.createElement('div');
+    sheet.id = CHEAT_SHEET;
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    const box = document.createElement('div');
+    const title = document.createElement('h2');
+    title.textContent = say('Keyboard shortcuts', 'Phím tắt');
+    sheet.setAttribute('aria-label', title.textContent);
+    const table = document.createElement('dl');
+    for (const [combo, action] of list) {
+      const dt = document.createElement('dt');
+      keys(combo)
+        .split(' ')
+        .forEach((part, i) => {
+          if (i) dt.append(' ');
+          if (part === '/' || part === '…') dt.append(part);
+          else dt.append(Object.assign(document.createElement('kbd'), { textContent: part }));
+        });
+      const dd = document.createElement('dd');
+      dd.textContent = action;
+      table.append(dt, dd);
+    }
+    box.append(title, table);
+    sheet.append(box);
+    sheet.addEventListener('click', (event) => event.target === sheet && sheet.remove());
+    document.body.append(sheet);
+  };
   window.addEventListener(
     'keydown',
     (event) => {
+      const sheet = document.getElementById(CHEAT_SHEET);
+      if (sheet && event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        sheet.remove();
+        return;
+      }
+      if ((isMac ? event.metaKey : event.ctrlKey) && !event.altKey && event.code === 'Slash') {
+        event.preventDefault();
+        event.stopPropagation();
+        toggleCheatSheet();
+        return;
+      }
       if (!isMac && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey && event.code === 'F11') {
         event.preventDefault();
         event.stopPropagation();
