@@ -4,9 +4,9 @@
   let lastPageNotification = 0;
   let raisingFallback = false;
   // Messenger may raise the same message twice; browsers show one notification
-  // per tag (Messenger uses the message id), so fMess does too.
+  // per tag (Messenger uses the message id), so MessDesk does too.
   const shownTags = new Set();
-  // The few notifications fMess writes itself are in fMess's language
+  // The few notifications MessDesk writes itself are in MessDesk's language
   // (settings.lang), not Facebook's: English, or Vietnamese.
   let language = settings.lang;
   const say = (en, vi) => (language === 'vi' ? vi : en);
@@ -21,7 +21,7 @@
   const messageDetails = new Map();
   // The chat and time of each message Messenger is about to notify about, by
   // message id; and, per chat, the newest message it did notify about, which
-  // fMess's own notification (notifyNewestChat) then leaves alone.
+  // MessDesk's own notification (notifyNewestChat) then leaves alone.
   const pageMessages = new Map();
   const pageNotifiedUpTo = new Map();
   // A message sent over LATE_MS ago, or in a chat read past it (on another
@@ -76,7 +76,7 @@
   };
   const within = (promise, ms) => Promise.race([promise, new Promise((resolve) => setTimeout(() => resolve(null), ms))]);
   // Whether a notification rings, on Windows. Messenger asks for no silence,
-  // so in a browser its notifications ring with Windows' sound; fMess's were
+  // so in a browser its notifications ring with Windows' sound; MessDesk's were
   // silent, and with Messenger's own sound not playing either, new messages
   // made no sound at all (#36). Messenger also plays its sound for a new
   // message (at most three times a chat), around when it notifies: before,
@@ -85,10 +85,10 @@
   // rings, it holds Messenger's sound back for a moment. Either way a message
   // rings once. macOS and Linux notifications stay silent, with Messenger's
   // sound.
-  // Live checks on a Mac decide as on Windows (window.__fmessRingAnywhere).
+  // Live checks on a Mac decide as on Windows (window.__messdeskRingAnywhere).
   const ringsHere = /^Win/.test(navigator.platform);
   const shouldRing = async (notification) => {
-    if (!(ringsHere || (window.__fmessDebug && window.__fmessRingAnywhere)) || notification.silent || messengerPrefs?.soundsOn === false || isMuted()) return false;
+    if (!(ringsHere || (window.__messdeskDebug && window.__messdeskRingAnywhere)) || notification.silent || messengerPrefs?.soundsOn === false || isMuted()) return false;
     const sound = lastSound;
     const rings = Date.now() - sound.at > 3000 || !(await within(sound.played, 1500));
     if (rings) quietSoundsUntil = Date.now() + 3000;
@@ -115,7 +115,7 @@
       group: details.group && { name: details.group.name, picture: groupPicture ?? null },
     };
     return invoke('notify', {
-      id: notification.fmessId,
+      id: notification.messdeskId,
       title: notification.title,
       body: notification.body,
       icon: icon ?? null,
@@ -125,13 +125,13 @@
     });
   };
 
-  class FMessNotification extends EventTarget {
+  class MessDeskNotification extends EventTarget {
     static get permission() {
       return 'granted';
     }
 
     // tauri-plugin-notification's page script sets it once it has asked
-    // fMess (is_permission_granted), after this class took its place; in
+    // MessDesk (is_permission_granted), after this class took its place; in
     // strict code a property with no setter would throw.
     static set permission(_) {}
 
@@ -161,32 +161,32 @@
         }
       }
       // The native side takes an i32 id.
-      this.fmessId = nextId++ % 0x7fffffff;
-      shown.set(this.fmessId, this);
+      this.messdeskId = nextId++ % 0x7fffffff;
+      shown.set(this.messdeskId, this);
       if (shown.size > 100) shown.delete(shown.keys().next().value);
       sendNotification(this).then(
-        () => this.fmessFire('show'),
-        () => this.fmessFire('error'),
+        () => this.messdeskFire('show'),
+        () => this.messdeskFire('error'),
       );
     }
 
     close() {
-      if (shown.delete(this.fmessId)) this.fmessFire('close');
+      if (shown.delete(this.messdeskId)) this.messdeskFire('close');
     }
 
-    fmessFire(type) {
+    messdeskFire(type) {
       const event = new Event(type);
       this[`on${type}`]?.call(this, event);
       this.dispatchEvent(event);
     }
   }
 
-  window.Notification = FMessNotification;
+  window.Notification = MessDeskNotification;
 
   // Some code paths notify through a service worker registration instead.
   if (window.ServiceWorkerRegistration) {
     ServiceWorkerRegistration.prototype.showNotification = function (title, options) {
-      new FMessNotification(title, options);
+      new MessDeskNotification(title, options);
       return Promise.resolve();
     };
   }
@@ -207,7 +207,7 @@
   }
 
   // facebook.com only notifies through Web Push, which embedded WebKit lacks,
-  // so new messages never reach the shim above. fMess calls this instead when
+  // so new messages never reach the shim above. MessDesk calls this instead when
   // the unread count in the title goes up while the window is in the
   // background, and it notifies about the newest chat in the list.
   // A chat row reads "<name> <preview> · <age>" on screen. It also carries
@@ -298,7 +298,7 @@
       lastActivity <= (pageNotifiedUpTo.get(thread) ?? -1)
     );
   };
-  // What fMess's own notification last said about each chat, and the chat's
+  // What MessDesk's own notification last said about each chat, and the chat's
   // last activity then: when the count rose twice in a row, or rose again
   // later for another reason (a computer back from sleep), the same message
   // came up two or more times (#22). Messenger's copy keeps no id for a
@@ -328,7 +328,7 @@
     // all at once; Messenger notifies about neither.
     // With no unread chat, the newest chat is tried only when Messenger's copy
     // couldn't be read. When it could, the chats were read or muted while
-    // fMess waited, and the newest one may be a muted group.
+    // MessDesk waited, and the newest one may be a muted group.
     let link;
     let record = null;
     for (const row of unread.length || unread.fromMessenger ? unread : links.slice(0, 1)) {
@@ -349,7 +349,7 @@
     if (fallbackShown.size > 100) fallbackShown.delete(fallbackShown.keys().next().value);
     raisingFallback = true;
     try {
-      const notification = new FMessNotification(chat.name || 'Messenger', {
+      const notification = new MessDeskNotification(chat.name || 'Messenger', {
         body: chat.preview || say('New message', 'Tin nhắn mới'),
         icon: link.querySelector('img')?.currentSrc,
       });

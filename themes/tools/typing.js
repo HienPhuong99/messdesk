@@ -1,7 +1,7 @@
 // Types a Vietnamese sentence into the open chat's message box, a character
 // every 80 ms, and measures each one: the page's own work, and the time until
 // the frame that shows it. Never presses Enter; clears the box at the end.
-window.__fmessTyping = async () => {
+window.__messdeskTyping = async () => {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const nextFrame = () => new Promise(requestAnimationFrame);
   const stats = (d) => {
@@ -42,5 +42,5 @@ window.__fmessTyping = async () => {
   document.execCommand('delete');
   await sleep(500);
   const fps = Math.round(1000 / (frames.reduce((a, b) => a + b, 0) / frames.length));
-  return { engine: /Chrome\//.test(navigator.userAgent) ? 'Chrome' : 'fMess', typedCorrectly: typed, boxEmptyAfter: !box.textContent.trim(), pageWorkMs: stats(work), keyToScreenMs: stats(toScreen), framesWhileTyping: { fps, over34ms: frames.filter((x) => x > 34).length, over50ms: frames.filter((x) => x > 50).length } };
+  return { engine: /Chrome\//.test(navigator.userAgent) ? 'Chrome' : 'MessDesk', typedCorrectly: typed, boxEmptyAfter: !box.textContent.trim(), pageWorkMs: stats(work), keyToScreenMs: stats(toScreen), framesWhileTyping: { fps, over34ms: frames.filter((x) => x > 34).length, over50ms: frames.filter((x) => x > 50).length } };
 };

@@ -1,8 +1,8 @@
-//! A picture chosen in Settings is fMess's icon. Otherwise, with the Zalo,
-//! WhatsApp or Teams theme, it becomes that app's logo with fMess's own as a
+//! A picture chosen in Settings is MessDesk's icon. Otherwise, with the Zalo,
+//! WhatsApp or Teams theme, it becomes that app's logo with MessDesk's own as a
 //! badge (branding/icon.py --themes), unless turned off in Settings; otherwise
-//! it is fMess's.
-//! Only while fMess runs, in the Dock (macOS), on its windows and taskbar
+//! it is MessDesk's.
+//! Only while MessDesk runs, in the Dock (macOS), on its windows and taskbar
 //! button (Windows, Linux) and in the tray; Finder, Start and the app
 //! launchers keep the icon it was installed with.
 
@@ -23,7 +23,7 @@ use crate::{
 const MAX_CUSTOM_SIZE: usize = 1024 * 1024;
 
 /// The icon at 256 (windows, tray) and 512 (Dock; none is the installed one).
-/// Themes the user adds, and Messenger's own look, get fMess's.
+/// Themes the user adds, and Messenger's own look, get MessDesk's.
 fn icon(theme: Option<&str>) -> (&'static [u8], Option<&'static [u8]>) {
     match theme {
         Some("zalo") => (
@@ -116,7 +116,7 @@ pub async fn choose_app_icon<R: Runtime>(app: AppHandle<R>) -> Result<bool, Stri
     Ok(true)
 }
 
-/// Goes back to fMess's icon, or the theme's.
+/// Goes back to MessDesk's icon, or the theme's.
 #[tauri::command]
 pub fn reset_app_icon<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
     settings::set_custom_icon(&app, false)?;
@@ -127,7 +127,7 @@ pub fn reset_app_icon<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
     Ok(())
 }
 
-/// Shows the chosen theme's icon everywhere fMess has one.
+/// Shows the chosen theme's icon everywhere MessDesk has one.
 pub fn apply<R: Runtime>(app: &AppHandle<R>) {
     if let Some(image) = small(app) {
         #[cfg(not(target_os = "macos"))]
@@ -164,7 +164,7 @@ fn set_dock_icon(picture: Option<Cow<'static, [u8]>>) {
     };
     let image = picture.and_then(|bytes| NSImage::initWithData(NSImage::alloc(), &NSData::with_bytes(&bytes)));
     #[cfg(debug_assertions)]
-    eprintln!("[fmess] dock icon: {:?}", image.as_ref().map(|image| image.size()));
+    eprintln!("[messdesk] dock icon: {:?}", image.as_ref().map(|image| image.size()));
     // The Dock still draws the unread badge over it.
     unsafe { NSApplication::sharedApplication(mtm).setApplicationIconImage(image.as_deref()) };
 }

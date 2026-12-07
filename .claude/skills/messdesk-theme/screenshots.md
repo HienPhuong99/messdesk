@@ -60,18 +60,18 @@ old screenshot), take what there is and tell them which parts will be guesses.
    `UNMEASURED: derived`, and tell the user.
 9. **Hover, menus, tooltips**: if no picture shows them, keep Messenger's own, in the
    theme's colours, and note it in the mapping table.
-10. Carry on with SKILL.md sections 3 to 6. In the test loop, put fMess's screenshot next
+10. Carry on with SKILL.md sections 3 to 6. In the test loop, put MessDesk's screenshot next
     to the reference one and compare region by region; numbers from pixels.py on both
     decide.
 
 ## The old messenger.com look (issue #33)
 
 This means messenger.com as it looked before it closed (the request remembers "the purple
-tint"), not the Facebook look of facebook.com/messages that fMess shows. The layout is
+tint"), not the Facebook look of facebook.com/messages that MessDesk shows. The layout is
 Messenger's own, so it is a **recolour** (SKILL.md, section 0): start from
 `themes/starter/starter.css`, keep Messenger's icons, and take every colour from the
 user's pictures, not from memory. If your messages shade from one colour to another,
-`--chat-outgoing-message-background-gradient` is the hook: fMess paints it on your bubbles
+`--chat-outgoing-message-background-gradient` is the hook: MessDesk paints it on your bubbles
 fixed to the window (hooks.md, Messenger's variables), which no shipped theme has tried
 yet, so test it in chats with and without their own chat theme. The starter's remap puts
 the theme's colours over each chat's own colour, as the shipped themes do; keeping chats'

@@ -1,7 +1,7 @@
-// Checks how chats look in the running app, across kinds of chat, fMess's
+// Checks how chats look in the running app, across kinds of chat, MessDesk's
 // looks and light/dark, and takes a picture of each. Run it with
 // tests/app/chat-check.sh, which fills in OUT and THEMES and reads the result.
-// It is a probe (FMESS_PROBE, debug builds): the body of an async function.
+// It is a probe (MESSDESK_PROBE, debug builds): the body of an async function.
 //
 // It changes nothing that stays: it opens chats that are already read, puts
 // each look's CSS in the page for a moment, switches Messenger's dark mode
@@ -26,7 +26,7 @@ const parseColours = (value) =>
 const loadModules = (names) =>
   new Promise((resolve) => {
     const timer = setTimeout(resolve, 10000);
-    window.require('Bootloader').loadModules(names, () => (clearTimeout(timer), resolve()), 'fmess-check');
+    window.require('Bootloader').loadModules(names, () => (clearTimeout(timer), resolve()), 'messdesk-check');
   });
 await loadModules(['ReQL', 'LSDatabaseSingleton', 'MWPIsThreadUnread', 'LSMessagingThreadTypeUtil']);
 const ReQL = window.require('ReQL');
@@ -88,19 +88,19 @@ for (const theme of ['default', 'gradient', 'colour']) {
 }
 
 // Looks and modes ------------------------------------------------------------
-const themeStyle = () => document.getElementById('fmess-theme');
+const themeStyle = () => document.getElementById('messdesk-theme');
 const userTheme = themeStyle()?.textContent ?? null;
 const setLook = (css) => {
   let style = themeStyle();
   if (css == null) return style?.remove();
   if (!style) {
     style = document.createElement('style');
-    style.id = 'fmess-theme';
+    style.id = 'messdesk-theme';
     document.documentElement.append(style);
   }
   style.textContent = css;
 };
-// Light and dark: Messenger's own setting (the one fMess's Settings change),
+// Light and dark: Messenger's own setting (the one MessDesk's Settings change),
 // so the whole page, inline colours included, follows; changing classes alone
 // left it half light, half dark. It is Facebook's setting, so it is changed
 // once per mode and put back as it was at the end.
@@ -109,7 +109,7 @@ const darkMode = window.require('CometDarkMode');
 const startedWith = darkMode.getDarkModeSetting?.();
 const setMode = async (mode) => {
   const value = mode === 'dark' ? 'ENABLED' : 'DISABLED';
-  if (window.__fmessSetDarkMode) window.__fmessSetDarkMode(value);
+  if (window.__messdeskSetDarkMode) window.__messdeskSetDarkMode(value);
   else darkMode.saveDarkModeSetting(value, { onRevert() {} });
   await sleep(1500);
 };
@@ -286,7 +286,7 @@ const checkToast = async () => {
   let text = '';
   // Facebook can hold a toast back (one already showing, a busy page): again.
   for (let attempt = 0; attempt < 3 && !node; attempt++) {
-    text = `fMess check toast ${Date.now() % 100000}`;
+    text = `MessDesk check toast ${Date.now() % 100000}`;
     pushToast({ message: text }, 4000);
     for (let i = 0; i < 30 && !node; i++) {
       await sleep(150);
@@ -314,9 +314,9 @@ const checkToast = async () => {
 
 // Run ------------------------------------------------------------------------
 const snapshot = async (file) => {
-  window.__fmessSnapshotDone = null;
-  window.__fmessSnapshotRequest = `${OUT}/${file}`;
-  for (let i = 0; i < 40 && window.__fmessSnapshotDone !== `${OUT}/${file}`; i++) await sleep(250);
+  window.__messdeskSnapshotDone = null;
+  window.__messdeskSnapshotRequest = `${OUT}/${file}`;
+  for (let i = 0; i < 40 && window.__messdeskSnapshotDone !== `${OUT}/${file}`; i++) await sleep(250);
 };
 const entries = new Map(picked.map((chat) => [chat.label, { label: chat.label, e2ee: chat.e2ee, group: chat.group, theme: chat.theme, runs: [] }]));
 const toasts = { label: 'toast', toast: true, runs: [], missing: [] };
@@ -367,7 +367,7 @@ try {
   }
 } finally {
   setLook(userTheme);
-  if (startedWith && window.__fmessSetDarkMode) window.__fmessSetDarkMode(startedWith);
+  if (startedWith && window.__messdeskSetDarkMode) window.__messdeskSetDarkMode(startedWith);
   else if (startedWith) darkMode.saveDarkModeSetting(startedWith, { onRevert() {} });
 }
 result.chats = [...entries.values(), toasts];

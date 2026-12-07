@@ -1,6 +1,6 @@
 // Waits (up to 24 min) for someone to type in the open chat, then compares the
 // typing dots' picture and bubble with an incoming message's. Reads only.
-// Run with FMESS_PROBE_WAIT=1500; keep the loop time-based (a counted loop of
+// Run with MESSDESK_PROBE_WAIT=1500; keep the loop time-based (a counted loop of
 // 200 ms sleeps once gave up after 5 minutes).
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const findDots = () => [...document.querySelectorAll('[role="main"] [role="log"] [aria-hidden="true"]')].find((el) => !el.closest('[data-message-id]') && el.querySelector(':scope > div[role="presentation"] + div div[role="presentation"]'));

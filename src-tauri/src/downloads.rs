@@ -1,6 +1,6 @@
 //! Downloads: the photo viewer's Download button, files sent in chats. WebKit
 //! and WebView2 save them to the Downloads folder without showing anything,
-//! so the button looked like it did nothing. fMess tells the page when one
+//! so the button looked like it did nothing. MessDesk tells the page when one
 //! is done (19-downloads.js shows it), and can show the file in its folder.
 
 use std::{path::PathBuf, sync::Mutex};
@@ -15,7 +15,7 @@ use crate::MAIN_WINDOW;
 static SAVING: Mutex<Vec<(String, PathBuf)>> = Mutex::new(Vec::new());
 
 /// The files downloaded so far. The page knows each by its index here, so it
-/// can't ask fMess to show any other file.
+/// can't ask MessDesk to show any other file.
 static SAVED: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
 
 /// The webviews' download handler: lets every download go to the Downloads
@@ -63,7 +63,7 @@ fn finished<R: Runtime>(webview: &Webview<R>, path: Option<PathBuf>, success: bo
         _ => None,
     };
     let report = serde_json::json!({ "ok": success, "name": name, "id": id });
-    let _ = webview.eval(format!("window.__fmessDownloaded?.({report})"));
+    let _ = webview.eval(format!("window.__messdeskDownloaded?.({report})"));
 }
 
 /// Called by inject.js when "Show in Finder" is clicked on a finished download.

@@ -5,8 +5,8 @@
 // Contexts that take a stream (calls), a media element, a worklet or a script
 // processor are left alone: their sound isn't scheduled by start().
 (() => {
-  if (window.__fmessAudioIdle || window.opener) return;
-  window.__fmessAudioIdle = true;
+  if (window.__messdeskAudioIdle || window.opener) return;
+  window.__messdeskAudioIdle = true;
   // The browser's own timers: Facebook's, swapped in once its scripts load,
   // can't clear a timer made before them (#51).
   const setTimeout = window.setTimeout.bind(window);

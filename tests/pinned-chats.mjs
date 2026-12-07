@@ -98,7 +98,7 @@ function harness({
       let cur = this;
       while (cur) {
         if (sel === '[role="main"]' && cur.getAttribute('role') === 'main') return cur;
-        if (sel === '[data-fmess-thread-id]' && cur.hasAttribute('data-fmess-thread-id')) return cur;
+        if (sel === '[data-messdesk-thread-id]' && cur.hasAttribute('data-messdesk-thread-id')) return cur;
         if (sel === '[role="button"][aria-haspopup="menu"]' && cur.getAttribute('role') === 'button' && cur.getAttribute('aria-haspopup') === 'menu') return cur;
         if (sel.includes('[role="row"]') && cur.getAttribute('role') === 'row') return cur;
         cur = cur.parentElement;
@@ -133,10 +133,10 @@ function harness({
   }
   function matches(el, sel) {
     if (sel === '[role="menuitem"]') return el.getAttribute('role') === 'menuitem';
-    if (sel === '[data-fmess-pin-item]') return el.hasAttribute('data-fmess-pin-item');
+    if (sel === '[data-messdesk-pin-item]') return el.hasAttribute('data-messdesk-pin-item');
     if (sel === 'a[href*="/t/"]') return el.tagName === 'A' && (el.getAttribute('href') ?? '').includes('/t/');
     if (sel.startsWith('[role="menu"]')) {
-      return el.getAttribute('role') === 'menu' && el.getAttribute('data-fmess-ui') !== 'reactions' && el.id !== 'fmess-pinned-fallback-menu';
+      return el.getAttribute('role') === 'menu' && el.getAttribute('data-messdesk-ui') !== 'reactions' && el.id !== 'messdesk-pinned-fallback-menu';
     }
     return false;
   }
@@ -161,7 +161,7 @@ function harness({
     opener: null,
     innerWidth: 1200,
     innerHeight: 800,
-    __fmessDebug: true,
+    __messdeskDebug: true,
     addEventListener: (type, fn) => {
       if (!winListeners.has(type)) winListeners.set(type, []);
       winListeners.get(type).push(fn);
@@ -196,7 +196,7 @@ function harness({
     `let language = initialLang;
     let __exported = null;
     ${pinnedPart.replace(
-      '  if (window.__fmessDebug) {',
+      '  if (window.__messdeskDebug) {',
       `  __exported = {
         pinnedStore,
         computeEffectivePins,
@@ -219,7 +219,7 @@ function harness({
         setLang: (l) => { language = l; },
         recompute: (f) => recomputePinnedSnapshot(f),
       };
-      if (window.__fmessDebug) {`,
+      if (window.__messdeskDebug) {`,
     )}
     return {
       ...(__exported ?? {}),
@@ -240,7 +240,7 @@ function harness({
     () => 0,
     () => {},
     showPinnedChats,
-    'data-fmess-list',
+    'data-messdesk-list',
     () => /^\/messages(\/|$)/.test(currentPath),
     () => currentUid,
     (v) => (Array.isArray(v) ? (BigInt(v[0]) << 32n) + BigInt(v[1] >>> 0) : BigInt(v ?? 0)),
@@ -285,7 +285,7 @@ check(
   'joined inject script gates MWThreadList wrapper on showPinnedChats and uses note()',
   script.includes('const FACTORY_WRAPPERS = showPinnedChats') &&
     script.includes("note('pinned', [error])") &&
-    !script.includes("window.__fmessErrors?.push(`pinned:"),
+    !script.includes("window.__messdeskErrors?.push(`pinned:"),
 );
 
 // 2. Opt-in off by default: zero listeners, zero styles, zero invokes, untouched factory
@@ -460,7 +460,7 @@ check(
 
   const rowA = new h.FakeElement('div');
   rowA.setAttribute('role', 'row');
-  rowA.setAttribute('data-fmess-thread-id', '900');
+  rowA.setAttribute('data-messdesk-thread-id', '900');
   const btnA = new h.FakeElement('div');
   btnA.setAttribute('role', 'button');
   btnA.setAttribute('aria-haspopup', 'menu');
@@ -469,25 +469,25 @@ check(
   // Keyboard Enter on ⋯ button opens menu watch
   h.fireDoc('keydown', { key: 'Enter', target: btnA });
   h.api.injectIntoNativeMenu();
-  const itemsA = menu.querySelectorAll('[data-fmess-pin-item]').map((el) => el.textContent);
+  const itemsA = menu.querySelectorAll('[data-messdesk-pin-item]').map((el) => el.textContent);
   check('keyboard Enter on menu trigger injects pin items', same(itemsA, ['Hide pin (this device)', 'Move pin down']), itemsA);
 
   // Escape strips injected items so a reused menu node is clean
   h.fireDoc('keydown', { key: 'Escape', target: menu });
-  check('Escape strips injected pin items from menu', menu.querySelectorAll('[data-fmess-pin-item]').length === 0);
+  check('Escape strips injected pin items from menu', menu.querySelectorAll('[data-messdesk-pin-item]').length === 0);
 
   // Reopen for thread 901 in Vietnamese, then navigate to archived route and open menu -> strips stale items
   h.setLang('vi');
   const rowC = new h.FakeElement('div');
-  rowC.setAttribute('data-fmess-thread-id', '901');
+  rowC.setAttribute('data-messdesk-thread-id', '901');
   h.api.noteThreadMenuOpen(rowC);
   h.api.injectIntoNativeMenu();
-  const itemsC = menu.querySelectorAll('[data-fmess-pin-item]').map((el) => el.textContent);
+  const itemsC = menu.querySelectorAll('[data-messdesk-pin-item]').map((el) => el.textContent);
   check('reused menu updates for Vietnamese language', same(itemsC, ['Bỏ ghim đoạn chat', 'Đưa ghim lên']), itemsC);
 
   h.setPath('/messages/archived/');
   h.api.noteThreadMenuOpen(rowC);
-  check('archived route strips stale pin items from reused menu', menu.querySelectorAll('[data-fmess-pin-item]').length === 0);
+  check('archived route strips stale pin items from reused menu', menu.querySelectorAll('[data-messdesk-pin-item]').length === 0);
 }
 
 // 9. Stale hidden id offers normal local pin

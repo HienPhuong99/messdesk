@@ -5,26 +5,26 @@
   // Calls in end-to-end encrypted chats need a frame transform. Facebook ships
   // one for WebKit (RTCRtpScriptTransform) but keeps it behind gatekeeper
   // 16078, and otherwise only accepts Chrome's createEncodedStreams, so every
-  // WebKit call button says "not supported on this browser". fMess answers
+  // WebKit call button says "not supported on this browser". MessDesk answers
   // that gatekeeper itself; its settings can turn this off.
   //
   // Notifications: Messenger raises full ones (sender, text, picture; clicking
   // opens the chat) only when it runs as an installed app on messenger.com and
-  // the page is hidden. fMess is such an app, and like the old desktop app it
+  // the page is hidden. MessDesk is such an app, and like the old desktop app it
   // counts as away whenever its window isn't the active one. Only that one
   // check changes (FACTORY_REWRITES); patching isMessengerPWA or VisibilityAPI
   // themselves changed far more of the page and made it sluggish.
-  // fMess passes its settings in before this script (window.__fmessSettings);
+  // MessDesk passes its settings in before this script (window.__messdeskSettings);
   // a change to this one reloads the page and comes through localStorage.
-  const settings = window.__fmessSettings ?? {};
+  const settings = window.__messdeskSettings ?? {};
   let macCalls = settings.macCalls !== false;
   try {
-    const changed = localStorage.getItem('fmess.macCalls');
+    const changed = localStorage.getItem('messdesk.macCalls');
     if (changed !== null) macCalls = changed !== '0';
   } catch {}
   let showPinnedChats = Boolean(settings.showPinnedChats);
   try {
-    const changed = localStorage.getItem('fmess.showPinnedChats');
+    const changed = localStorage.getItem('messdesk.showPinnedChats');
     if (changed !== null) showPinnedChats = changed === '1';
   } catch {}
   const FORCED_GATES = macCalls ? { 16078: true } : {};
@@ -41,10 +41,10 @@
       return true;
     },
     // Facebook pops its own notifications (group posts, likes) over the page
-    // unless the route asks it not to; in fMess no route wants them. The
+    // unless the route asks it not to; in MessDesk no route wants them. The
     // notifications under the bell in Facebook's top bar stay.
     // Messenger's own sounds (a message, a sent one) are played by
-    // SoundPlayer.play, from <audio> elements it keeps in the page. fMess
+    // SoundPlayer.play, from <audio> elements it keeps in the page. MessDesk
     // plays those through Web Audio (see playSound), and only those: voice
     // messages and other audio stay media elements.
     SoundPlayer(exports) {
@@ -61,7 +61,7 @@
       return true;
     },
     // Messenger's error screens, "Couldn't load chats" among them, offer
-    // Reload; fMess reloads by itself (see recover, 19-recover).
+    // Reload; MessDesk reloads by itself (see recover, 19-recover).
     getMWErrorDefinition(exports) {
       const define = exports.default;
       if (typeof define !== 'function') return false;
@@ -69,7 +69,7 @@
         const definition = define.call(this, error, ...rest);
         try {
           if (definition?.action) {
-            window.__fmessErrors?.push(`recover: Messenger's error screen (${error?.name ?? 'error'}) @${Date.now()}`);
+            window.__messdeskErrors?.push(`recover: Messenger's error screen (${error?.name ?? 'error'}) @${Date.now()}`);
             recover('chats error');
           }
         } catch {}
@@ -85,7 +85,7 @@
     // Messenger's notification for a new message carries only a title, text
     // and one picture. The old desktop app showed the sender and, in a group,
     // the group with its picture, and kept each chat's notifications
-    // together; fMess reads those details the way this module does.
+    // together; MessDesk reads those details the way this module does.
     MWDesktopNotifications(exports) {
       const trigger = exports.triggerLocalNotification;
       if (typeof trigger !== 'function') return false;
@@ -106,7 +106,7 @@
       };
       return true;
     },
-    // Messenger's dark mode is React state at the root of the page. fMess's
+    // Messenger's dark mode is React state at the root of the page. MessDesk's
     // Settings change it with the setter Messenger's own Preferences use, read
     // from inside that provider, so the page switches at once.
     'makeCometDarkModeStateProvider.react'(exports) {
@@ -118,7 +118,7 @@
         const contextModule = window.require('CometDarkModeContext');
         const context = contextModule?.$$typeof ? contextModule : contextModule?.default;
         const ReadSetter = () => {
-          window.__fmessSetDarkMode = React.useContext(context).setDarkModeSetting;
+          window.__messdeskSetDarkMode = React.useContext(context).setDarkModeSetting;
           return null;
         };
         return (props) => React.createElement(Provider, props, React.createElement(ReadSetter), props.children);
@@ -148,7 +148,7 @@
       if (source.match(new RegExp(pattern.source, 'g'))?.length !== 1) return;
       source = source.replace(pattern, replacement);
     }
-    const key = `fmess:${name}`;
+    const key = `messdesk:${name}`;
     const script = document.createElement('script');
     script.src = URL.createObjectURL(
       new Blob([`window[${JSON.stringify(key)}] = (${source});`], { type: 'text/javascript' }),
@@ -193,9 +193,9 @@
   });
 
   // WKWebView ignores window.close(), so the Close button of a call window did
-  // nothing. Navigate to a URL fMess watches for instead; it closes the window
+  // nothing. Navigate to a URL MessDesk watches for instead; it closes the window
   // (and ignores the request in the main window). See CLOSE_WINDOW_URL in webview.rs.
   window.close = () => {
-    location.href = 'fmess://close-window';
+    location.href = 'messdesk://close-window';
   };
 

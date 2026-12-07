@@ -1,4 +1,4 @@
-"""fMess icon: a white f on the gradient of fmess.app's feature icons (pink to
+"""MessDesk icon: a white f on the gradient of hienphuong99.github.io/messdesk's feature icons (pink to
 purple to blue, corner to corner), in Apple's rounded square, drawn per size:
 a shadow when large, a bigger f and less margin when small.
 
@@ -17,7 +17,7 @@ from og.html.
 
 The icons the app shows while it runs with the Zalo, WhatsApp or Teams theme (see
 icon.rs): that app's own logo (brands/: Zalo's and WhatsApp's public domain on
-Wikimedia Commons, Teams' as Teams draws it) with fMess's icon as a badge in the
+Wikimedia Commons, Teams' as Teams draws it) with MessDesk's icon as a badge in the
 corner, at 512 for the Dock and 256 for the window and tray. Render them as above
 into src-tauri/icons/themes/."""
 import math, pathlib, re, sys
@@ -68,7 +68,7 @@ def inner(svg_text):
     return svg_text[svg_text.index(">", svg_text.index("<svg")) + 1:svg_text.rindex("</svg>")]
 
 def brand(name):
-    """The brand's logo, drawn in the icon's 1024 square like fMess's own."""
+    """The brand's logo, drawn in the icon's 1024 square like MessDesk's own."""
     logo = (BRANDS / f"{name}.svg").read_text()
     if name == "zalo":
         # Zalo's logo is its whole app icon, a rounded square (50 units).
@@ -86,7 +86,7 @@ def brand(name):
 {defs}<g transform="translate({512 - 87.2 * 3.6:.1f},{512 - 87.2 * 3.6:.1f}) scale(3.6)">{"".join(paths)}</g>'''
 
 def themed(size, name):
-    """A brand's logo with fMess's icon as a badge on its bottom right corner."""
+    """A brand's logo with MessDesk's icon as a badge on its bottom right corner."""
     badge = inner(svg(64))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 1024 1024">
 <defs>

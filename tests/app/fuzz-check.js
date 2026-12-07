@@ -1,7 +1,7 @@
 // Probe for tests/app/fuzz-check.sh: random sequences of what a person does
-// in fMess, with real clicks and keys (probe.rs), checking after each step
+// in MessDesk, with real clicks and keys (probe.rs), checking after each step
 // what must always hold. The idea of property-based UI testing (Bombadil),
-// on WebKit and with fMess's own probe.
+// on WebKit and with MessDesk's own probe.
 //
 // It runs on a real account, so it only does what nobody else sees and
 // changes nothing, except in the chats listed in a local file (never in the
@@ -17,10 +17,10 @@ const SEED = __SEED__;
 const STEPS = __STEPS__;
 const CONFIG = __CONFIG__;
 const OUT = __OUT__;
-// fMess's look for this run, put in the page as Settings would (not saved):
+// MessDesk's look for this run, put in the page as Settings would (not saved):
 // a theme's CSS, or null for Messenger's own.
 const LOOK = __LOOK__;
-const KEY = 'fmess.fuzz';
+const KEY = 'messdesk.fuzz';
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const state = JSON.parse(sessionStorage.getItem(KEY) || 'null') ?? { rng: SEED >>> 0, step: 0, log: [], violations: [], sends: 0, widths: {}, drafts: {}, known: [] };
 const save = () => sessionStorage.setItem(KEY, JSON.stringify(state));
@@ -36,9 +36,9 @@ const pick = (list) => list[Math.floor(random() * list.length)];
 
 // Real input ----------------------------------------------------------------
 const input = async (steps) => {
-  const done = window.__fmessInputDone || 0;
-  window.__fmessInputRequest = steps;
-  for (let i = 0; i < 100 && (window.__fmessInputDone || 0) === done; i++) await sleep(100);
+  const done = window.__messdeskInputDone || 0;
+  window.__messdeskInputRequest = steps;
+  for (let i = 0; i < 100 && (window.__messdeskInputDone || 0) === done; i++) await sleep(100);
 };
 const point = (el, dx = 0.5) => {
   const box = el.getBoundingClientRect();
@@ -52,8 +52,8 @@ const searchField = () => document.querySelector('[role="navigation"] input[type
 const threadOf = (path) => path?.match(/\/t\/(\d+)/)?.[1] ?? null;
 const openThread = () => threadOf(location.pathname);
 const whitelisted = () => Boolean(CONFIG.sendTo?.[openThread()]);
-const viewerOpen = () => document.documentElement.hasAttribute('data-fmess-media');
-const replying = () => Boolean(document.querySelector('[data-fmess-ui="reply-text"]'));
+const viewerOpen = () => document.documentElement.hasAttribute('data-messdesk-media');
+const replying = () => Boolean(document.querySelector('[data-messdesk-ui="reply-text"]'));
 // Message text, not in a link (dragging a link drags it, it selects nothing).
 // A message that is a URL has its link inside the text, not around it.
 const LINK = 'a[href], [role="link"]';
@@ -73,11 +73,11 @@ const boxWidth = () => Math.round(composer()?.getBoundingClientRect().width ?? 0
 // What the probe saw go wrong, with the step and a picture.
 const violate = async (rule, detail) => {
   state.violations.push({ step: state.step, rule, detail });
-  window.__fmessErrors?.push(`[fuzz] step ${state.step} VIOLATION ${rule}: ${detail}`);
+  window.__messdeskErrors?.push(`[fuzz] step ${state.step} VIOLATION ${rule}: ${detail}`);
   save();
-  window.__fmessSnapshotDone = null;
-  window.__fmessSnapshotRequest = `${OUT}/violation-${state.step}.png`;
-  for (let i = 0; i < 50 && !window.__fmessSnapshotDone; i++) await sleep(100);
+  window.__messdeskSnapshotDone = null;
+  window.__messdeskSnapshotRequest = `${OUT}/violation-${state.step}.png`;
+  for (let i = 0; i < 50 && !window.__messdeskSnapshotDone; i++) await sleep(100);
 };
 // A known bug, counted once, not a failure.
 const known = (what) => state.known.includes(what) || state.known.push(what);
@@ -85,29 +85,29 @@ const known = (what) => state.known.includes(what) || state.known.push(what);
 // Never let the webview's own context menu open: an NSMenu blocks the app
 // until it is closed, and nobody is there to close it.
 window.addEventListener('contextmenu', (event) => event.defaultPrevented || event.preventDefault());
-// fMess's script's own errors.
+// MessDesk's script's own errors.
 const scriptErrors = [];
 window.addEventListener('error', (event) => /user-script/.test(`${event.filename} ${event.error?.stack}`) && scriptErrors.push(String(event.message).slice(0, 200)));
-const themeStyle = () => document.getElementById('fmess-theme');
+const themeStyle = () => document.getElementById('messdesk-theme');
 const setLook = (css) => {
   let style = themeStyle();
   if (css == null) return style?.remove();
   if (!style) {
     style = document.createElement('style');
-    style.id = 'fmess-theme';
+    style.id = 'messdesk-theme';
     document.documentElement.append(style);
   }
   style.textContent = css;
 };
 setLook(LOOK);
 // Nobody sees "typing…" from a test, even where it may type.
-window.__fmessApplySettings?.({ ...window.__fmessSettings, blockTyping: true });
+window.__messdeskApplySettings?.({ ...window.__messdeskSettings, blockTyping: true });
 
 // Chats it may open: those already read (opening an unread one marks it seen).
 const loadModules = (names) =>
   new Promise((resolve) => {
     const timer = setTimeout(resolve, 10000);
-    window.require('Bootloader').loadModules(names, (...modules) => (clearTimeout(timer), resolve(modules)), 'fmess-fuzz');
+    window.require('Bootloader').loadModules(names, (...modules) => (clearTimeout(timer), resolve(modules)), 'messdesk-fuzz');
   });
 await loadModules(['ReQL', 'LSDatabaseSingleton', 'MWPIsThreadUnread', 'I64']);
 const ReQL = window.require('ReQL');
@@ -184,7 +184,7 @@ const ACTIONS = {
     const field = searchField();
     // A theme's own search box (Teams', in its title bar) when it has one: the
     // list's field is folded away there until it is used.
-    const themed = document.getElementById('fmess-search-box');
+    const themed = document.getElementById('messdesk-search-box');
     const target = visible(themed) ? themed : field;
     if (!visible(target)) return 'no search field';
     const [x, y] = point(target, 0.3);
@@ -212,7 +212,7 @@ const ACTIONS = {
     return `typed "${text}"`;
   },
   async shortcut() {
-    window.__fmessShortcut?.('search');
+    window.__messdeskShortcut?.('search');
     await sleep(800);
     if (document.activeElement !== searchField()) return violate('⌘K puts the keyboard in the search field', `keyboard on ${document.activeElement?.tagName}`);
     await input([{ type: word() }, { key: 'Escape' }]);
@@ -252,7 +252,7 @@ const ACTIONS = {
     await input([{ click: [x, box.top + box.height / 2], count: 2 }]);
     await sleep(1000);
     if (!replying()) return 'no reply started';
-    const bar = document.querySelector('[data-fmess-ui="composer-bar"]');
+    const bar = document.querySelector('[data-messdesk-ui="composer-bar"]');
     const close = bar && [...bar.querySelectorAll('[role="button"]')].filter(visible).at(-1);
     if (close) await input([{ click: point(close) }]);
     await sleep(1000);
@@ -286,7 +286,7 @@ const ACTIONS = {
     // Teams' hover card hangs in a strip across the chat (its bridge, so the
     // card stays while the pointer goes up to it): text under it can't be
     // dragged across while the card shows.
-    if (!selected && hit?.closest('[role="toolbar"]') && document.getElementById('fmess-theme')?.textContent.includes('A bridge to the card')) {
+    if (!selected && hit?.closest('[role="toolbar"]') && document.getElementById('messdesk-theme')?.textContent.includes('A bridge to the card')) {
       known("Teams: text under a message's hover card strip can't be selected while the card shows");
     } else if (!selected) {
       const keyboard = document.activeElement?.getAttribute('role') ?? document.activeElement?.tagName;
@@ -312,7 +312,7 @@ const ACTIONS = {
     const reply = random() < 0.4;
     if (reply) await ACTIONS.replyStart();
     await input([{ click: point(composer()) }]);
-    const text = `fMess test ${SEED}-${state.step}${reply ? ' (reply)' : ''}`;
+    const text = `MessDesk test ${SEED}-${state.step}${reply ? ' (reply)' : ''}`;
     await input([{ type: text }, { key: 'Enter' }]);
     state.sends += 1;
     save();
@@ -354,7 +354,7 @@ const weighted = Object.entries(WEIGHTS).flatMap(([name, weight]) => Array(weigh
 
 // After every step.
 const checkAlways = async () => {
-  if (scriptErrors.length) await violate("no errors from fMess's script", scriptErrors.splice(0).join(' | '));
+  if (scriptErrors.length) await violate("no errors from MessDesk's script", scriptErrors.splice(0).join(' | '));
   if (/Couldn.t load chats/.test(document.body.innerText)) await violate("no \"Couldn't load chats\"", 'the error screen shows');
   const id = openThread();
   if (id && composer() && !replying() && !viewerOpen() && state.widths[id]) {
@@ -401,7 +401,7 @@ while (state.step < STEPS) {
   }
   state.log.push(`${state.step} ${name}${typeof result === 'string' ? `: ${result}` : ''}`);
   // Also in app.log as it goes, should the run be stopped.
-  window.__fmessErrors?.push(`[fuzz] ${state.log.at(-1)}`);
+  window.__messdeskErrors?.push(`[fuzz] ${state.log.at(-1)}`);
   save();
   if (result === 'again') return 'again';
   await checkAlways();
@@ -409,7 +409,7 @@ while (state.step < STEPS) {
 }
 await closeViewer();
 if (whitelisted()) await clearBox();
-setLook(window.__fmessSettings?.theme?.css ?? null);
+setLook(window.__messdeskSettings?.theme?.css ?? null);
 const unreadAtEnd = await unreadNow().catch(() => null);
 const madeRead = (state.unreadAtStart ?? []).filter((id) => unreadAtEnd && !unreadAtEnd.includes(id) && !CONFIG.sendTo?.[id]);
 if (madeRead.length) await violate('chats unread stay unread', `${madeRead.length} became read during the run (or were read on another device meanwhile)`);

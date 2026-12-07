@@ -1,17 +1,17 @@
-  // The theme picked in Settings: CSS fMess has checked (see themes.rs), kept
+  // The theme picked in Settings: CSS MessDesk has checked (see themes.rs), kept
   // last in the page so it wins over Facebook's. A light theme ("mode: light")
   // also gets Facebook's light colours in dark mode, copied from Facebook's
   // own stylesheets.
-  const THEME = 'fmess-theme';
+  const THEME = 'messdesk-theme';
   let theme = null;
   // Under every theme. The bar above the message box (replying, a link's
   // preview) has fixed heights made for Facebook's type; a theme's larger
   // type overflowed them, its second line on the line below.
   const UNDER_EVERY_THEME = `
-    html[${CHATS}] [data-fmess-ui="composer-bar"],
-    html[${CHATS}] [data-fmess-ui="composer-bar"] > div,
-    html[${CHATS}] [data-fmess-ui="composer-bar"] > div > div { height: auto !important; }
-    html[${CHATS}] [data-fmess-ui="composer-bar"] > div { padding-bottom: 8px !important; }
+    html[${CHATS}] [data-messdesk-ui="composer-bar"],
+    html[${CHATS}] [data-messdesk-ui="composer-bar"] > div,
+    html[${CHATS}] [data-messdesk-ui="composer-bar"] > div > div { height: auto !important; }
+    html[${CHATS}] [data-messdesk-ui="composer-bar"] > div { padding-bottom: 8px !important; }
   `;
   const lightColours = () => {
     let colours = '';
@@ -36,7 +36,7 @@
     theme = next?.css && !window.opener ? next : null;
     // What the last theme asked for goes now, not at the next hover: its
     // quick reactions, and its buttons are read again.
-    for (const group of document.querySelectorAll('.fmess-quick-reactions')) group.remove();
+    for (const group of document.querySelectorAll('.messdesk-quick-reactions')) group.remove();
     quickReactions.at = 0;
     windowButtons.at = 0;
     withRoot((root) => {
@@ -59,8 +59,8 @@
   // this sets the font on the elements themselves, as the themes do, and
   // :root gives it more weight than a theme's font. Then the system's font,
   // for the letters the font lacks, and the emoji fonts. A font added from a
-  // file comes with its faces (data: URLs, from fMess).
-  const FONT = 'fmess-font';
+  // file comes with its faces (data: URLs, from MessDesk).
+  const FONT = 'messdesk-font';
   const cssName = (name) => String(name ?? '').trim().replace(/^["']|["']$/g, '').replace(/["\\\n]/g, '');
   const fontCss = (font, faces) => {
     const families = String(font ?? '').split(',').map(cssName).filter(Boolean);
@@ -101,8 +101,8 @@
   };
   applyFont(settings.font, settings.fontFaces);
 
-  // Called by fMess after every page load and when its settings change.
-  window.__fmessApplySettings = (next) => {
+  // Called by MessDesk after every page load and when its settings change.
+  window.__messdeskApplySettings = (next) => {
     privacy.blockTyping = Boolean(next.blockTyping);
     language = next.lang;
     setHideAvatars(Boolean(next.hideAvatars));

@@ -1,4 +1,4 @@
-// fMess: an unofficial desktop shell for Messenger on the web.
+// MessDesk: an unofficial desktop shell for Messenger on the web.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod about;
@@ -26,7 +26,7 @@ use tauri_plugin_window_state::StateFlags;
 
 pub const MAIN_WINDOW: &str = "main";
 
-/// Passed by the login item, so fMess can start hidden when the user asked.
+/// Passed by the login item, so MessDesk can start hidden when the user asked.
 pub const AUTOSTART_ARG: &str = "--autostart";
 
 fn main() {
@@ -46,8 +46,8 @@ fn main() {
             tauri_plugin_window_state::Builder::default()
                 // Closing only hides the window, so never restore it hidden.
                 .with_state_flags(StateFlags::all() & !StateFlags::VISIBLE)
-                // Not popups: they open centred on fMess's window anyway. On
-                // Windows restoring one froze fMess. A popup is built on the
+                // Not popups: they open centred on MessDesk's window anyway. On
+                // Windows restoring one froze MessDesk. A popup is built on the
                 // main thread, inside WebView2's new-window callback, and this
                 // plugin moved it while Tauri held its plugin lock; the move's
                 // own window events then waited for that lock forever. Labels
@@ -57,7 +57,7 @@ fn main() {
                 .build(),
         )
         .plugin(tauri_plugin_autostart::Builder::new().arg(AUTOSTART_ARG).build())
-        // The Show fMess shortcut, set from Settings (settings.rs).
+        // The Show MessDesk shortcut, set from Settings (settings.rs).
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, _, event| {
@@ -104,6 +104,7 @@ fn main() {
         .setup(|app| {
             let handle = app.handle();
             let settings = settings::init(handle);
+            settings::refresh_login_item(handle);
             #[cfg(windows)]
             notify::register_app_id(handle, settings.app_name());
             handle.set_theme(settings::messenger_theme(settings.messenger_dark_mode.as_deref()));
@@ -149,7 +150,7 @@ pub fn show_main_window<R: Runtime>(app: &AppHandle<R>) {
     }
 }
 
-/// The Show fMess shortcut: brings the window up, or hides it when it is
+/// The Show MessDesk shortcut: brings the window up, or hides it when it is
 /// already in front.
 fn toggle_main_window<R: Runtime>(app: &AppHandle<R>) {
     match app.get_webview_window(MAIN_WINDOW) {

@@ -5,7 +5,7 @@
   // of the chronological list via MWLSPinnedThreadUtils.useFilterPinnedThreads.
   // Mobile-pinned chats already sync into LSDatabaseSingleton.tables.threads
   // as bit 14 (1 << 14 = 16384) of threadTags, though facebook.com has no
-  // client-side write API for pinning. fMess fills cr:34927 with Messenger's
+  // client-side write API for pinning. MessDesk fills cr:34927 with Messenger's
   // own MWThreadListItem rows, live-merging server-synced mobile pins with
   // per-account local overrides persisted in settings.json.
   let applyPinnedSettings = () => {};
@@ -391,8 +391,8 @@
       return h(
         'span',
         {
-          className: 'fmess-pin-badge',
-          'data-fmess-pin-source': source,
+          className: 'messdesk-pin-badge',
+          'data-messdesk-pin-source': source,
           title: tip,
           'aria-label': tip,
         },
@@ -429,9 +429,9 @@
         'div',
         {
           role: 'row',
-          className: 'fmess-pinned-fallback',
-          'data-fmess-pinned-row': pin.source,
-          'data-fmess-thread-id': pin.id,
+          className: 'messdesk-pinned-fallback',
+          'data-messdesk-pinned-row': pin.source,
+          'data-messdesk-thread-id': pin.id,
         },
         h(
           'div',
@@ -446,7 +446,7 @@
             },
             h(
               'svg',
-              { className: 'fmess-pinned-fallback-avatar', viewBox: '0 0 40 40', 'aria-hidden': 'true' },
+              { className: 'messdesk-pinned-fallback-avatar', viewBox: '0 0 40 40', 'aria-hidden': 'true' },
               h('circle', { cx: 20, cy: 20, r: 20 }),
               h('path', {
                 d: 'M20 11a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 10c4.4 0 8 2.2 8 5v2H12v-2c0-2.8 3.6-5 8-5Z',
@@ -468,7 +468,7 @@
       const thread = suspense.useFirst(
         () => queries.fromTableAscending(db?.tables?.threads).getKeyRange(i64.of_string(pin.id)),
         [db, pin.id],
-        'FMessPinnedChats.row',
+        'MessDeskPinnedChats.row',
       );
       if (!thread || !complete(thread)) return h(FallbackRow, { pin });
       // Archived and other folders' threads stay where Messenger lists them.
@@ -478,9 +478,9 @@
       return h(
         'div',
         {
-          className: 'fmess-pinned-row',
-          'data-fmess-pinned-row': pin.source,
-          'data-fmess-thread-id': pin.id,
+          className: 'messdesk-pinned-row',
+          'data-messdesk-pinned-row': pin.source,
+          'data-messdesk-thread-id': pin.id,
         },
         h(
           ThreadKeyProvider,
@@ -504,7 +504,7 @@
       );
     }
 
-    function FMessPinnedChats(props) {
+    function MessDeskPinnedChats(props) {
       const shown = useContext(ListView);
       const pins = useSyncExternalStore(pinnedStore.subscribe, pinnedStore.getSnapshot);
       const broken = useSyncExternalStore(subscribeFailure, hasFailed);
@@ -514,7 +514,7 @@
         null,
         h(
           'div',
-          { className: 'fmess-pinned-chats', 'data-fmess-ui': 'pinned-chats', role: 'rowgroup' },
+          { className: 'messdesk-pinned-chats', 'data-messdesk-ui': 'pinned-chats', role: 'rowgroup' },
           ...pins.map((pin) => h(Suspense, { key: pin.id, fallback: null }, h(PinnedRow, { pin, list: props }))),
         ),
       );
@@ -522,7 +522,7 @@
 
     const utilsCache = new WeakMap();
     return {
-      Section: FMessPinnedChats,
+      Section: MessDeskPinnedChats,
       utils(original) {
         if (!original || typeof original !== 'object' || typeof original.useFilterPinnedThreads !== 'function') {
           return original;
@@ -530,7 +530,7 @@
         let patched = utilsCache.get(original);
         if (!patched) {
           const originalFilterHook = original.useFilterPinnedThreads;
-          function useFMessFilterPinnedThreads(...args) {
+          function useMessDeskFilterPinnedThreads(...args) {
             const baseFilter = originalFilterHook.apply(this, args);
             const shown = useContext(ListView);
             const ids = useSyncExternalStore(pinnedStore.subscribe, pinnedStore.getIds);
@@ -548,13 +548,13 @@
               };
             }, [baseFilter, shown, broken, ids]);
           }
-          patched = { ...original, useFilterPinnedThreads: useFMessFilterPinnedThreads };
+          patched = { ...original, useFilterPinnedThreads: useMessDeskFilterPinnedThreads };
           utilsCache.set(original, patched);
         }
         return patched;
       },
       wrapList(List) {
-        return function FMessThreadList(props) {
+        return function MessDeskThreadList(props) {
           const shown = isPinnedListView(props, (value) => i64.to_string(value));
           return h(ListView.Provider, { value: shown }, h(List, props));
         };
@@ -598,7 +598,7 @@
   // right-click via 10-contextmenu.js). Messenger reuses [role="menu"] nodes
   // across threads, so injected items are always verified against the active
   // threadId, pin state, ordering, and language.
-  const PIN_ITEM_ATTR = 'data-fmess-pin-item';
+  const PIN_ITEM_ATTR = 'data-messdesk-pin-item';
   let pendingMenu = null;
   let lastNoted = { id: null, at: 0 };
   let menuObserver = null;
@@ -606,7 +606,7 @@
   let menuDefer = 0;
 
   const threadIdFromRow = (row) => {
-    const direct = row?.closest?.('[data-fmess-thread-id]')?.getAttribute('data-fmess-thread-id');
+    const direct = row?.closest?.('[data-messdesk-thread-id]')?.getAttribute('data-messdesk-thread-id');
     if (direct && THREAD_ID_RE.test(direct)) return direct;
     const href = row?.querySelector?.('a[href*="/t/"]')?.getAttribute('href') ?? '';
     const match = href.match(/\/t\/(\d+)/);
@@ -717,17 +717,17 @@
 
   const buildMenuItem = (spec, threadId, signature) => {
     const el = document.createElement('div');
-    el.className = 'fmess-pin-menuitem';
+    el.className = 'messdesk-pin-menuitem';
     el.setAttribute('role', 'menuitem');
     el.setAttribute('tabindex', '0');
     el.setAttribute(PIN_ITEM_ATTR, spec.action);
     el.dataset.threadId = threadId;
     el.dataset.signature = signature;
     const icon = document.createElement('span');
-    icon.className = 'fmess-pin-menuitem-icon';
+    icon.className = 'messdesk-pin-menuitem-icon';
     icon.append(menuIconSvg(spec.icon));
     const text = document.createElement('span');
-    text.className = 'fmess-pin-menuitem-label';
+    text.className = 'messdesk-pin-menuitem-label';
     text.textContent = spec.label;
     el.append(icon, text);
     const activate = (event) => {
@@ -745,7 +745,7 @@
   };
 
   const visibleThreadMenu = () =>
-    [...document.querySelectorAll('[role="menu"]:not([data-fmess-ui="reactions"]):not(#fmess-pinned-fallback-menu)')]
+    [...document.querySelectorAll('[role="menu"]:not([data-messdesk-ui="reactions"]):not(#messdesk-pinned-fallback-menu)')]
       .filter((menu) => {
         if (menu.closest('[role="main"]')) return false;
         const box = menu.getBoundingClientRect();
@@ -859,7 +859,7 @@
     const specs = pinMenuSpecFor(threadId);
     if (!specs.length) return;
     const menu = document.createElement('div');
-    menu.id = 'fmess-pinned-fallback-menu';
+    menu.id = 'messdesk-pinned-fallback-menu';
     menu.setAttribute('role', 'menu');
     const signature = `${threadId}|${language}`;
     for (const spec of specs) {
@@ -903,9 +903,9 @@
     'contextmenu',
     (event) => {
       if (!(event.target instanceof Element) || !onChatsPage()) return;
-      const fallback = event.target.closest('.fmess-pinned-fallback');
+      const fallback = event.target.closest('.messdesk-pinned-fallback');
       if (fallback) {
-        const id = fallback.getAttribute('data-fmess-thread-id');
+        const id = fallback.getAttribute('data-messdesk-thread-id');
         if (id && !fallbackMenu) {
           event.preventDefault();
           openFallbackMenu(id, event.clientX, event.clientY);
@@ -946,11 +946,11 @@
 
   // Scoped styles for pinned rows, badges, and injected native menu items.
   const pinnedStyle = document.createElement('style');
-  pinnedStyle.id = 'fmess-pinned-style';
+  pinnedStyle.id = 'messdesk-pinned-style';
   pinnedStyle.textContent = `
-    .fmess-pinned-chats { container-type: inline-size; }
-    .fmess-pinned-row, .fmess-pinned-fallback { position: relative; }
-    .fmess-pin-badge {
+    .messdesk-pinned-chats { container-type: inline-size; }
+    .messdesk-pinned-row, .messdesk-pinned-fallback { position: relative; }
+    .messdesk-pin-badge {
       position: absolute;
       top: 7px;
       inset-inline-end: 14px;
@@ -965,19 +965,19 @@
       opacity: 0.85;
       transition: opacity 0.12s ease;
     }
-    .fmess-pin-badge[data-fmess-pin-source="synced"] {
+    .messdesk-pin-badge[data-messdesk-pin-source="synced"] {
       color: var(--accent, #0866ff);
     }
-    .fmess-pin-badge[data-fmess-pin-source="local"] {
+    .messdesk-pin-badge[data-messdesk-pin-source="local"] {
       color: var(--secondary-icon, #65676b);
     }
-    .fmess-pinned-row:hover .fmess-pin-badge,
-    .fmess-pinned-fallback:hover .fmess-pin-badge { opacity: 1; }
+    .messdesk-pinned-row:hover .messdesk-pin-badge,
+    .messdesk-pinned-fallback:hover .messdesk-pin-badge { opacity: 1; }
     @container (max-width: 120px) {
-      .fmess-pin-badge { top: 4px; inset-inline-end: 8px; }
-      .fmess-pinned-fallback span { display: none; }
+      .messdesk-pin-badge { top: 4px; inset-inline-end: 8px; }
+      .messdesk-pinned-fallback span { display: none; }
     }
-    .fmess-pinned-fallback a {
+    .messdesk-pinned-fallback a {
       display: flex;
       align-items: center;
       gap: 12px;
@@ -990,11 +990,11 @@
       line-height: 20px;
       font-weight: 500;
     }
-    .fmess-pinned-fallback a:hover { background: var(--hover-overlay, rgba(0, 0, 0, 0.05)); }
-    .fmess-pinned-fallback-avatar { flex: none; width: 56px; height: 56px; color: var(--secondary-icon, #65676b); }
-    .fmess-pinned-fallback-avatar circle { fill: var(--secondary-button-background, rgba(127, 127, 127, 0.2)); }
-    .fmess-pinned-fallback span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .fmess-pin-menuitem {
+    .messdesk-pinned-fallback a:hover { background: var(--hover-overlay, rgba(0, 0, 0, 0.05)); }
+    .messdesk-pinned-fallback-avatar { flex: none; width: 56px; height: 56px; color: var(--secondary-icon, #65676b); }
+    .messdesk-pinned-fallback-avatar circle { fill: var(--secondary-button-background, rgba(127, 127, 127, 0.2)); }
+    .messdesk-pinned-fallback span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .messdesk-pin-menuitem {
       display: flex;
       align-items: center;
       gap: 12px;
@@ -1008,12 +1008,12 @@
       font-weight: 500;
       user-select: none;
     }
-    .fmess-pin-menuitem:hover,
-    .fmess-pin-menuitem:focus-visible {
+    .messdesk-pin-menuitem:hover,
+    .messdesk-pin-menuitem:focus-visible {
       background: var(--hover-overlay, rgba(0, 0, 0, 0.05));
       outline: none;
     }
-    .fmess-pin-menuitem-icon {
+    .messdesk-pin-menuitem-icon {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1022,7 +1022,7 @@
       flex: none;
       color: var(--primary-icon, var(--primary-text, #050505));
     }
-    #fmess-pinned-fallback-menu {
+    #messdesk-pinned-fallback-menu {
       position: fixed;
       z-index: 2147483000;
       min-width: 200px;
@@ -1034,8 +1034,8 @@
   `;
   withRoot((root) => root.append(pinnedStyle));
 
-  if (window.__fmessDebug) {
-    window.__fmessPinned = {
+  if (window.__messdeskDebug) {
+    window.__messdeskPinned = {
       state: () => ({
         account: activePinnedAccount ?? currentPinnedAccount(),
         serverPinned: serverPinnedThreads,

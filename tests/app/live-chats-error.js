@@ -2,9 +2,9 @@
 // and can't start again, as it did in the background on macOS 27. Messenger's
 // own calls: setPreventWorkerRestart, terminateWorker; then the worker gets
 // work (reading ahead encrypted chats further down the list, which opens no
-// chat). live-check.sh watches what fMess does (its recover: lines).
+// chat). live-check.sh watches what MessDesk does (its recover: lines).
 //
-// __CASE__: first  fMess should reload by itself
+// __CASE__: first  MessDesk should reload by itself
 //           again  as if it had just done so: the screen should stay
 const CASE = '__CASE__';
 const lazy = (names) =>
@@ -23,13 +23,13 @@ const [setup, ReQL, database, util, preload] = await lazy([
   'LSMessagingThreadTypeUtil',
   'MAWPreloadSecureMessages',
 ]);
-if (CASE === 'again') sessionStorage.setItem('fmess.recovered', JSON.stringify({ at: Date.now(), reason: 'chats error' }));
+if (CASE === 'again') sessionStorage.setItem('messdesk.recovered', JSON.stringify({ at: Date.now(), reason: 'chats error' }));
 const db = await database.LSDatabaseSingleton;
 const chats = await ReQL.toArrayAsync(ReQL.fromTableDescending(db.tables.threads.index('lastActivityTimestampMs')).take(60));
 const secure = chats.filter((chat) => util.isArmadilloSecure(chat.threadType)).slice(15, 18);
 setup.setPreventWorkerRestart(true);
-await Promise.race([setup.terminateWorker('fmess_live_check'), pause(10000)]);
-window.__fmessErrors?.push(`chats-error: worker killed @${Date.now()}`);
+await Promise.race([setup.terminateWorker('messdesk_live_check'), pause(10000)]);
+window.__messdeskErrors?.push(`chats-error: worker killed @${Date.now()}`);
 for (const chat of secure) {
   await Promise.race([preload.preloadSecureMessages(db, chat.threadKey, 20, chat.authorityLevel).catch(() => null), pause(15000)]);
 }

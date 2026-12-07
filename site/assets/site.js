@@ -1,25 +1,25 @@
-// fmess.app: the page's languages, and Google Analytics when it has an ID.
+// hienphuong99.github.io/messdesk: the page's languages, and Google Analytics when it has an ID.
 
-// Google Analytics 4: the fmess.app property (account fMess). Without an ID
+// Google Analytics 4: put a property ID here to turn it on. Without an ID
 // nothing is loaded or sent.
-const GA_ID = 'G-9JEGSLHZXT';
+const GA_ID = '';
 
 // English is in the page itself. Each translation replaces the HTML of the
 // element with that data-i18n key; a key missing here keeps the English.
 const TRANSLATIONS = {
   vi: {
-    title: "fMess - Ứng dụng Messenger cho máy tính",
-    description: "Messenger.com đã chính thức bị khai tử. fMess mang trải nghiệm Messenger trở lại máy tính với ứng dụng gọn nhẹ cho macOS, Windows và Linux. Miễn phí, mã nguồn mở.",
+    title: "MessDesk - Ứng dụng Messenger cho máy tính",
+    description: "Messenger.com đã chính thức bị khai tử. MessDesk mang trải nghiệm Messenger trở lại máy tính với ứng dụng gọn nhẹ cho macOS, Windows và Linux. Miễn phí, mã nguồn mở.",
     nav_features: "Tính năng",
     nav_notifications: "Thông báo",
     nav_shortcuts: "Phím tắt",
     nav_compare: "So sánh",
     nav_faq: "Hỏi đáp",
     nav_download: "Tải về",
-    eyebrow: "Meta đã khai tử Messenger cho máy tính. <b>fMess hồi sinh nó.</b>",
+    eyebrow: "Meta đã khai tử Messenger cho máy tính. <b>MessDesk hồi sinh nó.</b>",
     hero_title: "Messenger<br><span class=\"ink-text\">đã trở&nbsp;lại trên máy&nbsp;tính.</span>",
     hero_lead: "Ứng dụng native gọn nhẹ cho macOS, Windows và Linux: thông báo đầy đủ, gọi thoại/video, phím tắt quen thuộc.",
-    download_hero: "Tải fMess",
+    download_hero: "Tải MessDesk",
     download_mac: "Tải cho Mac",
     download_windows: "Tải cho Windows",
     download_linux: "Tải cho Linux",
@@ -27,10 +27,10 @@ const TRANSLATIONS = {
     meta_free: "Miễn phí, mã nguồn mở",
     meta_platforms: "macOS, Windows, Linux",
     meta_small: "Dung lượng chỉ vài MB",
-    shot_messenger: "fMess trên Mac: danh sách chat và một đoạn chat, giao diện Messenger gốc",
-    shot_zalo: "Cùng đoạn chat đó với theme Zalo của fMess",
-    shot_whatsapp: "Cùng đoạn chat đó với theme WhatsApp của fMess",
-    shot_teams: "Cùng đoạn chat đó với theme Teams của fMess",
+    shot_messenger: "MessDesk trên Mac: danh sách chat và một đoạn chat, giao diện Messenger gốc",
+    shot_zalo: "Cùng đoạn chat đó với theme Zalo của MessDesk",
+    shot_whatsapp: "Cùng đoạn chat đó với theme WhatsApp của MessDesk",
+    shot_teams: "Cùng đoạn chat đó với theme Teams của MessDesk",
     themes_label: "Giao diện",
     theme_toggle: "Chế độ tối",
     shot_title: "Dùng Zalo, WhatsApp, Teams để chat Messenger, tại sao không?",
@@ -46,7 +46,7 @@ const TRANSLATIONS = {
     mock_b1: "Vẫn xài laptop mới hả?",
     mock_b2: "Ừ, Messenger cũng về lại trên đó rồi nè 🎉",
     mock_b3: "Ủa, tưởng app bị khai tử rồi mà",
-    mock_b4: "Đúng rồi. Đây là fMess. Thông báo, gọi điện, đủ hết.",
+    mock_b4: "Đúng rồi. Đây là MessDesk. Thông báo, gọi điện, đủ hết.",
     time_now: "bây giờ",
     time_1m: "1 phút trước",
     time_2m: "2 phút trước",
@@ -89,7 +89,7 @@ const TRANSLATIONS = {
     key5: "Về danh sách chat",
     key6: "Phóng to / thu nhỏ / mặc định",
     key7: "Cài đặt",
-    download_title: "Tải fMess. <span class=\"ink-text\">Hoàn toàn miễn phí.</span>",
+    download_title: "Tải MessDesk. <span class=\"ink-text\">Hoàn toàn miễn phí.</span>",
     mac_text: "macOS 12 trở lên",
     windows_text: "Windows 10 và 11",
     windows_button: "Tải cho Windows",
@@ -98,14 +98,13 @@ const TRANSLATIONS = {
     linux_text: "Ubuntu, Debian và hầu hết các bản khác",
     mac_silicon: "Apple silicon",
     mac_intel: "Intel",
-    mac_brew: "Hoặc dùng Homebrew: <code>brew install --cask toanbku/tap/fmess</code>",
     mac_which: "Không chắc? Menu Apple → About This Mac: dòng “Chip Apple M…” là Apple silicon.",
     intel_link: "Mac dùng chip Intel? Tải bản này.",
     all_files: "Tất cả file và ghi chú phát hành",
     latest_version: "Phiên bản mới nhất: {version}",
-    windows_note: "Windows báo “Windows protected your PC”? Bấm <b>More info</b> rồi <b>Run anyway</b>. fMess chưa được ký số cho Windows.",
-    mac_note: "macOS không cho mở fMess? Vào <b>System Settings → Privacy &amp; Security</b> rồi bấm <b>Open Anyway</b>.",
-    cmp_title: "fMess <span class=\"ink-text\">so với app khác.</span>",
+    windows_note: "Windows báo “Windows protected your PC”? Bấm <b>More info</b> rồi <b>Run anyway</b>. MessDesk chưa được ký số cho Windows.",
+    mac_note: "macOS không cho mở MessDesk? Vào <b>System Settings → Privacy &amp; Security</b> rồi bấm <b>Open Anyway</b>.",
+    cmp_title: "MessDesk <span class=\"ink-text\">so với app khác.</span>",
     cmp_lead: "Các cách dùng Messenger trên máy tính, tính đến tháng 11/2026.",
     cmp_tab: "Mở trong trình duyệt",
     cmp_for: "Làm cho",
@@ -124,33 +123,33 @@ const TRANSLATIONS = {
     cmp_electron2: "Electron (kèm nguyên một Chromium)",
     cmp_browser: "Trình duyệt của bạn",
     cmp_signed: "Ký số trên Mac",
-    cmp_notarized: "Có, Apple đã xác thực",
+    cmp_notarized: "Không",
     cmp_notarized2: "Có, Apple đã xác thực",
     cmp_unsigned: "Không",
     cmp_yes: "Có",
     cmp_release: "Bản mới nhất",
-    cmp_nov: "Tháng 11/2026",
+    cmp_nov: "Tháng 12/2026",
     cmp_sep: "Tháng 9/2026",
     cmp_sep2: "Tháng 9/2026",
     cmp_jan: "Tháng 1/2026, trước khi messenger.com đóng cửa",
-    cmp_why: "<b>Vì sao mã nguồn mở quan trọng ở đây.</b> App Messenger nào cũng giữ phiên đăng nhập Facebook của bạn và thấy mọi tin nhắn bạn gửi, nhận. Mã nguồn của fMess công khai, nên bạn hay bất kỳ ai cũng kiểm tra được app làm gì với chúng, và tự build lấy. Với app đóng mã nguồn, bạn chỉ có thể tin lời nhà phát triển.",
-    cmp_also: "<b>fMess còn có:</b> thông báo kèm ảnh người gửi và trả lời nhanh, gọi điện trong chat mã hoá (macOS), giao diện Zalo, WhatsApp và Teams, ẩn ảnh đại diện, kéo thả file vào chat, kéo đổi độ rộng các khung, và phím tắt như app cũ.",
-    cmp_note: "Lấy từ trang GitHub của từng dự án và bản tải về mới nhất cho Mac (Apple silicon), kiểm tra ngày 1/11/2026. Chữ ký theo kết quả kiểm tra của chính macOS (spctl).",
+    cmp_why: "<b>Vì sao mã nguồn mở quan trọng ở đây.</b> App Messenger nào cũng giữ phiên đăng nhập Facebook của bạn và thấy mọi tin nhắn bạn gửi, nhận. Mã nguồn của MessDesk công khai, nên bạn hay bất kỳ ai cũng kiểm tra được app làm gì với chúng, và tự build lấy. Với app đóng mã nguồn, bạn chỉ có thể tin lời nhà phát triển.",
+    cmp_also: "<b>MessDesk còn có:</b> thông báo kèm ảnh người gửi và trả lời nhanh, gọi điện trong chat mã hoá (macOS), giao diện Zalo, WhatsApp và Teams, ẩn ảnh đại diện, kéo thả file vào chat, kéo đổi độ rộng các khung, và phím tắt như app cũ.",
+    cmp_note: "Lấy từ trang GitHub của từng dự án và bản tải về mới nhất cho Mac (Apple silicon), kiểm tra ngày 1/11/2026 (MessDesk: bản phát hành ngày 7/12/2026). Chữ ký theo kết quả kiểm tra của chính macOS (spctl).",
     faq_title: "Hỏi đáp",
-    q1: "fMess có phải sản phẩm của Meta?",
-    a1: "Không. fMess là dự án mã nguồn mở độc lập, hiển thị facebook.com/messages trong một cửa sổ riêng.",
+    q1: "MessDesk có phải sản phẩm của Meta?",
+    a1: "Không. MessDesk là dự án mã nguồn mở độc lập, hiển thị facebook.com/messages trong một cửa sổ riêng.",
     q2: "Sao không dùng Messenger.com?",
     a2: "Meta đã chính thức khai tử Messenger.com từ tháng 4/2026, toàn bộ đoạn chat được chuyển về facebook.com.",
     q3: "Đăng nhập có an toàn?",
-    a3: "Bạn đăng nhập trực tiếp trên trang của Facebook. fMess không lưu mật khẩu và không có máy chủ riêng.",
+    a3: "Bạn đăng nhập trực tiếp trên trang của Facebook. MessDesk không lưu mật khẩu và không có máy chủ riêng.",
     q5: "Windows báo không tìm thấy WebView2 Runtime?",
-    a5: "fMess dùng WebView2, thành phần của Windows để hiện trang web trong app. Windows 10 và 11 có sẵn, nhưng vài bản Windows rút gọn đã gỡ mất. Bạn cài lại từ <a href=\"https://developer.microsoft.com/microsoft-edge/webview2\">trang WebView2 của Microsoft</a> (bản Evergreen) rồi mở lại fMess.",
+    a5: "MessDesk dùng WebView2, thành phần của Windows để hiện trang web trong app. Windows 10 và 11 có sẵn, nhưng vài bản Windows rút gọn đã gỡ mất. Bạn cài lại từ <a href=\"https://developer.microsoft.com/microsoft-edge/webview2\">trang WebView2 của Microsoft</a> (bản Evergreen) rồi mở lại MessDesk.",
     q6: "Máy công ty không cho cài phần mềm?",
-    a6: "Trên Windows, dùng <a href=\"https://github.com/toanbku/fmess/releases/latest/download/fMess-windows-portable.exe\">bản fMess portable</a>: một file .exe chạy luôn, không cần cài, không cần quyền admin. Để đâu cũng được, trong Downloads hay USB, mở lên là dùng. Khi có bản mới, fMess mở link tải; bạn dùng file mới thay cho file cũ. Trên Mac, app trong file .dmg cũng chạy được từ bất kỳ thư mục nào.",
+    a6: "Trên Windows, dùng <a href=\"https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-windows-portable.exe\">bản MessDesk portable</a>: một file .exe chạy luôn, không cần cài, không cần quyền admin. Để đâu cũng được, trong Downloads hay USB, mở lên là dùng. Khi có bản mới, MessDesk mở link tải; bạn dùng file mới thay cho file cũ. Trên Mac, app trong file .dmg cũng chạy được từ bất kỳ thư mục nào.",
     q4: "Có hỗ trợ chat mã hoá đầu cuối?",
     a4: "Có. Hỗ trợ đầy đủ tin nhắn, cuộc gọi (macOS), ảnh và tin nhắn thoại.",
-    footer_copy: "© 2026 fMess contributors · <a href=\"https://github.com/toanbku/fmess\">GitHub</a> · Giấy phép MIT",
-    footer_legal: "fMess không liên kết với, không được bảo trợ hay tài trợ bởi Meta Platforms, Inc. Messenger và Facebook là nhãn hiệu của Meta Platforms, Inc.",
+    footer_copy: "© 2026 MessDesk contributors · dựa trên <a href=\"https://github.com/toanbku/fmess\">fMess</a> của Toan Ho · <a href=\"https://github.com/HienPhuong99/messdesk\">GitHub</a> · Giấy phép MIT",
+    footer_legal: "MessDesk không liên kết với, không được bảo trợ hay tài trợ bởi Meta Platforms, Inc. Messenger và Facebook là nhãn hiệu của Meta Platforms, Inc.",
   },
 };
 const ENGLISH = {
@@ -162,14 +161,14 @@ const ENGLISH = {
 
 // Installers under stable names (the release workflow attaches them), so these
 // links always fetch the newest version.
-const LATEST = 'https://github.com/toanbku/fmess/releases/latest/download/';
+const LATEST = 'https://github.com/HienPhuong99/messdesk/releases/latest/download/';
 const HERO_DOWNLOAD = {
-  mac: 'fMess-mac-apple-silicon.dmg',
-  windows: 'fMess-windows-setup.exe',
-  linux: 'fMess-linux.AppImage',
+  mac: 'MessDesk-mac-apple-silicon.dmg',
+  windows: 'MessDesk-windows-setup.exe',
+  linux: 'MessDesk-linux.AppImage',
 };
 
-const LANGUAGE_KEY = 'fmess.language';
+const LANGUAGE_KEY = 'messdesk.language';
 const system = (() => {
   const ua = navigator.userAgent;
   if (/Mac/.test(ua)) return 'mac';
@@ -178,9 +177,9 @@ const system = (() => {
   return null;
 })();
 
-// Light or dark: the visitor's pick, kept in fmess.theme (index.html applies
+// Light or dark: the visitor's pick, kept in messdesk.theme (index.html applies
 // it before the page paints), or else the system's.
-const THEME_KEY = 'fmess.theme';
+const THEME_KEY = 'messdesk.theme';
 function isDark() {
   return (document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
 }
@@ -250,7 +249,7 @@ if (heroLink && HERO_DOWNLOAD[system]) {
 }
 setLanguage(chosenLanguage());
 // The newest version's number, from GitHub; the links work without it.
-fetch('https://api.github.com/repos/toanbku/fmess/releases/latest')
+fetch('https://api.github.com/repos/HienPhuong99/messdesk/releases/latest')
   .then((response) => (response.ok ? response.json() : null))
   .then((release) => {
     latestVersion = release?.tag_name?.replace(/^v/, '') ?? null;

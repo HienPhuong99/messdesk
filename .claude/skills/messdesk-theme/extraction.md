@@ -40,7 +40,7 @@ Otherwise, in order of preference:
    script). Use the version the app ships if it can be told, and note it. Ask the user
    before downloading a package (name, source, size).
 2. **The app's own stylesheets**: rules whose selector carries the dark class or attribute
-   (as fMess's `lightColours()` does for Facebook).
+   (as MessDesk's `lightColours()` does for Facebook).
 3. **Page-only switch**: add the dark class/attribute in your tab only, measure, then
    reload. This is reversible and never saved to the account. Not every app can do this
    (JS theme providers).
@@ -56,7 +56,7 @@ tell that agent to check and complete it, not redo it.
 
 ### Shared preamble (paste into every agent)
 
-> You are measuring the web app `<app>` (`<url>`) so fMess (a Messenger desktop app) can get
+> You are measuring the web app `<app>` (`<url>`) so MessDesk (a Messenger desktop app) can get
 > a theme that copies its look. Read `<repo>/themes/<app>/spec/recon.md` first
 > (stable attributes, token system, how dark works). Load the Chrome tools in one
 > ToolSearch call, run `tabs_context_mcp`, then `tabs_create_mcp` and work **only in the tab
@@ -125,6 +125,6 @@ tell that agent to check and complete it, not redo it.
 5. **popups.md: popups and states.** Tooltips (background, text, radius, padding, font,
    arrow, delay), menus and context menus (background, shadow, radius, item height,
    padding, hover, separators, icon size), the **account/settings card at the avatar**
-   (layout and items, for reference: fMess only has a native menu there), hover/focus/
+   (layout and items, for reference: MessDesk only has a native menu there), hover/focus/
    selected rings, scrollbars (width, thumb colours), toasts. Hover is shared across
    agents in one Chrome window: retry a hover screenshot if another agent moved the mouse.

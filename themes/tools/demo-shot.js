@@ -44,8 +44,8 @@ const PEOPLE = (VI
 ).map(([name, snippet, time, letter, a, b]) => ({ name, snippet, time, pic: avatar(letter, a, b) }));
 const ME = VI ? { name: 'Khoa Trần', pic: avatar('K', '#0866ff', '#a033ff') } : { name: 'Alex Kim', pic: avatar('A', '#0866ff', '#a033ff') };
 const SCRIPT = VI
-  ? [['in', 'Ủa đang xài laptop mới hả?'], ['in', 'Tưởng Messenger khai tử app trên Mac rồi mà 🤔'], ['out', 'Khai tử thật 😅'], ['out', 'Đây là fMess, thông báo, gọi điện đủ cả 🎉'], ['out', 'Tối nay đi ăn không? 🍜'], ['out', '7h quán cũ nha?']]
-  : [['in', 'Still on the new laptop?'], ['in', 'Thought Messenger killed the Mac app 🤔'], ['out', 'They did 😅'], ['out', 'This is fMess: notifications, calls, everything 🎉'], ['out', 'Dinner tonight? 🍜'], ['out', '7pm, the usual place?']];
+  ? [['in', 'Ủa đang xài laptop mới hả?'], ['in', 'Tưởng Messenger khai tử app trên Mac rồi mà 🤔'], ['out', 'Khai tử thật 😅'], ['out', 'Đây là MessDesk, thông báo, gọi điện đủ cả 🎉'], ['out', 'Tối nay đi ăn không? 🍜'], ['out', '7h quán cũ nha?']]
+  : [['in', 'Still on the new laptop?'], ['in', 'Thought Messenger killed the Mac app 🤔'], ['out', 'They did 😅'], ['out', 'This is MessDesk: notifications, calls, everything 🎉'], ['out', 'Dinner tonight? 🍜'], ['out', '7pm, the usual place?']];
 const ACTIVE = VI ? 'Đang hoạt động' : 'Active now';
 
 const setPic = (el, url) => {
@@ -190,7 +190,7 @@ if (header) {
   for (const pic of header.querySelectorAll('img, image')) setPic(pic, PEOPLE[0].pic);
 }
 // The chat's own colour and quick reaction back to Messenger's (a theme sets its own colours).
-if (!document.getElementById('fmess-theme')?.textContent) {
+if (!document.getElementById('messdesk-theme')?.textContent) {
   for (const host of document.querySelectorAll('[style*="--chat-outgoing-message-bubble-background-color"]')) {
     host.style.setProperty('--chat-outgoing-message-bubble-background-color', '#0866ff');
     host.style.setProperty('--chat-outgoing-message-background-gradient', 'none');
@@ -205,14 +205,14 @@ if (like?.querySelector('img')) {
   thumb.style.cssText = 'font-size: 20px; line-height: 20px;';
   like.querySelector('div')?.append(thumb);
 }
-const account = document.getElementById('fmess-account');
+const account = document.getElementById('messdesk-account');
 if (account) {
   account.style.backgroundImage = `url("${ME.pic}")`;
   account.textContent = '';
 }
-document.documentElement.style.setProperty('--fmess-avatar', `url("${ME.pic}")`);
-document.documentElement.setAttribute('data-fmess-name', ME.name);
-document.documentElement.removeAttribute('data-fmess-unread');
+document.documentElement.style.setProperty('--messdesk-avatar', `url("${ME.pic}")`);
+document.documentElement.setAttribute('data-messdesk-name', ME.name);
+document.documentElement.removeAttribute('data-messdesk-unread');
 // The composer's "Write to …" placeholder names the person too.
 for (const el of main.querySelectorAll('[aria-label="Thread composer"] *')) {
   if (!el.children.length && /Write to|Aa/.test(el.textContent) && isVisible(el)) el.textContent = 'Aa';
@@ -225,7 +225,7 @@ if (VI) {
   const search = document.querySelector('[role="navigation"] input[type="search"]');
   if (search) search.placeholder = 'Tìm kiếm trên Messenger';
   for (const el of document.querySelectorAll('[role="navigation"] [role="tablist"] > *')) if (!el.querySelector('[role="tab"]')) el.style.display = 'none';
-  const theme = document.getElementById('fmess-theme')?.textContent ?? '';
+  const theme = document.getElementById('messdesk-theme')?.textContent ?? '';
   const words = document.createElement('style');
   if (/name: WhatsApp/.test(theme)) words.textContent = '[role="navigation"] label:has(input[type="search"]:placeholder-shown)::after { content: "Tìm kiếm" !important; }';
   if (/name: Zalo/.test(theme)) search && (search.placeholder = 'Tìm kiếm');

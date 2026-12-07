@@ -1,4 +1,4 @@
-  // Scroll bars like macOS overlay scroll bars. On macOS fMess asks AppKit for
+  // Scroll bars like macOS overlay scroll bars. On macOS MessDesk asks AppKit for
   // them (AppleShowScrollBars, see main.rs); WebKit then draws them itself and
   // moves them on its scrolling thread, in step with the content, and the page
   // only makes them thin (which also sets aside Facebook's own
@@ -7,8 +7,8 @@
   // the content (selected chats stopped short of the edge), so the page hides
   // them and floats a thin indicator over the scrolling pane while it moves.
   // Call windows keep WebKit's. Wheel and trackpad scrolling are unchanged.
-  const MAIN = 'data-fmess-main';
-  const OVERLAY = 'data-fmess-overlay-scrollbars';
+  const MAIN = 'data-messdesk-main';
+  const OVERLAY = 'data-messdesk-overlay-scrollbars';
   let overlayScrollbars = false;
   // Measured in a shadow root, where the page's styles don't reach.
   const measureScrollbars = (root) => {
@@ -32,7 +32,7 @@
     html[${MAIN}][${OVERLAY}], html[${MAIN}][${OVERLAY}] * { scrollbar-width: thin !important; }
     html[${MAIN}]:not([${OVERLAY}]), html[${MAIN}]:not([${OVERLAY}]) * { scrollbar-width: none !important; }
     html[${MAIN}]:not([${OVERLAY}]) ::-webkit-scrollbar, html[${MAIN}]:not([${OVERLAY}])::-webkit-scrollbar { width: 0; height: 0; }
-    #fmess-scroll-indicator {
+    #messdesk-scroll-indicator {
       position: fixed; z-index: 2147483646; top: 0; left: 0; width: 6px; border-radius: 3px;
       background: rgba(128, 128, 128, 0.55); pointer-events: none;
       opacity: 0; transition: opacity 0.3s;
@@ -42,7 +42,7 @@
   `;
   withRoot((root) => root.append(scrollStyle));
   const indicator = document.createElement('div');
-  indicator.id = 'fmess-scroll-indicator';
+  indicator.id = 'messdesk-scroll-indicator';
   withRoot((root) => root.append(indicator));
   // When something last scrolled (the unread count waits for it to stop).
   let lastScrollAt = -Infinity;

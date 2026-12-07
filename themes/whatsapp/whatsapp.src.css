@@ -1,11 +1,11 @@
-/* fMess theme
+/* MessDesk theme
    name: WhatsApp
    preview: #f7f5f3 #ffffff #f5f1eb #d9fdd3 #ffffff
 */
 
 /* WhatsApp's own font. */
 @font-face {
-  font-family: "fMess Roboto";
+  font-family: "MessDesk Roboto";
   src: url("{{font}}") format("woff2");
   font-weight: 100 900;
   font-style: normal;
@@ -37,7 +37,7 @@
   --wa-accent: #1b8755;
   --wa-shadow: rgba(0, 0, 0, 0.12);
 }
-html[data-fmess-dark] {
+html[data-messdesk-dark] {
   --wa-rail: #1d1f1f;
   --wa-panel: #161717;
   --wa-chat: #171818;
@@ -119,7 +119,7 @@ html[data-fmess-dark] {
 html,
 html body,
 html :is(div, span, a, h1, h2, h3, h4, input, textarea, button, label, p) {
-  font-family: "fMess Roboto", "Helvetica Neue", Helvetica, -apple-system, system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif !important;
+  font-family: "MessDesk Roboto", "Helvetica Neue", Helvetica, -apple-system, system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif !important;
 }
 
 /* The strip under the window buttons: the bar's colour, then the panes'. */
@@ -140,7 +140,7 @@ html::before {
   position: relative !important;
   padding-left: 64px !important;
   box-sizing: border-box !important;
-  --fmess-buttons: chats 12 10 40, calls 12 54 40, status 12 98 40, channels 12 142 40, communities 12 186 40, media 12 -54 40, account 12 -8 40;
+  --messdesk-buttons: chats 12 10 40, calls 12 54 40, status 12 98 40, channels 12 142 40, communities 12 186 40, media 12 -54 40, account 12 -8 40;
 }
 [role="navigation"]::before {
   content: "";
@@ -151,7 +151,7 @@ html::before {
   bottom: 0;
   width: 64px;
   background:
-    radial-gradient(closest-side, var(--wa-hover) 97%, transparent 100%) var(--fmess-hover-left, -100px) var(--fmess-hover-top, -100px) / 40px 40px no-repeat,
+    radial-gradient(closest-side, var(--wa-hover) 97%, transparent 100%) var(--messdesk-hover-left, -100px) var(--messdesk-hover-top, -100px) / 40px 40px no-repeat,
     radial-gradient(closest-side, var(--wa-hover) 97%, transparent 100%) 12px 10px / 40px 40px no-repeat,
     var(--wa-rail);
 }
@@ -164,7 +164,7 @@ html::before {
   bottom: 0;
   width: 64px;
   pointer-events: none;
-  background: var(--fmess-avatar, linear-gradient(var(--wa-text-2), var(--wa-text-2))) 18px calc(100% - 14px) / 28px 28px no-repeat, var(--wa-icon);
+  background: var(--messdesk-avatar, linear-gradient(var(--wa-text-2), var(--wa-text-2))) 18px calc(100% - 14px) / 28px 28px no-repeat, var(--wa-icon);
   -webkit-mask:
     {{icon:wds-ic-chat-filled}} 20px 18px / 24px 24px no-repeat,
     {{icon:ic-call}} 20px 62px / 24px 24px no-repeat,
@@ -175,8 +175,8 @@ html::before {
     radial-gradient(circle 14px at 32px calc(100% - 28px), #000 96%, transparent 100%);
 }
 /* Unread chats on the Chats button, as WhatsApp's green count. */
-html[data-fmess-unread]::after {
-  content: attr(data-fmess-unread);
+html[data-messdesk-unread]::after {
+  content: attr(data-messdesk-unread);
   position: fixed;
   z-index: 2147483000;
   left: 34px;
@@ -188,17 +188,17 @@ html[data-fmess-unread]::after {
   border-radius: 9px;
   background: var(--wa-green);
   color: var(--wa-on-green);
-  font: 600 11px/18px "fMess Roboto", system-ui, sans-serif;
+  font: 600 11px/18px "MessDesk Roboto", system-ui, sans-serif;
   text-align: center;
   pointer-events: none;
 }
-html[data-fmess-media]::before,
-html[data-fmess-media]::after {
+html[data-messdesk-media]::before,
+html[data-messdesk-media]::after {
   display: none !important;
 }
 
 /* Chat list: "WhatsApp" in green over a round search box and pill filters. */
-#fmess-account {
+#messdesk-account {
   display: none !important;
 }
 [role="navigation"] {
@@ -252,20 +252,20 @@ html[data-fmess-media]::after {
   position: absolute;
   left: 46px;
   top: 0;
-  font: 400 15px/40px "fMess Roboto", system-ui, sans-serif;
+  font: 400 15px/40px "MessDesk Roboto", system-ui, sans-serif;
   color: var(--wa-text-2);
   pointer-events: none;
 }
-[role="navigation"] :is([aria-label="Settings, help and more"], [data-fmess-ui="list-menu"]) {
+[role="navigation"] :is([aria-label="Settings, help and more"], [data-messdesk-ui="list-menu"]) {
   --secondary-button-background: transparent !important;
 }
-[role="navigation"] :is([aria-label="Settings, help and more"], [data-fmess-ui="list-menu"]) svg {
+[role="navigation"] :is([aria-label="Settings, help and more"], [data-messdesk-ui="list-menu"]) svg {
   width: 24px !important;
   height: 24px !important;
   background: var(--wa-icon);
   -webkit-mask: {{icon:ic-more-vert}} center / 24px 24px no-repeat;
 }
-[role="navigation"] :is([aria-label="Settings, help and more"], [data-fmess-ui="list-menu"]) svg * {
+[role="navigation"] :is([aria-label="Settings, help and more"], [data-messdesk-ui="list-menu"]) svg * {
   visibility: hidden;
 }
 [role="navigation"] [role="tablist"] {
@@ -319,7 +319,7 @@ html[data-fmess-media]::after {
 :root {
   --wa-doodle: url("{{doodle:#eee7dd}}");
 }
-html[data-fmess-dark] {
+html[data-messdesk-dark] {
   --wa-doodle: url("{{doodle:#252626}}");
 }
 [role="main"] [data-mw-file-dropzone] {
@@ -342,33 +342,33 @@ html[data-fmess-dark] {
 }
 
 /* Header: flat, a soft shadow under it, WhatsApp's icons. */
-[role="main"] [data-fmess-ui="chat-header"] {
+[role="main"] [data-messdesk-ui="chat-header"] {
   position: relative !important;
   z-index: 1 !important;
   background: var(--wa-panel) !important;
   box-shadow: 0 1px 4px var(--wa-shadow) !important;
   border-bottom: 0 !important;
 }
-[role="main"] [data-fmess-ui="chat-header"] h3 span {
+[role="main"] [data-messdesk-ui="chat-header"] h3 span {
   font-size: 16px !important;
   font-weight: 400 !important;
   color: var(--wa-text) !important;
 }
-[role="main"] :is(:is([aria-label="Start a voice call"], [data-fmess-ui="audio-call"]), :is([aria-label="Start a video call"], [data-fmess-ui="video-call"]), :is([aria-label="Conversation information"], [data-fmess-ui="info"])) svg {
+[role="main"] :is(:is([aria-label="Start a voice call"], [data-messdesk-ui="audio-call"]), :is([aria-label="Start a video call"], [data-messdesk-ui="video-call"]), :is([aria-label="Conversation information"], [data-messdesk-ui="info"])) svg {
   width: 24px !important;
   height: 24px !important;
   background: var(--wa-icon);
 }
-[role="main"] :is(:is([aria-label="Start a voice call"], [data-fmess-ui="audio-call"]), :is([aria-label="Start a video call"], [data-fmess-ui="video-call"]), :is([aria-label="Conversation information"], [data-fmess-ui="info"])) svg * {
+[role="main"] :is(:is([aria-label="Start a voice call"], [data-messdesk-ui="audio-call"]), :is([aria-label="Start a video call"], [data-messdesk-ui="video-call"]), :is([aria-label="Conversation information"], [data-messdesk-ui="info"])) svg * {
   visibility: hidden;
 }
-[role="main"] :is([aria-label="Start a voice call"], [data-fmess-ui="audio-call"]) svg {
+[role="main"] :is([aria-label="Start a voice call"], [data-messdesk-ui="audio-call"]) svg {
   -webkit-mask: {{icon:ic-call}} center / 24px 24px no-repeat;
 }
-[role="main"] :is([aria-label="Start a video call"], [data-fmess-ui="video-call"]) svg {
+[role="main"] :is([aria-label="Start a video call"], [data-messdesk-ui="video-call"]) svg {
   -webkit-mask: {{icon:ic-videocam}} center / 24px 24px no-repeat;
 }
-[role="main"] :is([aria-label="Conversation information"], [data-fmess-ui="info"]) svg {
+[role="main"] :is([aria-label="Conversation information"], [data-messdesk-ui="info"]) svg {
   -webkit-mask: {{icon:ic-more-vert}} center / 24px 24px no-repeat;
 }
 
@@ -401,7 +401,7 @@ html[data-fmess-dark] {
 
 /* Composer: a white pill floating over the chat, with + and the smiley
    before the box and the microphone after it. */
-[role="main"] [role="region"]:is([aria-label="Thread composer"], [data-fmess-ui="composer"]) {
+[role="main"] [role="region"]:is([aria-label="Thread composer"], [data-messdesk-ui="composer"]) {
   margin: 0 12px 12px !important;
   min-height: 52px !important;
   padding: 0 8px !important;
@@ -411,86 +411,86 @@ html[data-fmess-dark] {
   background: var(--wa-composer) !important;
   box-shadow: 0 1px 6px var(--wa-shadow) !important;
 }
-[role="main"] div:has(> [role="region"]:is([aria-label="Thread composer"], [data-fmess-ui="composer"])) {
+[role="main"] div:has(> [role="region"]:is([aria-label="Thread composer"], [data-messdesk-ui="composer"])) {
   background: transparent !important;
 }
-:is([aria-label="Thread composer"], [data-fmess-ui="composer"]) > div:has(+ div [role="textbox"]) {
+:is([aria-label="Thread composer"], [data-messdesk-ui="composer"]) > div:has(+ div [role="textbox"]) {
   display: contents !important;
 }
-:is([aria-label="Thread composer"], [data-fmess-ui="composer"]) div:has(> span :is([aria-label="Attach a file up to 100 MB"], [data-fmess-ui="attach"])),
-:is([aria-label="Thread composer"], [data-fmess-ui="composer"]) div:has(> span :is([aria-label="Open more actions"], [data-fmess-ui="more-actions"])) { order: 1; }
-:is([aria-label="Thread composer"], [data-fmess-ui="composer"]) div:has(> span :is([aria-label="Choose a sticker"], [data-fmess-ui="sticker"])) { order: 2; }
-:is([aria-label="Thread composer"], [data-fmess-ui="composer"]) div:has(> span :is([aria-label="Choose a GIF"], [data-fmess-ui="gif"])) { display: none !important; }
-:is([aria-label="Thread composer"], [data-fmess-ui="composer"]) > div:has([role="textbox"]) { order: 3; flex: 1 1 0 !important; }
-:is([aria-label="Thread composer"], [data-fmess-ui="composer"]) div:has(> span :is([aria-label="Send a voice clip"], [data-fmess-ui="voice-clip"])) { order: 4; }
-:is([aria-label="Thread composer"], [data-fmess-ui="composer"]) > span { order: 5; }
-:is([aria-label="Thread composer"], [data-fmess-ui="composer"]) > span:has([role="button"]:is([aria-label^="Send a"], [data-fmess-ui="like"])) { display: none !important; }
-:is([aria-label="Thread composer"], [data-fmess-ui="composer"]) :is(:is([aria-label="Attach a file up to 100 MB"], [data-fmess-ui="attach"]), :is([aria-label="Open more actions"], [data-fmess-ui="more-actions"]), :is([aria-label="Choose a sticker"], [data-fmess-ui="sticker"]), :is([aria-label="Send a voice clip"], [data-fmess-ui="voice-clip"])) svg {
+:is([aria-label="Thread composer"], [data-messdesk-ui="composer"]) div:has(> span :is([aria-label="Attach a file up to 100 MB"], [data-messdesk-ui="attach"])),
+:is([aria-label="Thread composer"], [data-messdesk-ui="composer"]) div:has(> span :is([aria-label="Open more actions"], [data-messdesk-ui="more-actions"])) { order: 1; }
+:is([aria-label="Thread composer"], [data-messdesk-ui="composer"]) div:has(> span :is([aria-label="Choose a sticker"], [data-messdesk-ui="sticker"])) { order: 2; }
+:is([aria-label="Thread composer"], [data-messdesk-ui="composer"]) div:has(> span :is([aria-label="Choose a GIF"], [data-messdesk-ui="gif"])) { display: none !important; }
+:is([aria-label="Thread composer"], [data-messdesk-ui="composer"]) > div:has([role="textbox"]) { order: 3; flex: 1 1 0 !important; }
+:is([aria-label="Thread composer"], [data-messdesk-ui="composer"]) div:has(> span :is([aria-label="Send a voice clip"], [data-messdesk-ui="voice-clip"])) { order: 4; }
+:is([aria-label="Thread composer"], [data-messdesk-ui="composer"]) > span { order: 5; }
+:is([aria-label="Thread composer"], [data-messdesk-ui="composer"]) > span:has([role="button"]:is([aria-label^="Send a"], [data-messdesk-ui="like"])) { display: none !important; }
+:is([aria-label="Thread composer"], [data-messdesk-ui="composer"]) :is(:is([aria-label="Attach a file up to 100 MB"], [data-messdesk-ui="attach"]), :is([aria-label="Open more actions"], [data-messdesk-ui="more-actions"]), :is([aria-label="Choose a sticker"], [data-messdesk-ui="sticker"]), :is([aria-label="Send a voice clip"], [data-messdesk-ui="voice-clip"])) svg {
   width: 24px !important;
   height: 24px !important;
   background: var(--wa-icon);
 }
-:is([aria-label="Thread composer"], [data-fmess-ui="composer"]) :is(:is([aria-label="Attach a file up to 100 MB"], [data-fmess-ui="attach"]), :is([aria-label="Open more actions"], [data-fmess-ui="more-actions"]), :is([aria-label="Choose a sticker"], [data-fmess-ui="sticker"]), :is([aria-label="Send a voice clip"], [data-fmess-ui="voice-clip"])) svg * {
+:is([aria-label="Thread composer"], [data-messdesk-ui="composer"]) :is(:is([aria-label="Attach a file up to 100 MB"], [data-messdesk-ui="attach"]), :is([aria-label="Open more actions"], [data-messdesk-ui="more-actions"]), :is([aria-label="Choose a sticker"], [data-messdesk-ui="sticker"]), :is([aria-label="Send a voice clip"], [data-messdesk-ui="voice-clip"])) svg * {
   visibility: hidden;
 }
-:is([aria-label="Thread composer"], [data-fmess-ui="composer"]) :is(:is([aria-label="Attach a file up to 100 MB"], [data-fmess-ui="attach"]), :is([aria-label="Open more actions"], [data-fmess-ui="more-actions"])) svg {
+:is([aria-label="Thread composer"], [data-messdesk-ui="composer"]) :is(:is([aria-label="Attach a file up to 100 MB"], [data-messdesk-ui="attach"]), :is([aria-label="Open more actions"], [data-messdesk-ui="more-actions"])) svg {
   -webkit-mask: {{icon:ic-add}} center / 24px 24px no-repeat;
 }
-:is([aria-label="Thread composer"], [data-fmess-ui="composer"]) :is([aria-label="Choose a sticker"], [data-fmess-ui="sticker"]) svg {
+:is([aria-label="Thread composer"], [data-messdesk-ui="composer"]) :is([aria-label="Choose a sticker"], [data-messdesk-ui="sticker"]) svg {
   -webkit-mask: {{icon:wds-ic-sticker-smiley}} center / 24px 24px no-repeat;
 }
-:is([aria-label="Thread composer"], [data-fmess-ui="composer"]) :is([aria-label="Send a voice clip"], [data-fmess-ui="voice-clip"]) svg {
+:is([aria-label="Thread composer"], [data-messdesk-ui="composer"]) :is([aria-label="Send a voice clip"], [data-messdesk-ui="voice-clip"]) svg {
   -webkit-mask: {{icon:ic-mic}} center / 24px 24px no-repeat;
 }
-:is([aria-label="Thread composer"], [data-fmess-ui="composer"]) :is([aria-label="Press enter to send"], [data-fmess-ui="send"]) {
+:is([aria-label="Thread composer"], [data-messdesk-ui="composer"]) :is([aria-label="Press enter to send"], [data-messdesk-ui="send"]) {
   width: 40px !important;
   height: 40px !important;
   border-radius: 20px !important;
   background: var(--wa-green) !important;
 }
-:is([aria-label="Thread composer"], [data-fmess-ui="composer"]) :is([aria-label="Press enter to send"], [data-fmess-ui="send"]) svg {
+:is([aria-label="Thread composer"], [data-messdesk-ui="composer"]) :is([aria-label="Press enter to send"], [data-messdesk-ui="send"]) svg {
   width: 24px !important;
   height: 24px !important;
   background: var(--wa-on-green);
   -webkit-mask: {{icon:ic-send-filled}} center / 24px 24px no-repeat;
 }
-:is([aria-label="Thread composer"], [data-fmess-ui="composer"]) :is([aria-label="Press enter to send"], [data-fmess-ui="send"]) svg * {
+:is([aria-label="Thread composer"], [data-messdesk-ui="composer"]) :is([aria-label="Press enter to send"], [data-messdesk-ui="send"]) svg * {
   visibility: hidden;
 }
-:is([aria-label="Thread composer"], [data-fmess-ui="composer"]) [role="textbox"] {
+:is([aria-label="Thread composer"], [data-messdesk-ui="composer"]) [role="textbox"] {
   font-size: 15px !important;
 }
 
 /* Editing a message: WhatsApp's edit box. The X before the title; the box a
    pill like the composer's, the smiley first; ✓ in a green circle beside it,
    grey until the text changes. */
-[role="main"] [data-fmess-ui="edit-bar"] {
+[role="main"] [data-messdesk-ui="edit-bar"] {
   padding: 12px 20px 4px !important;
 }
-[role="main"] [data-fmess-ui="edit-bar"] > div:has([data-fmess-ui="edit-cancel"]) {
+[role="main"] [data-messdesk-ui="edit-bar"] > div:has([data-messdesk-ui="edit-cancel"]) {
   order: -1;
   margin: 0 10px 0 -6px !important;
 }
-[role="main"] [data-fmess-ui="edit-bar"] h3 span {
+[role="main"] [data-messdesk-ui="edit-bar"] h3 span {
   color: var(--wa-text) !important;
   font-weight: 500 !important;
 }
-[role="main"] [data-fmess-ui="edit-cancel"] svg {
+[role="main"] [data-messdesk-ui="edit-cancel"] svg {
   color: var(--wa-icon) !important;
 }
-[role="main"] [data-fmess-ui="edit-box"] {
+[role="main"] [data-messdesk-ui="edit-box"] {
   padding: 4px 12px 12px !important;
 }
-[role="main"] [data-fmess-ui="edit-box"] > div {
+[role="main"] [data-messdesk-ui="edit-box"] > div {
   align-items: center !important;
   gap: 8px;
 }
-[role="main"] div:has(> [data-fmess-ui="edit-field"]) {
+[role="main"] div:has(> [data-messdesk-ui="edit-field"]) {
   margin: 0 !important;
   border-radius: 26px !important;
   background: transparent !important;
 }
-[role="main"] [data-fmess-ui="edit-field"] {
+[role="main"] [data-messdesk-ui="edit-field"] {
   min-height: 52px !important;
   padding: 0 12px 0 6px !important;
   box-sizing: border-box !important;
@@ -499,56 +499,56 @@ html[data-fmess-dark] {
   background: var(--wa-composer) !important;
   box-shadow: 0 1px 6px var(--wa-shadow) !important;
 }
-[role="main"] [data-fmess-ui="edit-field"] > div:has([data-fmess-ui="edit-emoji"]) {
+[role="main"] [data-messdesk-ui="edit-field"] > div:has([data-messdesk-ui="edit-emoji"]) {
   order: -1;
 }
-[role="main"] [data-fmess-ui="edit-field"] [role="textbox"] {
+[role="main"] [data-messdesk-ui="edit-field"] [role="textbox"] {
   font-size: 15px !important;
 }
-[role="main"] [data-fmess-ui="edit-emoji"] {
+[role="main"] [data-messdesk-ui="edit-emoji"] {
   width: 40px !important;
   height: 40px !important;
 }
-[role="main"] [data-fmess-ui="edit-emoji"] svg {
+[role="main"] [data-messdesk-ui="edit-emoji"] svg {
   width: 24px !important;
   height: 24px !important;
   background: var(--wa-icon);
   -webkit-mask: {{icon:wds-ic-sticker-smiley}} center / 24px 24px no-repeat;
 }
-[role="main"] [data-fmess-ui="edit-done"] {
+[role="main"] [data-messdesk-ui="edit-done"] {
   width: 48px !important;
   height: 48px !important;
   border-radius: 24px !important;
   background: var(--wa-green) !important;
 }
-[role="main"] [data-fmess-ui="edit-done"] svg {
+[role="main"] [data-messdesk-ui="edit-done"] svg {
   width: 24px !important;
   height: 24px !important;
   background: var(--wa-on-green);
   -webkit-mask: {{icon:ic-check}} center / 24px 24px no-repeat;
 }
-[role="main"] [data-fmess-ui="edit-done"][aria-disabled="true"] {
+[role="main"] [data-messdesk-ui="edit-done"][aria-disabled="true"] {
   background: var(--wa-input) !important;
 }
-[role="main"] [data-fmess-ui="edit-done"][aria-disabled="true"] svg {
+[role="main"] [data-messdesk-ui="edit-done"][aria-disabled="true"] svg {
   background: var(--wa-text-2);
 }
-[role="main"] :is([data-fmess-ui="edit-emoji"], [data-fmess-ui="edit-done"]) svg * {
+[role="main"] :is([data-messdesk-ui="edit-emoji"], [data-messdesk-ui="edit-done"]) svg * {
   visibility: hidden;
 }
 
 /* Details: WhatsApp's "Contact info". */
-[role="main"] [data-fmess-ui="details"] {
+[role="main"] [data-messdesk-ui="details"] {
   background: var(--wa-panel) !important;
   box-shadow: none !important;
 }
-[role="main"] [data-fmess-ui="details"]::before {
+[role="main"] [data-messdesk-ui="details"]::before {
   content: "Contact info";
   display: block;
   flex: none;
   height: 64px;
   padding-left: 24px;
-  font: 400 16px/64px "fMess Roboto", system-ui, sans-serif;
+  font: 400 16px/64px "MessDesk Roboto", system-ui, sans-serif;
   color: var(--wa-text);
 }
 
@@ -571,7 +571,7 @@ html[data-fmess-dark] {
 
 /* Facebook's dark islands on a light page (toasts such as "All chats
    loaded.", tooltips, the photo viewer) keep their light text. */
-html:not([data-fmess-dark]) .__fb-dark-mode {
+html:not([data-messdesk-dark]) .__fb-dark-mode {
   --primary-text: #e4e6eb !important;
   --secondary-text: #b0b3b8 !important;
   --primary-icon: #e4e6eb !important;
@@ -581,7 +581,7 @@ html:not([data-fmess-dark]) .__fb-dark-mode {
 /* And its light islands on a dark page (toasts again: Facebook draws them the
    other way round from the page) keep their dark text: the page's light
    text made them white on white. */
-html[data-fmess-dark] .__fb-light-mode {
+html[data-messdesk-dark] .__fb-light-mode {
   --primary-text: #050505 !important;
   --secondary-text: #65676b !important;
   --primary-icon: #050505 !important;

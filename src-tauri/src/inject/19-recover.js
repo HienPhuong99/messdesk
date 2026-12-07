@@ -1,5 +1,5 @@
   // Getting Messenger back by itself. Three things left it stuck until the
-  // page was reloaded by hand, and fMess now reloads it then:
+  // page was reloaded by hand, and MessDesk now reloads it then:
   //  - Sleep: while the computer sleeps, the page's connections to Facebook
   //    die without the page noticing. After a night's sleep, messages sent in
   //    the morning sat at "Sending". Sleep shows as a jump in the clock between
@@ -15,14 +15,14 @@
   //    down DOWN_MS later gets the page reloaded.
   //  - "Couldn't load chats": the encrypted chats' worker died and couldn't
   //    start again (#24: in the background, on macOS 27). Messenger offers
-  //    Reload; fMess reloads once by itself. Should the screen come back
+  //    Reload; MessDesk reloads once by itself. Should the screen come back
   //    soon after, it stays, for Messenger's own Reload (which can also clear
   //    and fetch again the encrypted chats stored on this computer).
   //  - Encrypted chats that never load, with no error screen: their rows in
   //    the list show grey bars where the last message and its time go, and
   //    an open one spins for good. STUCK_MS of that in the list, or
   //    CHAT_STUCK_MS of an open one spinning with no message, while online,
-  //    reloads; stuck again soon after, fMess starts again (recover.rs). Seen after a reload that a Mac's dark wake
+  //    reloads; stuck again soon after, MessDesk starts again (recover.rs). Seen after a reload that a Mac's dark wake
   //    cut short (below). Treated as the error screen.
   // A reload waits for an empty message box (a message being typed is let be
   // until it's sent), for Facebook to answer and for the computer to have
@@ -30,7 +30,7 @@
   // waiting go out after it. A Mac wakes in the dark for a few seconds now
   // and then (DarkWake: its lid shut, for mail or backups) and sleeps again:
   // a reload there was cut short mid-load and left the encrypted chats stuck
-  // until fMess was quit (0.1.36, a night's sleep). Nor does it come in the
+  // until MessDesk was quit (0.1.36, a night's sleep). Nor does it come in the
   // page's first SETTLED_MS: a reload while Messenger's encrypted chats'
   // worker starts can leave that worker hung for good (2 of 8 reloads 3 s in,
   // tests/app/fuzz-check.sh; Messenger: "WorkerHealthStatus:
@@ -49,10 +49,10 @@
   };
   const STUCK = 'encrypted chats stuck';
   // Debug builds: what happened, for live checks (with the time, in ms).
-  const recoverNote = (text) => window.__fmessErrors?.push(`recover: ${text} @${Date.now()}`);
+  const recoverNote = (text) => window.__messdeskErrors?.push(`recover: ${text} @${Date.now()}`);
   const lastRecovery = () => {
     try {
-      return JSON.parse(sessionStorage.getItem('fmess.recovered') || 'null');
+      return JSON.parse(sessionStorage.getItem('messdesk.recovered') || 'null');
     } catch {
       return null;
     }
@@ -127,7 +127,7 @@
     const again = chats ? RECOVER.chatsErrorAgainMs : RECOVER.againMs;
     const recent = last && Date.now() - last.at < again && (!chats || last.reason === reason);
     // Stuck again soon after a reload for it: the worker outlives reloads, so
-    // fMess starts again (recover.rs, at most every 30 minutes).
+    // MessDesk starts again (recover.rs, at most every 30 minutes).
     const restart = recent && reason === STUCK;
     if (recent && !restart) {
       recoverNote(`not again so soon: ${reason}`);
@@ -156,7 +156,7 @@
         }
         recoverNote('reloading');
         try {
-          sessionStorage.setItem('fmess.recovered', JSON.stringify({ at: Date.now(), reason }));
+          sessionStorage.setItem('messdesk.recovered', JSON.stringify({ at: Date.now(), reason }));
         } catch {}
         location.reload();
         return;
@@ -168,7 +168,7 @@
   if (!window.opener) {
     const last = lastRecovery();
     // At the time of the reload: a note made just before it is lost with the page.
-    if (last && Date.now() - last.at < 60_000) window.__fmessErrors?.push(`recover: reloaded (${last.reason}) @${last.at}`);
+    if (last && Date.now() - last.at < 60_000) window.__messdeskErrors?.push(`recover: reloaded (${last.reason}) @${last.at}`);
     let lastTick = Date.now();
     // Since when Facebook has answered while a socket was down.
     let answeringSince = 0;
@@ -219,9 +219,9 @@
       if (workerHangs.length >= 2 && !recovering) recover(STUCK);
     });
     // Probes: a tick as if the computer had slept, and the sockets' state.
-    if (window.__fmessDebug) {
-      window.__fmessCheckAwake = tick;
-      window.__fmessGatewaySockets = () => Object.fromEntries([...gatewaySockets].map(([kind, entry]) => [kind, { open: entry.open, worked: entry.worked, since: entry.since }]));
+    if (window.__messdeskDebug) {
+      window.__messdeskCheckAwake = tick;
+      window.__messdeskGatewaySockets = () => Object.fromEntries([...gatewaySockets].map(([kind, entry]) => [kind, { open: entry.open, worked: entry.worked, since: entry.since }]));
     }
   }
 

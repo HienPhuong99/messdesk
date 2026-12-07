@@ -25,8 +25,8 @@
       links[Math.max(0, Math.min(links.length - 1, current + step))]?.click();
     },
   };
-  // Also called from fMess's menu bar on macOS.
-  window.__fmessShortcut = (name, arg) => onChatsPage() && shortcuts[name]?.(arg);
+  // Also called from MessDesk's menu bar on macOS.
+  window.__messdeskShortcut = (name, arg) => onChatsPage() && shortcuts[name]?.(arg);
   // The menu bar's shortcuts (menu.rs), by key, with Ctrl.
   const MENU_KEYS = {
     Comma: 'settings',
@@ -49,7 +49,7 @@
     (event) => {
       if (event.key !== 'Escape' || !event.isTrusted || event.isComposing || event.defaultPrevented) return;
       if (isViewerOpen() || document.querySelector('[role="dialog"], [role="menu"]')) return;
-      const cancel = [...document.querySelectorAll('[data-fmess-ui="record-cancel"]')].find(isVisible);
+      const cancel = [...document.querySelectorAll('[data-messdesk-ui="record-cancel"]')].find(isVisible);
       if (!cancel) return;
       event.preventDefault();
       event.stopPropagation();
@@ -57,10 +57,10 @@
     },
     true,
   );
-  // Ctrl+/ (⌘/) lists these shortcuts, in fMess's language, over the page;
+  // Ctrl+/ (⌘/) lists these shortcuts, in MessDesk's language, over the page;
   // Esc, the same keys again or a click outside closes the list. Kept in
   // step with README's table and the keys here.
-  const CHEAT_SHEET = 'fmess-shortcuts';
+  const CHEAT_SHEET = 'messdesk-shortcuts';
   const cheatSheetStyle = document.createElement('style');
   cheatSheetStyle.textContent = `
     #${CHEAT_SHEET} {

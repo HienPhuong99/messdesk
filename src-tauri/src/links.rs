@@ -1,7 +1,7 @@
 use tauri::{AppHandle, Runtime, Url};
 use tauri_plugin_opener::OpenerExt;
 
-/// Hosts that stay inside fMess. Everything else opens in the default browser.
+/// Hosts that stay inside MessDesk. Everything else opens in the default browser.
 const APP_HOSTS: &[&str] = &[
     "messenger.com",
     "facebook.com",
@@ -13,12 +13,12 @@ const APP_HOSTS: &[&str] = &[
 /// Facebook routes outgoing links through a tracking redirect: `l.php?u=<target>`.
 const LINK_SHIM_HOSTS: &[&str] = &["l.messenger.com", "l.facebook.com", "lm.facebook.com"];
 
-/// Pages a popup may show inside fMess: chats, their photo/video viewer and
+/// Pages a popup may show inside MessDesk: chats, their photo/video viewer and
 /// the call windows they start. The rest of Facebook (reels, posts, profiles)
 /// opens in the browser. Keep in step with IN_APP_PATHS in inject/06-routes.js.
 const IN_APP_PATHS: &[&str] = &["/messages", "/messenger_media", "/groupcall", "/videocall"];
 
-/// Whether a `window.open()` popup stays inside fMess.
+/// Whether a `window.open()` popup stays inside MessDesk.
 pub fn opens_in_app(url: &Url) -> bool {
     if url.scheme() == "about" {
         // window.open() with no URL, filled in by the page afterwards.
@@ -159,7 +159,7 @@ mod tests {
     fn only_web_mail_and_phone_links_leave_the_app() {
         let shim = url("https://l.facebook.com/l.php?u=https%3A%2F%2Fexample.com%2F%3Ffbclid%3Dabc");
         assert_eq!(external_target(&shim).unwrap().as_str(), "https://example.com/");
-        assert!(external_target(&url("https://github.com/toanbku/fmess")).is_some());
+        assert!(external_target(&url("https://github.com/HienPhuong99/messdesk")).is_some());
         assert!(external_target(&url("mailto:a@example.com")).is_some());
         assert!(external_target(&url("tel:+84123456789")).is_some());
         for blocked in [

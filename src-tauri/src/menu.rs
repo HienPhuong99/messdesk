@@ -95,14 +95,14 @@ fn tray_menu<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
 
 /// macOS needs a menu bar for copy/paste shortcuts; it has navigation too.
 /// Tauri's default menu (App, File, Edit, View, Window, Help) with Go before
-/// Window, built here so every item can be named in fMess's language; the
+/// Window, built here so every item can be named in MessDesk's language; the
 /// Vietnamese names are the ones macOS itself uses.
 #[cfg(target_os = "macos")]
 fn app_menu<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R>> {
     use tauri::menu::{Submenu, HELP_SUBMENU_ID, WINDOW_SUBMENU_ID};
 
     let t = |en, vi| pick(lang, en, vi);
-    // Its About fMess is fMess's own (with credits), followed by Check for
+    // Its About MessDesk is MessDesk's own (with credits), followed by Check for
     // Updates…, a separator and Settings.
     let app_submenu = Submenu::with_items(
         app,
@@ -224,7 +224,7 @@ pub fn show_account_menu<R: Runtime>(
             &MenuItem::with_id(app, LOG_OUT, t("Log Out", "Đăng xuất"), true, None::<&str>)?,
         ],
     )?;
-    // The page measures in CSS pixels, which fMess's zoom setting scales.
+    // The page measures in CSS pixels, which MessDesk's zoom setting scales.
     let zoom = settings::current(app).zoom;
     window.popup_menu_at(&menu, LogicalPosition::new(x * zoom, y * zoom))
 }
@@ -294,7 +294,7 @@ fn run<R: Runtime>(app: &AppHandle<R>, id: &str) {
         }
         LOG_OUT => {
             if let Some(window) = window {
-                let _ = window.eval("window.__fmessLogOut?.()");
+                let _ = window.eval("window.__messdeskLogOut?.()");
             }
         }
         // The shortcuts live in inject.js; the menu shows them and forwards to them.
@@ -306,7 +306,7 @@ fn run<R: Runtime>(app: &AppHandle<R>, id: &str) {
                 _ => "'moveChat', -1",
             };
             if let Some(window) = window {
-                let _ = window.eval(format!("window.__fmessShortcut?.({call})"));
+                let _ = window.eval(format!("window.__messdeskShortcut?.({call})"));
             }
         }
         QUIT => app.exit(0),

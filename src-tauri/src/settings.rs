@@ -18,7 +18,7 @@ use crate::{
     MAIN_WINDOW,
 };
 
-/// fMess's own preferences. Account settings (active status, sounds, dark
+/// MessDesk's own preferences. Account settings (active status, sounds, dark
 /// mode) stay in Facebook's Preferences, which sync with the phone app.
 /// A setting missing from the saved file takes its value from `default()`,
 /// while one saved as null stays none: Messenger's own look, once chosen,
@@ -32,7 +32,7 @@ pub struct Settings {
     /// Show the sender and text; otherwise just "New message".
     pub notification_preview: bool,
     pub badge: bool,
-    /// Closing the window keeps fMess running; otherwise it quits.
+    /// Closing the window keeps MessDesk running; otherwise it quits.
     pub close_to_tray: bool,
     pub zoom: f64,
     /// Turn on Facebook's WebKit path for calls in encrypted chats (macOS).
@@ -47,14 +47,14 @@ pub struct Settings {
     /// Windows set up in English nearly every Vietnamese word is underlined.
     pub spell_check: bool,
     /// Messenger's dark mode as last reported (ENABLED, DISABLED, USE_SYSTEM),
-    /// so fMess starts in the right colours before the page has loaded.
+    /// so MessDesk starts in the right colours before the page has loaded.
     pub messenger_dark_mode: Option<String>,
     /// The chosen theme (see themes.rs); none shows Messenger as it is. This
     /// fork starts with Zalo's.
     pub theme: Option<String>,
     /// The app's icon shows the theme's (see icon.rs).
     pub theme_icon: bool,
-    /// The name on fMess's windows, tray and notifications; none is "fMess".
+    /// The name on MessDesk's windows, tray and notifications; none is "MessDesk".
     pub app_name: Option<String>,
     /// The font Messenger's text is set in, over the theme's; none keeps
     /// Facebook's (or the theme's). Several can be given, comma-separated.
@@ -69,9 +69,9 @@ pub struct Settings {
     /// merged in the page with Messenger's server-synced mobile pins.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub pinned_chats: BTreeMap<String, AccountPinnedChats>,
-    /// fMess's own language, "en" or "vi"; none follows the system (i18n.rs).
+    /// MessDesk's own language, "en" or "vi"; none follows the system (i18n.rs).
     pub language: Option<String>,
-    /// Keys that show fMess from any app, or hide it when it's in front, as
+    /// Keys that show MessDesk from any app, or hide it when it's in front, as
     /// the global shortcut plugin reads them ("CmdOrCtrl+Alt+M"); none is off.
     pub global_shortcut: Option<String>,
 }
@@ -248,7 +248,7 @@ pub struct SettingsView {
     lang: Lang,
     /// None until the page has read them, or when logged out.
     messenger: Option<MessengerPrefs>,
-    /// Why the Show fMess shortcut couldn't be set (another app has the keys).
+    /// Why the Show MessDesk shortcut couldn't be set (another app has the keys).
     global_shortcut_error: Option<String>,
 }
 
@@ -342,13 +342,13 @@ pub fn update_settings<R: Runtime>(
             // it; the page's settings from when the window opened are older,
             // so this one value goes to the reload through localStorage.
             let _ = window.eval(format!(
-                "try {{ localStorage.setItem('fmess.macCalls', '{}'); }} catch {{}} location.reload();",
+                "try {{ localStorage.setItem('messdesk.macCalls', '{}'); }} catch {{}} location.reload();",
                 if settings.mac_calls { "1" } else { "0" }
             ));
         }
         if settings.show_pinned_chats != previous.show_pinned_chats {
             let _ = window.eval(format!(
-                "try {{ localStorage.setItem('fmess.showPinnedChats', '{}'); }} catch {{}} location.reload();",
+                "try {{ localStorage.setItem('messdesk.showPinnedChats', '{}'); }} catch {{}} location.reload();",
                 if settings.show_pinned_chats { "1" } else { "0" }
             ));
         }
@@ -367,7 +367,7 @@ pub fn messenger_sounds_on<R: Runtime>(app: &AppHandle<R>) -> bool {
 pub fn sync_messenger_prefs<R: Runtime>(app: AppHandle<R>, prefs: MessengerPrefs) -> Result<(), String> {
     let previous = app.state::<MessengerPrefsState>().0.lock().unwrap().replace(prefs.clone());
     if !matches!(previous, Some(previous) if previous.dark_mode == prefs.dark_mode) {
-        // fMess's windows (Settings, title bars, menus) look like Messenger.
+        // MessDesk's windows (Settings, title bars, menus) look like Messenger.
         app.set_theme(messenger_theme(Some(&prefs.dark_mode)));
     }
     if current(&app).messenger_dark_mode.as_deref() == Some(prefs.dark_mode.as_str()) {
@@ -451,23 +451,23 @@ pub fn set_messenger_pref<R: Runtime>(app: AppHandle<R>, name: String, value: se
         .get_webview_window(MAIN_WINDOW)
         .ok_or_else(|| pick(i18n::current(&app), "MessDesk's window is closed", "Cửa sổ MessDesk đang đóng"))?;
     if let ("darkMode", Some(mode)) = (name.as_str(), value.as_str()) {
-        // Recolour fMess's windows together with the page, not after it reports.
+        // Recolour MessDesk's windows together with the page, not after it reports.
         app.set_theme(messenger_theme(Some(mode)));
     }
     let call = serde_json::to_string(&(name, value)).expect("JSON serializes");
     window
-        .eval(format!("window.__fmessSetMessengerPref?.(...{call});"))
+        .eval(format!("window.__messdeskSetMessengerPref?.(...{call});"))
         .map_err(|err| err.to_string())
 }
 
-/// Opens Messenger's own Preferences in fMess's window, or its Active Status
+/// Opens Messenger's own Preferences in MessDesk's window, or its Active Status
 /// page, for what the Settings window leaves to it.
 #[tauri::command]
 pub fn open_messenger_preferences<R: Runtime>(app: AppHandle<R>, section: Option<String>) {
     crate::show_main_window(&app);
     if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
         let section = serde_json::to_string(&section).expect("JSON serializes");
-        let _ = window.eval(format!("window.__fmessOpenMessengerPreferences?.({section});"));
+        let _ = window.eval(format!("window.__messdeskOpenMessengerPreferences?.({section});"));
     }
 }
 
@@ -519,7 +519,7 @@ pub fn page_settings<R: Runtime>(app: &AppHandle<R>, settings: &Settings) -> Str
 
 /// Hands the current settings to the loaded page.
 pub fn page_settings_script<R: Runtime>(app: &AppHandle<R>, settings: &Settings) -> String {
-    format!("window.__fmessApplySettings?.({});", page_settings(app, settings))
+    format!("window.__messdeskApplySettings?.({});", page_settings(app, settings))
 }
 
 /// Goes back to Messenger's own look (the theme was removed).
@@ -537,7 +537,7 @@ pub fn set_custom_icon<R: Runtime>(app: &AppHandle<R>, on: bool) -> Result<(), S
     change(app, |settings| settings.custom_icon = on).map(drop)
 }
 
-/// Renames fMess's open windows and tray icon, and on Windows the name at the
+/// Renames MessDesk's open windows and tray icon, and on Windows the name at the
 /// top of its notifications; the Dock, the menu bar and the Start menu keep
 /// the name it was installed with, and so do macOS's notifications.
 fn apply_app_name<R: Runtime>(app: &AppHandle<R>, name: &str) {
@@ -576,7 +576,7 @@ fn view<R: Runtime>(app: &AppHandle<R>, settings: Settings) -> SettingsView {
     }
 }
 
-/// Whether fMess opens at login. On Windows, Task Manager › Startup can turn
+/// Whether MessDesk opens at login. On Windows, Task Manager › Startup can turn
 /// it off and leave it listed; turning it on here again (enable) marks it
 /// allowed there too.
 fn opens_at_login<R: Runtime>(app: &AppHandle<R>) -> bool {
@@ -584,6 +584,59 @@ fn opens_at_login<R: Runtime>(app: &AppHandle<R>) -> bool {
     #[cfg(windows)]
     let enabled = enabled && !startup_disabled(&app.package_info().name);
     enabled
+}
+
+/// Open at Login stores the app's path, which ended in fmess.exe before the app
+/// was renamed MessDesk; the installer then removed that file. Point the entry
+/// at this copy. Only the installed app does it, and only while the entry
+/// still names fmess.exe, so a portable copy or a development build never takes
+/// it over. Left alone when it is off, also in Task Manager, since enable would
+/// turn it back on.
+// ponytail: Windows only; macOS and Linux login items name the old binary too, add when someone runs the fork there.
+pub fn refresh_login_item<R: Runtime>(app: &AppHandle<R>) {
+    #[cfg(windows)]
+    if !cfg!(debug_assertions)
+        && !crate::update::PORTABLE
+        && login_item_command(&app.package_info().name).is_some_and(|command| names_old_exe(&command))
+        && opens_at_login(app)
+    {
+        let _ = app.autolaunch().enable();
+    }
+    #[cfg(not(windows))]
+    let _ = app;
+}
+
+/// Whether a login item's command line starts the app by its old name.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn names_old_exe(command: &str) -> bool {
+    command.to_ascii_lowercase().contains(r"\fmess.exe")
+}
+
+/// The command line of the login item `name` in HKCU\...\Run, as the
+/// autostart plugin wrote it.
+#[cfg(windows)]
+fn login_item_command(name: &str) -> Option<String> {
+    use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_SZ};
+
+    let wide = |text: &str| text.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
+    let key = wide(r"Software\Microsoft\Windows\CurrentVersion\Run");
+    let value = wide(name);
+    let mut text = [0u16; 1024];
+    let mut len = std::mem::size_of_val(&text) as u32;
+    let status = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            key.as_ptr(),
+            value.as_ptr(),
+            RRF_RT_REG_SZ,
+            std::ptr::null_mut(),
+            text.as_mut_ptr().cast(),
+            &mut len,
+        )
+    };
+    // len counts bytes, the closing NUL included.
+    let units = (len as usize / 2).saturating_sub(1).min(text.len());
+    (status == 0).then(|| String::from_utf16_lossy(&text[..units]))
 }
 
 /// Whether Task Manager › Startup has turned off the login item `name`, as
@@ -620,7 +673,7 @@ fn startup_flag_disabled(bytes: &[u8]) -> bool {
     bytes.first().is_some_and(|flag| flag & 1 == 1)
 }
 
-/// The Show fMess shortcut a fresh install has: Ctrl+Alt+M, ⌘⌥M on a Mac.
+/// The Show MessDesk shortcut a fresh install has: Ctrl+Alt+M, ⌘⌥M on a Mac.
 /// Not Ctrl+Shift+M: a global shortcut takes the keys from every app, and
 /// Teams (mute), Chrome/Edge (profiles) and VS Code (Problems) use that one.
 const DEFAULT_SHORTCUT: &str = "CmdOrCtrl+Alt+M";
@@ -628,8 +681,8 @@ const DEFAULT_SHORTCUT: &str = "CmdOrCtrl+Alt+M";
 /// Why the shortcut last couldn't be set; none when it was, or is off.
 static SHORTCUT_ERROR: Mutex<Option<String>> = Mutex::new(None);
 
-/// Sets the Show fMess shortcut (main.rs handles it), or none. Another app
-/// may hold the keys already: fMess then runs without it and Settings says so.
+/// Sets the Show MessDesk shortcut (main.rs handles it), or none. Another app
+/// may hold the keys already: MessDesk then runs without it and Settings says so.
 pub fn apply_global_shortcut<R: Runtime>(app: &AppHandle<R>, keys: Option<&str>) {
     let shortcuts = app.global_shortcut();
     let _ = shortcuts.unregister_all();
@@ -652,7 +705,7 @@ fn save<R: Runtime>(app: &AppHandle<R>, settings: &Settings) -> Result<(), Strin
     })
 }
 
-/// Writes the file beside itself, then moves it over the old one: if fMess
+/// Writes the file beside itself, then moves it over the old one: if MessDesk
 /// stops halfway, the old file is still whole (moving replaces the file on
 /// Windows too).
 fn write_whole(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
@@ -673,7 +726,7 @@ mod tests {
 
     #[test]
     fn writes_settings_whole() {
-        let dir = std::env::temp_dir().join(format!("fmess-settings-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("messdesk-settings-test-{}", std::process::id()));
         let path = dir.join("settings.json");
         write_whole(&path, b"{\"zoom\": 1.0}").unwrap();
         write_whole(&path, b"{\"zoom\": 1.25}").unwrap();
@@ -745,6 +798,13 @@ mod tests {
         assert_eq!(saved.theme, None);
         assert_eq!(saved.global_shortcut, None);
         assert!(saved.spell_check);
+    }
+
+    #[test]
+    fn spots_a_login_item_for_the_old_exe() {
+        assert!(names_old_exe(r#""C:\Users\a\AppData\Local\MessDesk\fmess.exe" --autostart"#));
+        assert!(names_old_exe(r"C:\Users\a\AppData\Local\MessDesk\FMESS.EXE --autostart"));
+        assert!(!names_old_exe(r#""C:\Users\a\AppData\Local\MessDesk\messdesk.exe" --autostart"#));
     }
 
     #[test]

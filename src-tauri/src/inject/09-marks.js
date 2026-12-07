@@ -1,7 +1,7 @@
   // Marks for themes that don't depend on the language. Facebook translates
   // its aria-labels (a Vietnamese Facebook says "Tìm kiếm", not "Search"), so
-  // a theme that only matched them worked in English. fMess marks the parts
-  // themes style with data-fmess-ui, found by where they are and by their
+  // a theme that only matched them worked in English. MessDesk marks the parts
+  // themes style with data-messdesk-ui, found by where they are and by their
   // icons: composer (the message box) and in it voice-clip, attach, sticker,
   // gif, more-actions (any other button there), emoji, like and send;
   // composer-bar above it and in it, while replying, reply-text (the block
@@ -12,7 +12,7 @@
   // chat-header and in it audio-call, video-call and info (which shows the
   // details); details; list-menu (⋯ above the chat list); reactions (the
   // reaction picker) and in it more-emojis.
-  const UI = 'data-fmess-ui';
+  const UI = 'data-messdesk-ui';
   // Facebook's 16x16 filled-circle icons (cross, plus, pause) share the same
   // outer circle path, so match into the inner X subpath for record-cancel.
   const RECORD_CANCEL = 'M8 .5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zm2.78 4.72';

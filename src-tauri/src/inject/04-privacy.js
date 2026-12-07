@@ -1,4 +1,4 @@
-  // Privacy (fMess Settings): don't let people see that you're typing.
+  // Privacy (MessDesk Settings): don't let people see that you're typing.
   //
   // Messenger sends requests over the /ws/lightspeed WebSocket. A frame holds
   // parts: a type byte and a 2-byte stream id, then, except in the part that
@@ -11,16 +11,16 @@
   // (sendChatStateFromComposer) and is edited on its way there.
   const privacy = { blockTyping: Boolean(settings.blockTyping), hideAvatars: false, redactMode: false };
 
-  // Privacy (fMess Settings): people's pictures as their initials, for
+  // Privacy (MessDesk Settings): people's pictures as their initials, for
   // screens others can see. A person's picture in the chat list, the chat's
   // header, beside messages and in the details is drawn as a circle with the
   // first letter of the name, its colour following the name; one whose name
-  // fMess can't tell (the small "seen" pictures) as a grey circle. Pictures
-  // there are hidden until fMess has looked at them, so a photo never shows
+  // MessDesk can't tell (the small "seen" pictures) as a grey circle. Pictures
+  // there are hidden until MessDesk has looked at them, so a photo never shows
   // for a moment; those that aren't people's (photos sent) are let through.
-  const AVATARS_HIDDEN = 'data-fmess-hide-avatars';
-  const AVATAR = 'data-fmess-avatar';
-  const AVATAR_PLACES = ':is([role="navigation"] [role="row"], [data-fmess-ui="chat-header"], [role="log"], [data-fmess-ui="details"])';
+  const AVATARS_HIDDEN = 'data-messdesk-hide-avatars';
+  const AVATAR = 'data-messdesk-avatar';
+  const AVATAR_PLACES = ':is([role="navigation"] [role="row"], [data-messdesk-ui="chat-header"], [role="log"], [data-messdesk-ui="details"])';
   const AVATAR_COLOURS = ['#c4314b', '#e3008c', '#8764b8', '#4f6bed', '#0078d4', '#038387', '#498205', '#ca5010'];
   const avatarStyle = document.createElement('style');
   avatarStyle.textContent = `
@@ -48,7 +48,7 @@
     if (!box.width || Math.abs(box.width - box.height) > 2 || box.width > 100) return box.width ? null : undefined;
     const row = picture.closest('[role="navigation"] [role="row"]');
     if (row) return picture.tagName === 'IMG' ? row.querySelector('a[role="link"] span[dir="auto"]')?.textContent ?? '' : picture.closest('svg')?.getAttribute('aria-label') ?? '';
-    const header = picture.closest('[data-fmess-ui="chat-header"]');
+    const header = picture.closest('[data-messdesk-ui="chat-header"]');
     if (header) return header.querySelector('h1, h2, h3')?.textContent ?? '';
     if (picture.closest('[role="log"]')) return box.width > 40 ? null : box.width > 20 ? picture.getAttribute('alt') ?? '' : '';
     return picture.closest('svg')?.getAttribute('aria-label') ?? picture.getAttribute('alt') ?? '';
@@ -60,16 +60,16 @@
     const url = initialPicture(name);
     if (picture.tagName === 'IMG') picture.style.setProperty('content', `url("${url}")`, 'important');
     else {
-      if (!picture.hasAttribute('data-fmess-href')) picture.setAttribute('data-fmess-href', picture.getAttribute('href') ?? picture.getAttribute('xlink:href') ?? '');
+      if (!picture.hasAttribute('data-messdesk-href')) picture.setAttribute('data-messdesk-href', picture.getAttribute('href') ?? picture.getAttribute('xlink:href') ?? '');
       picture.setAttribute('href', url);
     }
     picture.setAttribute(AVATAR, 'initial');
   };
   const uncoverPicture = (picture) => {
     if (picture.tagName === 'IMG') picture.style.removeProperty('content');
-    else if (picture.hasAttribute('data-fmess-href')) {
-      picture.setAttribute('href', picture.getAttribute('data-fmess-href'));
-      picture.removeAttribute('data-fmess-href');
+    else if (picture.hasAttribute('data-messdesk-href')) {
+      picture.setAttribute('href', picture.getAttribute('data-messdesk-href'));
+      picture.removeAttribute('data-messdesk-href');
     }
     picture.removeAttribute(AVATAR);
   };
@@ -81,14 +81,14 @@
   // laid out yet (no size) waits for the next look. Facebook may also give a
   // picture already looked at another source (or another person): it is
   // looked at again, and a picture's own source kept for when the switch is
-  // turned off is the new one. (fMess's own initials don't count.)
+  // turned off is the new one. (MessDesk's own initials don't count.)
   let pictureFrame = 0;
   const avatarWatcher = new MutationObserver((records) => {
     for (const { type, target } of records) {
       if (type !== 'attributes' || !target.hasAttribute?.(AVATAR)) continue;
       const source = target.getAttribute('href') ?? target.getAttribute('src') ?? '';
       if (source.startsWith('data:image/svg+xml')) continue;
-      if (target.hasAttribute('data-fmess-href')) target.setAttribute('data-fmess-href', source);
+      if (target.hasAttribute('data-messdesk-href')) target.setAttribute('data-messdesk-href', source);
       target.removeAttribute(AVATAR);
     }
     pictureFrame ||= requestAnimationFrame(() => ((pictureFrame = 0), coverPicturesIn(document)));
@@ -110,30 +110,30 @@
   };
   setHideAvatars(Boolean(settings.hideAvatars));
 
-  const REDACT = 'data-fmess-redact';
-  const UNREDACT = 'data-fmess-unredact';
+  const REDACT = 'data-messdesk-redact';
+  const UNREDACT = 'data-messdesk-unredact';
   const redactStyle = document.createElement('style');
   redactStyle.textContent = `
     /* Redact colors: light mode default, dark mode adapts to deep black and subdued media/avatars */
     html[${REDACT}] {
-      --fmess-redact-pill: #484a4d;
-      --fmess-redact-media: brightness(0.35);
-      --fmess-redact-avatar: brightness(0.8);
+      --messdesk-redact-pill: #484a4d;
+      --messdesk-redact-media: brightness(0.35);
+      --messdesk-redact-avatar: brightness(0.8);
     }
-    html[${REDACT}]:is([data-fmess-dark], .__fb-dark-mode) {
-      --fmess-redact-pill: #000000;
-      --fmess-redact-media: brightness(0.12);
-      --fmess-redact-avatar: brightness(0.35);
+    html[${REDACT}]:is([data-messdesk-dark], .__fb-dark-mode) {
+      --messdesk-redact-pill: #000000;
+      --messdesk-redact-media: brightness(0.12);
+      --messdesk-redact-avatar: brightness(0.35);
     }
     /* Redact contact names, snippet previews, message bubbles, pinned banners, tooltips, and dialog messages with solid charcoal pills */
     html[${REDACT}] [role="navigation"] [role="row"] [dir="auto"],
-    html[${REDACT}] [data-fmess-ui="chat-header"] [dir="auto"]:not([role="button"] *),
-    html[${REDACT}] [role="main"] :is([role="banner"], [data-fmess-ui="pinned-banner"]) :is([dir="auto"], span):not(:has([dir="auto"])):not(:has(span)):not([role="button"]):not([role="button"] *),
+    html[${REDACT}] [data-messdesk-ui="chat-header"] [dir="auto"]:not([role="button"] *),
+    html[${REDACT}] [role="main"] :is([role="banner"], [data-messdesk-ui="pinned-banner"]) :is([dir="auto"], span):not(:has([dir="auto"])):not(:has(span)):not([role="button"]):not([role="button"] *),
     html[${REDACT}] [role="main"] [role="log"] [dir="auto"]:not(:has([dir="auto"])),
-    html[${REDACT}] [role="main"] [data-fmess-ui="details"] > div:first-child [dir="auto"]:not([role="button"] *):not([role="tab"] *):not([role="listitem"] *):not([${UNREDACT}]),
+    html[${REDACT}] [role="main"] [data-messdesk-ui="details"] > div:first-child [dir="auto"]:not([role="button"] *):not([role="tab"] *):not([role="listitem"] *):not([${UNREDACT}]),
     html[${REDACT}] [role="dialog"] :is([role="article"], [role="listitem"], [dir="auto"], time):not([role="dialog"] h2 *):not([role="dialog"] [role="heading"] *):not([role="button"] *),
     html[${REDACT}] [role="tooltip"] {
-      background: var(--fmess-redact-pill) !important;
+      background: var(--messdesk-redact-pill) !important;
       color: transparent !important;
       -webkit-text-fill-color: transparent !important;
       text-shadow: none !important;
@@ -146,12 +146,12 @@
     /* Ensure all text descendants inside redacted containers have transparent fill so diacritics/spans never poke out */
     html[${REDACT}] :is(
       [role="navigation"] [role="row"],
-      [role="main"] :is([role="banner"], [data-fmess-ui="pinned-banner"]),
+      [role="main"] :is([role="banner"], [data-messdesk-ui="pinned-banner"]),
       [role="main"] [role="log"],
-      [data-fmess-ui="chat-header"]
+      [data-messdesk-ui="chat-header"]
     ) [dir="auto"]:not([${UNREDACT}]) *,
     html[${REDACT}] [role="tooltip"] *,
-    html[${REDACT}] [role="main"] [data-fmess-ui="details"] > div:first-child [dir="auto"]:not([role="button"] *):not([role="tab"] *):not([role="listitem"] *):not([${UNREDACT}]) *,
+    html[${REDACT}] [role="main"] [data-messdesk-ui="details"] > div:first-child [dir="auto"]:not([role="button"] *):not([role="tab"] *):not([role="listitem"] *):not([${UNREDACT}]) *,
     html[${REDACT}] [role="dialog"] [dir="auto"]:not([role="dialog"] h2 *):not([role="dialog"] [role="heading"] *):not([role="button"] *) * {
       color: transparent !important;
       -webkit-text-fill-color: transparent !important;
@@ -160,11 +160,11 @@
     /* Hide image emojis inside redacted text spans */
     html[${REDACT}] :is(
       [role="navigation"] [role="row"],
-      [role="main"] :is([role="banner"], [data-fmess-ui="pinned-banner"]),
+      [role="main"] :is([role="banner"], [data-messdesk-ui="pinned-banner"]),
       [role="main"] [role="log"],
-      [data-fmess-ui="chat-header"]
+      [data-messdesk-ui="chat-header"]
     ) [dir="auto"]:not([${UNREDACT}]) img,
-    html[${REDACT}] [role="main"] [data-fmess-ui="details"] > div:first-child [dir="auto"]:not([role="button"] *):not([role="tab"] *):not([role="listitem"] *):not([${UNREDACT}]) img,
+    html[${REDACT}] [role="main"] [data-messdesk-ui="details"] > div:first-child [dir="auto"]:not([role="button"] *):not([role="tab"] *):not([role="listitem"] *):not([${UNREDACT}]) img,
     html[${REDACT}] [role="dialog"] [dir="auto"]:not([role="dialog"] h2 *):not([role="dialog"] [role="heading"] *):not([role="button"] *) img {
       opacity: 0 !important;
       visibility: hidden !important;
@@ -174,7 +174,7 @@
       filter: grayscale(1) contrast(0) brightness(0.6) !important;
     }
     /* Exclude composer input and buttons so composition remains visible */
-    html[${REDACT}] :is([role="textbox"], [role="textbox"] *, input, textarea, [data-fmess-ui="composer"], [data-fmess-ui="composer"] *) {
+    html[${REDACT}] :is([role="textbox"], [role="textbox"] *, input, textarea, [data-messdesk-ui="composer"], [data-messdesk-ui="composer"] *) {
       color: inherit !important;
       -webkit-text-fill-color: initial !important;
       user-select: auto !important;
@@ -189,13 +189,13 @@
     }
     /* Redact media (photos, videos, lightbox viewer, previews) synchronously on DOM insertion without route delay */
     html[${REDACT}] :is(img:not([src*="emoji.php"]), video) {
-      filter: contrast(0) var(--fmess-redact-media) !important;
+      filter: contrast(0) var(--messdesk-redact-media) !important;
       user-select: none !important;
     }
     /* Redact avatars: flat gray circle without entropy (higher specificity overrides general media rule) */
-    html[${REDACT}] #fmess-account,
-    html[${REDACT}] :is([role="navigation"] [role="row"], [data-fmess-ui="chat-header"], [role="log"], [data-fmess-ui="details"] > div:first-child, [role="dialog"], [role="complementary"]) :is(img:not([src*="emoji.php"]), svg image, [role="img"]:not([aria-label*="emoji"])) {
-      filter: grayscale(1) contrast(0) var(--fmess-redact-avatar) !important;
+    html[${REDACT}] #messdesk-account,
+    html[${REDACT}] :is([role="navigation"] [role="row"], [data-messdesk-ui="chat-header"], [role="log"], [data-messdesk-ui="details"] > div:first-child, [role="dialog"], [role="complementary"]) :is(img:not([src*="emoji.php"]), svg image, [role="img"]:not([aria-label*="emoji"])) {
+      filter: grayscale(1) contrast(0) var(--messdesk-redact-avatar) !important;
     }
   `;
   // In the page only while redacting: its :has() rules cost WebKit a look at
@@ -203,7 +203,7 @@
 
   const updateRedactions = (root = document) => {
     if (!privacy.redactMode) return;
-    const detailsTop = root.querySelector?.('[data-fmess-ui="details"] > div:first-child');
+    const detailsTop = root.querySelector?.('[data-messdesk-ui="details"] > div:first-child');
     if (detailsTop) {
       // Action buttons (Profile, Mute, Search) are icon-only buttons with adjacent text labels in the top header
       for (const btn of detailsTop.querySelectorAll('[role="button"]:not([aria-expanded])')) {
@@ -220,7 +220,7 @@
     }
     const main = root.querySelector?.('[role="main"]') ?? (typeof document !== 'undefined' ? document.querySelector('[role="main"]') : null);
     if (main) {
-      const header = main.querySelector('[data-fmess-ui="chat-header"]');
+      const header = main.querySelector('[data-messdesk-ui="chat-header"]');
       const log = main.querySelector('[role="log"]');
       if (header && log) {
         let curr = log;
@@ -228,8 +228,8 @@
           let prev = curr.previousElementSibling;
           while (prev) {
             if (!prev.contains(header) && prev !== header) {
-              if (!prev.hasAttribute('data-fmess-ui')) {
-                prev.setAttribute('data-fmess-ui', 'pinned-banner');
+              if (!prev.hasAttribute('data-messdesk-ui')) {
+                prev.setAttribute('data-messdesk-ui', 'pinned-banner');
               }
             }
             prev = prev.previousElementSibling;
@@ -238,8 +238,8 @@
         }
         let next = header.nextElementSibling;
         while (next && !next.contains(log)) {
-          if (!next.hasAttribute('data-fmess-ui')) {
-            next.setAttribute('data-fmess-ui', 'pinned-banner');
+          if (!next.hasAttribute('data-messdesk-ui')) {
+            next.setAttribute('data-messdesk-ui', 'pinned-banner');
           }
           next = next.nextElementSibling;
         }
@@ -266,8 +266,8 @@
       for (const el of document.querySelectorAll(`[${UNREDACT}]`)) {
         el.removeAttribute(UNREDACT);
       }
-      for (const el of document.querySelectorAll('[data-fmess-ui="pinned-banner"]')) {
-        el.removeAttribute('data-fmess-ui');
+      for (const el of document.querySelectorAll('[data-messdesk-ui="pinned-banner"]')) {
+        el.removeAttribute('data-messdesk-ui');
       }
     }
   };

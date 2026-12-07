@@ -2,7 +2,7 @@
   const loadModules = (names) =>
     new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error(`could not load ${names.join(', ')}`)), 10000);
-      window.require('Bootloader').loadModules(names, () => (clearTimeout(timer), resolve()), 'fmess');
+      window.require('Bootloader').loadModules(names, () => (clearTimeout(timer), resolve()), 'messdesk');
     });
   const moduleFunction = (module) => (typeof module === 'function' ? module : module.default);
   // Lightspeed keeps 64-bit numbers as [high, low], and keys rows by their id
@@ -20,11 +20,11 @@
   const LATE_MS = 2 * 60 * 1000;
 
   // The rest of Messenger's Preferences (⋯ → Preferences) belong to the
-  // account as well. fMess's Settings show them: the page reads them here
+  // account as well. MessDesk's Settings show them: the page reads them here
   // and reports them when they may have changed, and changes them the way
-  // that dialog does (__fmessSetMessengerPref).
+  // that dialog does (__messdeskSetMessengerPref).
   // Some of the modules involved come only with the code of that dialog, which
-  // Messenger loads when it first opens; fMess loads it the same way.
+  // Messenger loads when it first opens; MessDesk loads it the same way.
   const loadPreferences = async () => {
     await loadModules(['MWInboxSettingsDialog.entrypoint']);
     await window.require('MWInboxSettingsDialog.entrypoint').root.load();
@@ -66,9 +66,9 @@
   // Whether the preferences could be read.
   // Whether Messenger is dark: its own setting, or the system's when it follows
   // the system (Facebook then marks only parts of the page). Themes key their
-  // dark colours on it: html[data-fmess-dark].
+  // dark colours on it: html[data-messdesk-dark].
   // Facebook's own mark on <html>, when it has one, is what the page shows:
-  // it comes first, since the setting is read later (until then fMess has
+  // it comes first, since the setting is read later (until then MessDesk has
   // only the one it saved, which the account may have changed since), and
   // the theme drew light colours over a page gone dark.
   const systemDark = matchMedia('(prefers-color-scheme: dark)');
@@ -79,9 +79,9 @@
       ? true
       : marks?.contains('__fb-light-mode')
         ? false
-        : setting === 'ENABLED' || (setting === 'DISABLED' ? false : setting === 'USE_SYSTEM' ? systemDark.matches : (window.__fmessDark ?? systemDark.matches));
+        : setting === 'ENABLED' || (setting === 'DISABLED' ? false : setting === 'USE_SYSTEM' ? systemDark.matches : (window.__messdeskDark ?? systemDark.matches));
     withRoot((root) => {
-      if (root.hasAttribute('data-fmess-dark') !== Boolean(dark)) root.toggleAttribute('data-fmess-dark', Boolean(dark));
+      if (root.hasAttribute('data-messdesk-dark') !== Boolean(dark)) root.toggleAttribute('data-messdesk-dark', Boolean(dark));
     });
   };
   syncDark();
@@ -101,9 +101,9 @@
   };
   // Live checks (tests/app/live-sound.js) read them, and have them reported
   // at once after changing them.
-  if (window.__fmessDebug) {
-    window.__fmessReadMessengerPrefs = readMessengerPrefs;
-    window.__fmessReportMessengerPrefs = reportMessengerPrefs;
+  if (window.__messdeskDebug) {
+    window.__messdeskReadMessengerPrefs = readMessengerPrefs;
+    window.__messdeskReportMessengerPrefs = reportMessengerPrefs;
   }
   // Right after loading they may not be there yet: try every few seconds.
   const reportOnceRead = async (tries = 0) => {
@@ -112,8 +112,8 @@
   if (!window.opener) {
     window.addEventListener('load', () => {
       setTimeout(reportOnceRead, 2000);
-      // A new dark mode setting (from fMess's Settings, Messenger's own
-      // Preferences or the phone) recolours fMess's windows at once.
+      // A new dark mode setting (from MessDesk's Settings, Messenger's own
+      // Preferences or the phone) recolours MessDesk's windows at once.
       loadModules(['CometDarkMode'])
         .then(() => window.require('CometDarkMode').onDarkModeChange(() => reportMessengerPrefs()))
         .catch(() => {});
@@ -125,7 +125,7 @@
     const until = messengerPrefs?.muteUntil ?? 0;
     return until < 0 || until * 1000 > Date.now();
   };
-  // Messenger still plays its message sound during Do Not Disturb; fMess
+  // Messenger still plays its message sound during Do Not Disturb; MessDesk
   // keeps it quiet. Its sounds are <audio> files played by SoundPlayer (see
   // soundPlayerCalls); call audio is a stream, and ringing loops, so calls
   // still ring.
@@ -133,7 +133,7 @@
   // And WebKit offers any media element that has played as the system's Now
   // Playing (Control Center, the media keys): "(3) Messenger | Facebook" with
   // a play button, which stayed there after every message sound (#22). The
-  // sounds are short files, so fMess plays them through Web Audio instead,
+  // sounds are short files, so MessDesk plays them through Web Audio instead,
   // which isn't offered; if that fails, the element plays as before. A pause
   // (SoundPlayer's pause and stop) stops what it started, even a sound still
   // loading.
@@ -229,16 +229,16 @@
     // What Messenger's push notifications on this computer check.
     writer.updateMute(currentUserId(), ms === 0 ? 0 : I64.to_float(until));
   };
-  // Called by fMess's Settings.
-  window.__fmessSetMessengerPref = async (name, value) => {
+  // Called by MessDesk's Settings.
+  window.__messdeskSetMessengerPref = async (name, value) => {
     try {
       if (name === 'soundsOn') {
         await loadPreferences();
         await loadModules(['CometRelayEnvironment']);
         await window.require('MWChatChangeSoundsSettingMutation').commit(window.require('CometRelayEnvironment'), { sounds_on: Boolean(value) });
       } else if (name === 'darkMode') {
-        if (window.__fmessSetDarkMode) {
-          window.__fmessSetDarkMode(value);
+        if (window.__messdeskSetDarkMode) {
+          window.__messdeskSetDarkMode(value);
         } else {
           // Saved, but the page keeps its look until it reloads.
           await loadModules(['CometDarkMode']);
@@ -248,14 +248,14 @@
         await muteFor(Number(value));
       }
     } catch (error) {
-      console.warn('[fMess] could not change', name, error);
+      console.warn('[MessDesk] could not change', name, error);
     }
     reportedPrefs = '';
     setTimeout(reportMessengerPrefs, 1000);
   };
   // Opens Messenger's own Preferences, or its Active Status page, for what
-  // fMess's Settings leave to it (Active Status keeps lists of people).
-  window.__fmessOpenMessengerPreferences = async (section) => {
+  // MessDesk's Settings leave to it (Active Status keeps lists of people).
+  window.__messdeskOpenMessengerPreferences = async (section) => {
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     const find = async (test) => {
       for (let waited = 0; waited < 8000; waited += 200) {
@@ -267,7 +267,7 @@
     };
     let header = document.querySelector('a[href="/messages/new/"]');
     while (header && !header.querySelector('h1')) header = header.parentElement;
-    header && [...header.querySelectorAll('[role="button"]')].find((el) => !el.closest('a') && el.id !== 'fmess-account')?.click();
+    header && [...header.querySelectorAll('[role="button"]')].find((el) => !el.closest('a') && el.id !== 'messdesk-account')?.click();
     // Preferences heads the ⋯ menu.
     const item = await find(() => {
       const items = [...document.querySelectorAll('[role="menuitem"], [role="menu"] [role="button"]')];

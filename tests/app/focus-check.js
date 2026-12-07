@@ -1,7 +1,7 @@
 // Probe for tests/app/focus-check.sh: with a chat open, does a click or a
 // shortcut into another field keep the keyboard there, can a message's text
 // be selected, and does the message box keep its width after a reply? Clicks and keys are real ones, sent to the window by
-// probe.rs (window.__fmessInputRequest): a focus() or dispatchEvent() from
+// probe.rs (window.__messdeskInputRequest): a focus() or dispatchEvent() from
 // here took the field every time, even while people's clicks didn't (#51).
 //
 // __CASE__: "fresh" (just opened), "reload" (after the page reloads at the
@@ -11,14 +11,14 @@
 // it is is kept in sessionStorage.
 const CASE = __CASE__;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const KEY = 'fmess.focusCheck';
+const KEY = 'messdesk.focusCheck';
 const state = JSON.parse(sessionStorage.getItem(KEY) || 'null') ?? { stage: 'start', at: Date.now() };
 const save = () => sessionStorage.setItem(KEY, JSON.stringify(state));
 
 const input = async (steps) => {
-  const done = window.__fmessInputDone || 0;
-  window.__fmessInputRequest = steps;
-  for (let i = 0; i < 100 && (window.__fmessInputDone || 0) === done; i++) await sleep(100);
+  const done = window.__messdeskInputDone || 0;
+  window.__messdeskInputRequest = steps;
+  for (let i = 0; i < 100 && (window.__messdeskInputDone || 0) === done; i++) await sleep(100);
 };
 const point = (el) => {
   const box = el.getBoundingClientRect();
@@ -62,7 +62,7 @@ if (state.stage === 'start') {
     state.stage = 'network';
     state.at = Date.now();
     save();
-    (window.__fmessErrors ||= []).push('[focus-check] chat open, cut the network');
+    (window.__messdeskErrors ||= []).push('[focus-check] chat open, cut the network');
     return 'again';
   }
   if (CASE === 'chats') {
@@ -87,7 +87,7 @@ if (!composer()) return { case: CASE, error: 'no chat open', path: location.path
 
 // The checks -----------------------------------------------------------------
 // Who moves the keyboard while a check runs: script calls of focus() (where
-// from: fMess's own script shows as user-script) and where it lands.
+// from: MessDesk's own script shows as user-script) and where it lands.
 const moves = [];
 const t0 = performance.now();
 const nativeFocus = HTMLElement.prototype.focus;
@@ -98,7 +98,7 @@ HTMLElement.prototype.focus = function (...args) {
 };
 const onFocusIn = (event) => moves.push(`${Math.round(performance.now() - t0)} ms → ${what(event.target)}`);
 document.addEventListener('focusin', onFocusIn, true);
-// And changes of address, which open a chat as far as fMess is concerned.
+// And changes of address, which open a chat as far as MessDesk is concerned.
 const path = () => location.pathname.replace(/\d{4,}/g, 'N') + (location.search ? '?…' : '');
 const nativeHistory = {};
 for (const method of ['pushState', 'replaceState']) {
@@ -141,7 +141,7 @@ try {
   // 2. The search shortcut (⌘K / Ctrl+K) from the message box.
   await input([{ click: point(composer()) }]);
   await sleep(500);
-  window.__fmessShortcut?.('search');
+  window.__messdeskShortcut?.('search');
   await sleep(1500);
   {
     const after = what(document.activeElement);
@@ -191,14 +191,14 @@ try {
       const x = theirs ? Math.min(log.right - 30, last.right + 260) : Math.max(log.left + 30, last.left - 260);
       await input([{ click: [x, last.top + last.height / 2], count: 2 }]);
       await sleep(1200);
-      const replying = Boolean(document.querySelector('[data-fmess-ui="reply-text"]'));
-      const bar = document.querySelector('[data-fmess-ui="composer-bar"]');
+      const replying = Boolean(document.querySelector('[data-messdesk-ui="reply-text"]'));
+      const bar = document.querySelector('[data-messdesk-ui="composer-bar"]');
       const close = bar && [...bar.querySelectorAll('[role="button"]')].filter(visible).at(-1);
       if (replying && close) await input([{ click: point(close) }]);
       await sleep(1200);
       checks.reply = { before, replying, after: width() };
       if (!replying) failures.push('reply: a double-click beside a message started no reply');
-      else if (document.querySelector('[data-fmess-ui="reply-text"]')) failures.push("reply: the reply bar's × didn't end the reply");
+      else if (document.querySelector('[data-messdesk-ui="reply-text"]')) failures.push("reply: the reply bar's × didn't end the reply");
       else if (width() < before * 0.9) failures.push(`reply: the message box shrank from ${before} to ${width()} px after the reply ended`);
     }
   }

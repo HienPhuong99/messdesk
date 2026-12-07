@@ -15,7 +15,7 @@
   );
 
   const isContextMenuOpen = () =>
-    [...document.querySelectorAll('[role="menu"]:not([data-fmess-ui="reactions"])')].some(
+    [...document.querySelectorAll('[role="menu"]:not([data-messdesk-ui="reactions"])')].some(
       (menu) => menu.offsetWidth > 0 || menu.getBoundingClientRect?.().width > 0,
     );
 
@@ -62,10 +62,10 @@
     }
   };
 
-  // Copy Image, in fMess's language, puts the picture itself on the clipboard
+  // Copy Image, in MessDesk's language, puts the picture itself on the clipboard
   // as PNG, which every app pastes. The page fetches it again (the CDN allows
   // that, as for downloads in 19-downloads; an encrypted chat's is a blob:).
-  const IMAGE_MENU = 'fmess-image-menu';
+  const IMAGE_MENU = 'messdesk-image-menu';
   const imageMenuStyle = document.createElement('style');
   imageMenuStyle.textContent = `
     #${IMAGE_MENU} {
@@ -142,7 +142,7 @@
   document.addEventListener(
     'contextmenu',
     (event) => {
-      if (!onChatsPage() || document.documentElement.hasAttribute('data-fmess-resizing')) return;
+      if (!onChatsPage() || document.documentElement.hasAttribute('data-messdesk-resizing')) return;
       if (!(event.target instanceof Element)) return;
       if (event.target.closest('input, textarea, [contenteditable="true"]')) return;
       if (selectedBeforeRightClick) return;
@@ -164,7 +164,7 @@
         }
       }
 
-      // 2. A picture in a message: fMess's Copy Image (below); a second
+      // 2. A picture in a message: MessDesk's Copy Image (below); a second
       // right-click keeps the webview's menu (Save Image and the rest).
       const image = event.target.closest('[role="main"] :is([data-scope="messages_table"], [data-message-id]) img:not([src*="/images/emoji.php/"])');
       if (image && image.getBoundingClientRect().width > 40) {
@@ -183,7 +183,7 @@
       // webview's menu (Copy Link, Copy Image; see the paste in 10-selection).
       if (event.target.closest('a[href], img, video, svg image')) return;
       const messageRow = event.target.closest('[role="main"] [data-scope="messages_table"], [role="main"] [data-message-id]');
-      if (messageRow && !event.target.closest('[data-scope="date_break"], [data-fmess-ui="composer"], [data-fmess-ui="chat-header"], [data-fmess-ui="details"]')) {
+      if (messageRow && !event.target.closest('[data-scope="date_break"], [data-messdesk-ui="composer"], [data-messdesk-ui="chat-header"], [data-messdesk-ui="details"]')) {
         if (activeContextTarget === messageRow && isContextMenuOpen()) {
           activeContextTarget = null;
           dismissContextMenu();

@@ -47,7 +47,7 @@ pub async fn notify<R: Runtime>(
 ) -> Result<(), String> {
     #[cfg(debug_assertions)]
     eprintln!(
-        "[fmess] notify #{id}: {title} (thread {:?}, group {}, sound {})",
+        "[messdesk] notify #{id}: {title} (thread {:?}, group {}, sound {})",
         message.as_ref().map(|message| &message.thread),
         message.as_ref().is_some_and(|message| message.group.is_some()),
         sound.unwrap_or(false)
@@ -90,7 +90,7 @@ pub async fn notify<R: Runtime>(
     };
     let builder = app.notification().builder().id(id).title(title).body(body);
     with_sound(builder, sound.unwrap_or(false)).show().map_err(|err| err.to_string())?;
-    // The taskbar button flashes, then stays lit until fMess comes forward.
+    // The taskbar button flashes, then stays lit until MessDesk comes forward.
     #[cfg(windows)]
     if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
         if !window.is_focused().unwrap_or(true) {
@@ -133,7 +133,7 @@ pub fn test_notification<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
 
 /// Windows shows notifications only from apps it knows by their app ID
 /// (AppUserModelID): the installer's Start menu shortcut carries it, but the
-/// MSI's doesn't, and a copy run from elsewhere has none. So fMess registers
+/// MSI's doesn't, and a copy run from elsewhere has none. So MessDesk registers
 /// the ID itself, with its name and icon, and runs under it. The name is the
 /// one at the top of each notification: the App name from Settings.
 #[cfg(windows)]
@@ -190,7 +190,7 @@ pub fn name_app_id<R: Runtime>(app: &AppHandle<R>, name: &str) {
     }
 }
 
-/// Called by inject.js when a chat is read in fMess: its notifications go, as
+/// Called by inject.js when a chat is read in MessDesk: its notifications go, as
 /// in the old desktop app.
 #[tauri::command]
 pub fn clear_notifications(thread: String) {
@@ -202,7 +202,7 @@ pub fn clear_notifications(thread: String) {
     let _ = thread;
 }
 
-/// A click on a notification brings fMess forward and replays the click in
+/// A click on a notification brings MessDesk forward and replays the click in
 /// the page, so Messenger's own handler opens the right conversation.
 pub fn route_clicks<R: Runtime>(app: &AppHandle<R>) -> tauri_plugin_notification::Result<()> {
     #[cfg(target_os = "macos")]
@@ -237,7 +237,7 @@ pub fn apply_language(lang: Lang) {
 }
 
 /// A reply typed in a notification: the page sends it in that chat, without
-/// bringing fMess forward.
+/// bringing MessDesk forward.
 #[cfg(target_os = "macos")]
 fn send_reply<R: Runtime>(app: &AppHandle<R>, id: i32, thread: String, text: String) {
     // Answering a chat reads it, as opening it does.
@@ -246,7 +246,7 @@ fn send_reply<R: Runtime>(app: &AppHandle<R>, id: i32, thread: String, text: Str
     let _ = app.run_on_main_thread(move || {
         if let Some(window) = app_for_main.get_webview_window(MAIN_WINDOW) {
             let args = serde_json::to_string(&(id, thread, text)).expect("JSON serializes");
-            let _ = window.eval(format!("window.__fmessReply?.(...{args})"));
+            let _ = window.eval(format!("window.__messdeskReply?.(...{args})"));
         }
     });
 }
@@ -258,7 +258,7 @@ fn open_clicked<R: Runtime>(app: &AppHandle<R>, id: i32, thread: Option<String>)
         show_main_window(&app_for_main);
         if let Some(window) = app_for_main.get_webview_window(MAIN_WINDOW) {
             let thread = serde_json::to_string(&thread).expect("JSON serializes");
-            let _ = window.eval(format!("window.__fmessNotificationClicked?.({id}, {thread})"));
+            let _ = window.eval(format!("window.__messdeskNotificationClicked?.({id}, {thread})"));
         }
     });
 }
@@ -338,14 +338,14 @@ mod communication {
 
     define_class!(
         #[unsafe(super(NSObject))]
-        #[name = "FMessNotificationDelegate"]
+        #[name = "MessDeskNotificationDelegate"]
         struct Delegate;
 
         unsafe impl NSObjectProtocol for Delegate {}
 
         unsafe impl UNUserNotificationCenterDelegate for Delegate {
-            // fMess notifies only while its window isn't the active one, which
-            // may be while fMess itself is frontmost.
+            // MessDesk notifies only while its window isn't the active one, which
+            // may be while MessDesk itself is frontmost.
             #[unsafe(method(userNotificationCenter:willPresentNotification:withCompletionHandler:))]
             fn will_present(
                 &self,
@@ -406,7 +406,7 @@ mod communication {
         set_categories(lang);
         let delegate: Retained<Delegate> = unsafe { msg_send![Delegate::class(), new] };
         center.setDelegate(Some(ProtocolObject::from_ref(&*delegate)));
-        // The center holds its delegate weakly, and fMess needs it until it quits.
+        // The center holds its delegate weakly, and MessDesk needs it until it quits.
         std::mem::forget(delegate);
         let done = RcBlock::new(|_granted: Bool, error: *mut NSError| {
             if let Some(error) = unsafe { error.as_ref() } {
@@ -465,14 +465,14 @@ mod communication {
         let id = notification.id;
         let done = RcBlock::new(move |error: *mut NSError| match unsafe { error.as_ref() } {
             Some(error) => eprintln!("could not show a notification: {error}"),
-            None if cfg!(debug_assertions) => eprintln!("[fmess] notification #{id} delivered"),
+            None if cfg!(debug_assertions) => eprintln!("[messdesk] notification #{id} delivered"),
             None => {}
         });
         UNUserNotificationCenter::currentNotificationCenter().addNotificationRequest_withCompletionHandler(&request, Some(&done));
     }
 
     /// The content as a message from `sender`: macOS then shows their
-    /// picture (or the group's) and name in place of fMess's icon and title.
+    /// picture (or the group's) and name in place of MessDesk's icon and title.
     fn from_sender(
         content: &UNNotificationContent,
         sender: &Sender,

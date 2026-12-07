@@ -1,24 +1,24 @@
 #!/bin/bash
-# Live checks in the real app (macOS, debug build): fMess and Messenger when
+# Live checks in the real app (macOS, debug build): MessDesk and Messenger when
 # the computer comes back from sleep, when the network dies and comes back,
 # when the encrypted chats' worker dies ("Couldn't load chats"), and when a
 # notification rings. The page's traffic goes through a local proxy
 # (net-proxy.py) that cuts the network; sleep is made up with the clock jump
 # it leaves. Prints PASS or FAIL for each case. See
-# .claude/skills/fmess-live-check/SKILL.md.
+# .claude/skills/messdesk-live-check/SKILL.md.
 #
 #   tests/app/live-check.sh [wake] [network] [chats] [sound]   (all by default)
 #
 # Needs a debug build with the proxy:
 #   npx tauri build --debug --bundles app --features test-proxy
-# It quits the fMess that is running and opens the installed one again at the
+# It quits the MessDesk that is running and opens the installed one again at the
 # end; the window isn't brought forward. The sound check shows a few test
 # notifications, turns Do Not Disturb and Messenger's sounds off and on, and
 # mutes the Mac for a few seconds; each is put back as it was.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
-OUT="${LIVE_OUT:-$(mktemp -d "${TMPDIR:-/tmp}/fmess-live.XXXXXX")}"
-APP=src-tauri/target/debug/bundle/macos/fMess.app
+OUT="${LIVE_OUT:-$(mktemp -d "${TMPDIR:-/tmp}/messdesk-live.XXXXXX")}"
+APP=src-tauri/target/debug/bundle/macos/MessDesk.app
 PORT=18080
 CONTROL=18081
 SUITES="${*:-wake network chats sound}"
@@ -33,11 +33,11 @@ verdict() { if [ "$2" = "True" ]; then pass "$1"; else fail "$1" "${3:-}"; fi; }
 PROXY_PID=
 MUTED_BEFORE=$(osascript -e 'output muted of (get volume settings)' 2> /dev/null || echo false)
 cleanup() {
-  pkill -f "debug/bundle/macos/fMess.app/Contents/MacOS/fmess" 2> /dev/null
+  pkill -f "debug/bundle/macos/MessDesk.app/Contents/MacOS/messdesk" 2> /dev/null
   [ -n "$PROXY_PID" ] && kill "$PROXY_PID" 2> /dev/null
   osascript -e "set volume output muted $MUTED_BEFORE" 2> /dev/null
   sleep 1
-  [ -d /Applications/fMess.app ] && open -g -a /Applications/fMess.app
+  [ -d /Applications/MessDesk.app ] && open -g -a /Applications/MessDesk.app
 }
 trap cleanup EXIT
 
@@ -53,14 +53,14 @@ start() {
 }
 # launch <dir> [probe] [wait s]: the debug app through the proxy.
 launch() {
-  pkill -x fmess
+  pkill -x messdesk
   sleep 2
-  local args=(--env FMESS_PROXY="http://127.0.0.1:$PORT" --env FMESS_PROBE_NO_FOCUS=1)
-  [ -n "${2:-}" ] && args+=(--env FMESS_PROBE="$2" --env FMESS_PROBE_DELAY=20 --env FMESS_PROBE_WAIT="${3:-60}")
+  local args=(--env MESSDESK_PROXY="http://127.0.0.1:$PORT" --env MESSDESK_PROBE_NO_FOCUS=1)
+  [ -n "${2:-}" ] && args+=(--env MESSDESK_PROBE="$2" --env MESSDESK_PROBE_DELAY=20 --env MESSDESK_PROBE_WAIT="${3:-60}")
   open -g "${args[@]}" --stderr "$1/app.log" "$APP"
 }
 stop_app() {
-  pkill -f "debug/bundle/macos/fMess.app/Contents/MacOS/fmess"
+  pkill -f "debug/bundle/macos/MessDesk.app/Contents/MacOS/messdesk"
   sleep 2
 }
 # seen <log> <pattern> <seconds>: waits for a line.
@@ -78,7 +78,7 @@ now_ms() { python3 -c 'import time; print(int(time.time() * 1000))'; }
 #   back(after_ms): seconds from after_ms until the page talked to Facebook
 #     again (a new tunnel with answers to gateway.facebook.com, and one to
 #     web-chat-e2ee.facebook.com, the encrypted chats' worker), or None
-#   reloads(a, b): reloads by fMess between a and b (ms)
+#   reloads(a, b): reloads by MessDesk between a and b (ms)
 #   at(text): when the page logged a line starting with text (ms), or 0
 # value <dir> <python expression>: its value, the same way.
 judge() {
@@ -162,7 +162,7 @@ fi
 # ---------------------------------------------------------------- network
 if [[ " $SUITES " == *" network "* ]]; then
   # No sleep: the network dies and comes back; Messenger reconnects by itself
-  # when it can, and fMess reloads when a connection stays down.
+  # when it can, and MessDesk reloads when a connection stays down.
   D="$OUT/network"
   start "$D"
   launch "$D"
@@ -178,10 +178,10 @@ if [[ " $SUITES " == *" network "* ]]; then
   }
   reloaded() { grep -c 'recover: reloaded (' "$D/app.log"; }
   # Messenger brings its messages connection back by itself; the realtime and
-  # streamcontroller ones it left down (measured), so fMess reloads for them.
+  # streamcontroller ones it left down (measured), so MessDesk reloads for them.
   cut blackhole 60
   sleep 60
-  verdict "network: a minute of dead network: messages back within 10 s, and fMess reloads at most once, within 60 s, for what Messenger leaves down" "$(judge "$D" "(back($T) or 99) <= 10 and len(reloads($A, $T + 60000)) <= 1 and not reloads($A, $T)")" "$(show "$D")"
+  verdict "network: a minute of dead network: messages back within 10 s, and MessDesk reloads at most once, within 60 s, for what Messenger leaves down" "$(judge "$D" "(back($T) or 99) <= 10 and len(reloads($A, $T + 60000)) <= 1 and not reloads($A, $T)")" "$(show "$D")"
   cut reset 0
   sleep 30
   verdict "network: every connection dropped: back within 10 s, no reload" "$(judge "$D" "(back($T) or 99) <= 10 and not reloads($A, $T + 30000)")" "$(show "$D")"
@@ -194,7 +194,7 @@ if [[ " $SUITES " == *" network "* ]]; then
   cut refuse 150
   for _ in $(seq 1 75); do [ "$(reloaded)" -gt "$BEFORE" ] && break; sleep 1; done
   sleep 20
-  verdict "network: 2.5 minutes offline: fMess reloads within 60 s of it coming back (a connection stays down)" "$(judge "$D" "len(reloads($T, $T + 60000)) == 1 and not reloads($A, $T)")" "$(show "$D")"
+  verdict "network: 2.5 minutes offline: MessDesk reloads within 60 s of it coming back (a connection stays down)" "$(judge "$D" "len(reloads($T, $T + 60000)) == 1 and not reloads($A, $T)")" "$(show "$D")"
   verdict "network: 2.5 minutes offline: everything talks to Facebook again within 75 s" "$(judge "$D" "(back($T) or 99) <= 75")" "$(show "$D")"
   stop_app
 fi
@@ -211,7 +211,7 @@ if [[ " $SUITES " == *" chats "* ]]; then
   sleep 20
   K="at(\"recover: Messenger's error screen\")"
   verdict "chats: Messenger shows its error screen" "$(judge "$D" "any(t.startswith(\"Messenger's error screen\") for t, _ in notes)")" "$(show "$D")"
-  verdict "chats: fMess reloads by itself within 30 s" "$(judge "$D" "$K and len(reloads($K, $K + 30000)) == 1")" "$(show "$D")"
+  verdict "chats: MessDesk reloads by itself within 30 s" "$(judge "$D" "$K and len(reloads($K, $K + 30000)) == 1")" "$(show "$D")"
   verdict "chats: after the reload, encrypted chats talk to Facebook within 30 s" "$(judge "$D" "$K and (back($K) or 99) <= 30")" "back after $(value "$D" "back($K)") s"
   stop_app
 
@@ -251,8 +251,8 @@ raw = json.loads(line[8:]) if line else None
 r = (json.loads(raw) if isinstance(raw, str) else raw) or {}
 if isinstance(r, str):
     r = {'error': r}
-# What fMess's native side was told, per test notification (its debug log).
-told = dict(re.findall(r'notify #\d+: fMess live check (\S+) \(.*sound (true|false)\)', log))
+# What MessDesk's native side was told, per test notification (its debug log).
+told = dict(re.findall(r'notify #\d+: MessDesk live check (\S+) \(.*sound (true|false)\)', log))
 for case in r.get('cases', []):
     native = told.get(case['id'])
     problems = []

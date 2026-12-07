@@ -495,9 +495,9 @@
     macCalls: 'Cho phép gọi trong đoạn chat mã hoá',
     macCallsHint: 'Bật tính năng gọi Facebook đã có sẵn cho trình duyệt kiểu Safari nhưng chưa mở cho mọi người. Tắt đi nếu cuộc gọi bị trục trặc.',
   };
-  // fMess passes its language before the page loads (webview.rs), so the
+  // MessDesk passes its language before the page loads (webview.rs), so the
   // window opens in it; the settings say it again (render).
-  let lang = window.__fmessLang ?? 'en';
+  let lang = window.__messdeskLang ?? 'en';
   const say = (en, vi) => (lang === 'vi' ? vi : en);
   const english = new Map();
   const englishLabels = new Map();
@@ -564,7 +564,7 @@
     renderMessenger(view.messenger);
   }
 
-  // Messenger's own Preferences, reported by fMess's window; changes go back
+  // Messenger's own Preferences, reported by MessDesk's window; changes go back
   // through it.
   const prefInputs = [...document.querySelectorAll('[data-pref]')];
   const pref = (name) => document.querySelector(`[data-pref="${name}"]`);
@@ -605,7 +605,7 @@
     button.addEventListener('click', () => invoke('open_messenger_preferences', { section: button.dataset.open || null }));
   }
 
-  // Themes: Messenger's own look, then those fMess has (themes.rs), each a
+  // Themes: Messenger's own look, then those MessDesk has (themes.rs), each a
   // card with a small chat window in its colours.
   const messengerPreview = () =>
     matchMedia('(prefers-color-scheme: dark)').matches
@@ -820,7 +820,7 @@
     );
   });
   // Its answer (up to date, a new version to install, or an error) is a
-  // dialog from fMess, as from the menu's Check for Updates….
+  // dialog from MessDesk, as from the menu's Check for Updates….
   document.getElementById('check-updates').addEventListener('click', () => {
     invoke('check_for_updates').catch(showError);
   });

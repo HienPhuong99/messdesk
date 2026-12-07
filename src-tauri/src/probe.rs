@@ -1,19 +1,19 @@
 // Debug builds only, for checking the live page while developing:
-// FMESS_PROBE=<file.js> runs that file in the main window once the page has
-// loaded (after FMESS_PROBE_DELAY seconds, 15 by default) and prints what it
+// MESSDESK_PROBE=<file.js> runs that file in the main window once the page has
+// loaded (after MESSDESK_PROBE_DELAY seconds, 15 by default) and prints what it
 // returns. The file is a function body: it may `await` and must `return`.
-// FMESS_PROBE_WAIT=<seconds> waits that long for it (60 by default), for a
+// MESSDESK_PROBE_WAIT=<seconds> waits that long for it (60 by default), for a
 // probe that waits for something only a person does, like someone typing.
-// FMESS_PROBE_NO_FOCUS=1 runs it without bringing the window forward. A
+// MESSDESK_PROBE_NO_FOCUS=1 runs it without bringing the window forward. A
 // probe that returns "again" (and reloads the page) runs again after the
-// reload, FMESS_PROBE_DELAY seconds later.
-// FMESS_PROXY=<http://host:port> (webview.rs; on macOS a build with the
+// reload, MESSDESK_PROBE_DELAY seconds later.
+// MESSDESK_PROXY=<http://host:port> (webview.rs; on macOS a build with the
 // test-proxy feature) sends the page's traffic through a proxy, for
 // tests/app/live-check.sh, which cuts the network there.
-// FMESS_NO_INJECT=1 (webview.rs) leaves fMess's page script out, to measure
+// MESSDESK_NO_INJECT=1 (webview.rs) leaves MessDesk's page script out, to measure
 // what it costs.
-// FMESS_WINDOW_SIZE=<width>x<height> sizes the window first, and
-// FMESS_SNAPSHOT=<file.png> (macOS, Windows) then saves a picture of the page
+// MESSDESK_WINDOW_SIZE=<width>x<height> sizes the window first, and
+// MESSDESK_SNAPSHOT=<file.png> (macOS, Windows) then saves a picture of the page
 // as the probe left it, through WebKit/WebView2, which needs no
 // screen-recording permission.
 // Always, on stderr: each navigation of every window ([nav]), each popup
@@ -60,13 +60,13 @@ pub fn log_navigation(label: &str, url: &Url, allowed: bool) {
     eprintln!("[nav] {label} {verdict} {}", loggable(url));
 }
 
-/// Prints what inject.js collected in window.__fmessErrors, from every window.
+/// Prints what inject.js collected in window.__messdeskErrors, from every window.
 fn watch_page_errors<R: Runtime>(app: AppHandle<R>) {
     thread::spawn(move || loop {
         thread::sleep(Duration::from_secs(2));
         for (label, window) in app.webview_windows() {
             let _ = window.eval_with_callback(
-                "JSON.stringify((window.__fmessErrors || []).splice(0))",
+                "JSON.stringify((window.__messdeskErrors || []).splice(0))",
                 move |result| {
                     let entries = serde_json::from_str::<String>(&result)
                         .ok()
@@ -83,14 +83,14 @@ fn watch_page_errors<R: Runtime>(app: AppHandle<R>) {
 
 pub fn run<R: Runtime>(app: AppHandle<R>) {
     watch_page_errors(app.clone());
-    let Some(path) = std::env::var_os("FMESS_PROBE") else {
+    let Some(path) = std::env::var_os("MESSDESK_PROBE") else {
         return;
     };
-    let delay = std::env::var("FMESS_PROBE_DELAY")
+    let delay = std::env::var("MESSDESK_PROBE_DELAY")
         .ok()
         .and_then(|value| value.parse().ok())
         .unwrap_or(15);
-    let wait: u64 = std::env::var("FMESS_PROBE_WAIT")
+    let wait: u64 = std::env::var("MESSDESK_PROBE_WAIT")
         .ok()
         .and_then(|value| value.parse().ok())
         .unwrap_or(60);
@@ -103,7 +103,7 @@ pub fn run<R: Runtime>(app: AppHandle<R>) {
         let Some(window) = app.get_webview_window(crate::MAIN_WINDOW) else {
             return;
         };
-        if let Some((width, height)) = std::env::var("FMESS_WINDOW_SIZE").ok().and_then(|size| {
+        if let Some((width, height)) = std::env::var("MESSDESK_WINDOW_SIZE").ok().and_then(|size| {
             let (width, height) = size.split_once('x')?;
             Some((width.parse::<f64>().ok()?, height.parse::<f64>().ok()?))
         }) {
@@ -111,16 +111,16 @@ pub fn run<R: Runtime>(app: AppHandle<R>) {
             thread::sleep(Duration::from_secs(2));
         }
         // Focused, as when someone uses it: WebKit matches :focus and fires
-        // focus events only in the key window. FMESS_PROBE_NO_FOCUS=1 leaves
+        // focus events only in the key window. MESSDESK_PROBE_NO_FOCUS=1 leaves
         // the focus where it is, for checks that run while someone works.
-        if std::env::var_os("FMESS_PROBE_NO_FOCUS").is_none() {
+        if std::env::var_os("MESSDESK_PROBE_NO_FOCUS").is_none() {
             let _ = window.set_focus();
             thread::sleep(Duration::from_millis(500));
         }
         let start = format!(
-            "window.__fmessProbe = undefined; (async () => {{ {script}\n}})().then(\
-             (result) => {{ window.__fmessProbe = JSON.stringify(result ?? null); }},\
-             (error) => {{ window.__fmessProbe = JSON.stringify('error: ' + error); }});"
+            "window.__messdeskProbe = undefined; (async () => {{ {script}\n}})().then(\
+             (result) => {{ window.__messdeskProbe = JSON.stringify(result ?? null); }},\
+             (error) => {{ window.__messdeskProbe = JSON.stringify('error: ' + error); }});"
         );
         let _ = window.eval(&start);
         for _ in 0..wait * 2 {
@@ -130,7 +130,7 @@ pub fn run<R: Runtime>(app: AppHandle<R>) {
             #[cfg(any(target_os = "macos", windows))]
             serve_input_request(&window);
             let (tx, rx) = std::sync::mpsc::channel();
-            let _ = window.eval_with_callback("window.__fmessProbe ?? null", move |result| {
+            let _ = window.eval_with_callback("window.__messdeskProbe ?? null", move |result| {
                 let _ = tx.send(result);
             });
             match rx.recv_timeout(Duration::from_secs(5)) {
@@ -142,12 +142,12 @@ pub fn run<R: Runtime>(app: AppHandle<R>) {
                     // The page that asked is marked, and the probe runs again
                     // only in a new one, once loaded: run sooner, it ran in the
                     // old page and died with it.
-                    let _ = window.eval("window.__fmessProbe = undefined; window.__fmessProbeOldPage = true;");
+                    let _ = window.eval("window.__messdeskProbe = undefined; window.__messdeskProbeOldPage = true;");
                     for _ in 0..240 {
                         thread::sleep(Duration::from_millis(500));
                         let (tx, rx) = std::sync::mpsc::channel();
                         let _ = window.eval_with_callback(
-                            "window.__fmessProbeOldPage !== true && document.readyState === 'complete'",
+                            "window.__messdeskProbeOldPage !== true && document.readyState === 'complete'",
                             move |result| {
                                 let _ = tx.send(result);
                             },
@@ -162,7 +162,7 @@ pub fn run<R: Runtime>(app: AppHandle<R>) {
                 Ok(result) if result != "null" => {
                     eprintln!("[probe] {result}");
                     #[cfg(any(target_os = "macos", windows))]
-                    if let Ok(path) = std::env::var("FMESS_SNAPSHOT") {
+                    if let Ok(path) = std::env::var("MESSDESK_SNAPSHOT") {
                         snapshot(&window, path);
                     }
                     return;
@@ -178,8 +178,8 @@ pub fn run<R: Runtime>(app: AppHandle<R>) {
 /// real mouse and key events go through WebKit/WebView2 like the hand's, which
 /// a dispatchEvent() or focus() in the page doesn't (the search box that lost
 /// its focus to the message box, #51, kept it under a scripted click). It
-/// sets window.__fmessInputRequest to a list of steps, in the page's CSS
-/// pixels; once they are sent, window.__fmessInputDone counts up by one:
+/// sets window.__messdeskInputRequest to a list of steps, in the page's CSS
+/// pixels; once they are sent, window.__messdeskInputDone counts up by one:
 ///   {"click": [x, y]}, {"click": [x, y], "count": 2}  (a double click)
 ///   {"rightClick": [x, y]}                             (the context menu)
 ///   {"drag": [x1, y1, x2, y2]}                         (selects text)
@@ -192,7 +192,7 @@ pub fn run<R: Runtime>(app: AppHandle<R>) {
 #[cfg(any(target_os = "macos", windows))]
 fn serve_input_request<R: Runtime>(window: &tauri::WebviewWindow<R>) {
     let (tx, rx) = std::sync::mpsc::channel();
-    let _ = window.eval_with_callback("JSON.stringify(window.__fmessInputRequest ?? null)", move |result| {
+    let _ = window.eval_with_callback("JSON.stringify(window.__messdeskInputRequest ?? null)", move |result| {
         let _ = tx.send(result);
     });
     let Ok(result) = rx.recv_timeout(Duration::from_secs(5)) else {
@@ -205,7 +205,7 @@ fn serve_input_request<R: Runtime>(window: &tauri::WebviewWindow<R>) {
     else {
         return;
     };
-    let _ = window.eval("window.__fmessInputRequest = null;");
+    let _ = window.eval("window.__messdeskInputRequest = null;");
     dispatch_input(window, steps);
 }
 
@@ -215,7 +215,7 @@ fn dispatch_input<R: Runtime>(window: &tauri::WebviewWindow<R>, steps: Vec<serde
     let _ = window.with_webview(move |webview| {
         // SAFETY: Tauri gives the live WKWebView and NSWindow, on the main thread.
         unsafe { send_input(webview.inner().cast(), webview.ns_window().cast(), &steps) };
-        let _ = page.eval("window.__fmessInputDone = (window.__fmessInputDone || 0) + 1;");
+        let _ = page.eval("window.__messdeskInputDone = (window.__messdeskInputDone || 0) + 1;");
     });
 }
 
@@ -271,7 +271,7 @@ unsafe fn send_input(view: *mut objc2::runtime::AnyObject, ns_window: *mut objc2
         msg_send![view, convertPoint: in_view, toView: nil]
     };
     // Through the window when it is the key one, as the hand's; otherwise
-    // (another app in front, which macOS doesn't let fMess take the place
+    // (another app in front, which macOS doesn't let MessDesk take the place
     // of) straight to the web view, which then handles them all the same.
     let key_window: bool = msg_send![ns_window, isKeyWindow];
     let deliver = |kind: usize, event: *mut AnyObject| unsafe {
@@ -348,13 +348,13 @@ unsafe fn send_input(view: *mut objc2::runtime::AnyObject, ns_window: *mut objc2
 }
 
 /// A probe can take pictures while it runs (tests/app/chat-check.js does,
-/// one per chat, look and mode): it sets window.__fmessSnapshotRequest to a
-/// file path, and once the picture is saved, window.__fmessSnapshotDone is
+/// one per chat, look and mode): it sets window.__messdeskSnapshotRequest to a
+/// file path, and once the picture is saved, window.__messdeskSnapshotDone is
 /// that path.
 #[cfg(any(target_os = "macos", windows))]
 fn serve_snapshot_request<R: Runtime>(window: &tauri::WebviewWindow<R>) {
     let (tx, rx) = std::sync::mpsc::channel();
-    let _ = window.eval_with_callback("window.__fmessSnapshotRequest ?? null", move |result| {
+    let _ = window.eval_with_callback("window.__messdeskSnapshotRequest ?? null", move |result| {
         let _ = tx.send(result);
     });
     let Ok(result) = rx.recv_timeout(Duration::from_secs(5)) else {
@@ -363,12 +363,12 @@ fn serve_snapshot_request<R: Runtime>(window: &tauri::WebviewWindow<R>) {
     let Ok(Some(path)) = serde_json::from_str::<Option<String>>(&result) else {
         return;
     };
-    let _ = window.eval("window.__fmessSnapshotRequest = null;");
+    let _ = window.eval("window.__messdeskSnapshotRequest = null;");
     snapshot(window, path);
 }
 
 /// Saves a picture of the page as a PNG, at the screen's scale, then sets
-/// window.__fmessSnapshotDone to its path.
+/// window.__messdeskSnapshotDone to its path.
 #[cfg(target_os = "macos")]
 fn snapshot<R: Runtime>(window: &tauri::WebviewWindow<R>, path: String) {
     use block2::RcBlock;
@@ -391,7 +391,7 @@ fn snapshot<R: Runtime>(window: &tauri::WebviewWindow<R>, path: String) {
                 msg_send![png, writeToFile: &*NSString::from_str(&path), atomically: true]
             };
             eprintln!("[snapshot] {} {path}", if saved { "saved" } else { "not saved" });
-            let _ = page.eval(format!("window.__fmessSnapshotDone = {};", serde_json::json!(path)));
+            let _ = page.eval(format!("window.__messdeskSnapshotDone = {};", serde_json::json!(path)));
         });
         // SAFETY: the platform web view is a WKWebView, on the main thread.
         unsafe {
@@ -411,7 +411,7 @@ fn dispatch_input<R: Runtime>(window: &tauri::WebviewWindow<R>, steps: Vec<serde
     let _ = window.with_webview(move |webview| {
         // SAFETY: Tauri gives the live WebView2 controller on the UI thread.
         let Ok(core) = (unsafe { webview.controller().CoreWebView2() }) else {
-            let _ = page.eval("window.__fmessInputDone = (window.__fmessInputDone || 0) + 1;");
+            let _ = page.eval("window.__messdeskInputDone = (window.__messdeskInputDone || 0) + 1;");
             return;
         };
         run_cdp_sequence(core, commands, page);
@@ -428,7 +428,7 @@ fn run_cdp_sequence<R: Runtime>(
     use windows_core::HSTRING;
 
     let Some((method, params)) = commands.pop_front() else {
-        let _ = page.eval("window.__fmessInputDone = (window.__fmessInputDone || 0) + 1;");
+        let _ = page.eval("window.__messdeskInputDone = (window.__messdeskInputDone || 0) + 1;");
         return;
     };
     let next_core = core.clone();
@@ -445,7 +445,7 @@ fn run_cdp_sequence<R: Runtime>(
     // SAFETY: COM call on the UI thread with valid HSTRINGs and handler.
     if let Err(err) = unsafe { core.CallDevToolsProtocolMethod(&method_h, &params_h, &handler) } {
         eprintln!("[input] {method} dispatch failed: {err}");
-        let _ = page.eval("window.__fmessInputDone = (window.__fmessInputDone || 0) + 1;");
+        let _ = page.eval("window.__messdeskInputDone = (window.__messdeskInputDone || 0) + 1;");
     }
 }
 
@@ -638,7 +638,7 @@ fn cdp_commands_for_steps(steps: &[serde_json::Value]) -> std::collections::VecD
 }
 
 /// Saves a picture of the page as a PNG via WebView2 DevTools Protocol, then
-/// sets window.__fmessSnapshotDone to its path.
+/// sets window.__messdeskSnapshotDone to its path.
 #[cfg(windows)]
 fn snapshot<R: Runtime>(window: &tauri::WebviewWindow<R>, path: String) {
     use base64::Engine;
@@ -667,7 +667,7 @@ fn snapshot<R: Runtime>(window: &tauri::WebviewWindow<R>, path: String) {
             };
             let saved = std::fs::write(&path, bytes).is_ok();
             eprintln!("[snapshot] {} {path}", if saved { "saved" } else { "not saved" });
-            let _ = done_page.eval(format!("window.__fmessSnapshotDone = {};", serde_json::json!(path)));
+            let _ = done_page.eval(format!("window.__messdeskSnapshotDone = {};", serde_json::json!(path)));
             Ok(())
         }));
         let method = HSTRING::from("Page.captureScreenshot");

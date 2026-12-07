@@ -1,19 +1,19 @@
 #!/bin/bash
 # Checks how chats look in the real app (macOS, debug build): each kind of chat
 # (encrypted, not encrypted, group) with each Messenger chat theme found
-# (default, gradient, colour), in each fMess look (Messenger, Zalo, WhatsApp,
+# (default, gradient, colour), in each MessDesk look (Messenger, Zalo, WhatsApp,
 # Teams and any other theme in src-tauri/themes/), light and dark. Prints what
 # failed and makes one picture per chat.
 #
 #   tests/app/chat-check.sh [output dir] [max chats, default 6]
 #
 # Needs a debug build (npx tauri build --debug --bundles app). It quits the
-# fMess that is running and opens the installed one again at the end.
+# MessDesk that is running and opens the installed one again at the end.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-OUT="${1:-$(mktemp -d "${TMPDIR:-/tmp}/fmess-chat-check.XXXXXX")}"
+OUT="${1:-$(mktemp -d "${TMPDIR:-/tmp}/messdesk-chat-check.XXXXXX")}"
 MAX="${2:-6}"
-APP=src-tauri/target/debug/bundle/macos/fMess.app
+APP=src-tauri/target/debug/bundle/macos/MessDesk.app
 mkdir -p "$OUT"
 [ -d "$APP" ] || { echo "No debug build at $APP: npx tauri build --debug --bundles app"; exit 1; }
 
@@ -32,9 +32,9 @@ open(f'{out}/probe.js', 'w').write(probe)
 open(f'{out}/looks.txt', 'w').write(' '.join(themes))
 EOF
 
-pkill -f "fMess.app/Contents/MacOS/fmess" || true
+pkill -f "MessDesk.app/Contents/MacOS/messdesk" || true
 sleep 2
-open --env FMESS_PROBE="$OUT/probe.js" --env FMESS_PROBE_DELAY=15 --env FMESS_PROBE_WAIT=900 --stderr "$OUT/app.log" "$APP"
+open --env MESSDESK_PROBE="$OUT/probe.js" --env MESSDESK_PROBE_DELAY=15 --env MESSDESK_PROBE_WAIT=900 --stderr "$OUT/app.log" "$APP"
 echo "Checking (a few minutes); pictures go to $OUT"
 for _ in $(seq 1 330); do
   grep -q '^\[probe\]' "$OUT/app.log" 2>/dev/null && break
@@ -156,6 +156,6 @@ for first in "$OUT"/*-messenger-light.png; do
   rm -rf "$frames"
 done
 
-pkill -f "debug/bundle/macos/fMess.app/Contents/MacOS/fmess" || true
+pkill -f "debug/bundle/macos/MessDesk.app/Contents/MacOS/messdesk" || true
 sleep 1
-[ -d /Applications/fMess.app ] && open -a /Applications/fMess.app || true
+[ -d /Applications/MessDesk.app ] && open -a /Applications/MessDesk.app || true

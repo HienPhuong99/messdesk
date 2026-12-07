@@ -1,5 +1,5 @@
 //! New versions come from the GitHub releases (see plugins.updater in
-//! tauri.conf.json); the release workflow signs them, and fMess installs only
+//! tauri.conf.json); the release workflow signs them, and MessDesk installs only
 //! what carries that signature.
 
 use std::{sync::Mutex, time::Duration};
@@ -11,7 +11,7 @@ use tauri_plugin_updater::{Update, UpdaterExt};
 
 use crate::i18n::{self, pick, Lang};
 
-/// fMess often runs for days from the tray, so it looks again now and then.
+/// MessDesk often runs for days from the tray, so it looks again now and then.
 const CHECK_EVERY: Duration = Duration::from_secs(12 * 60 * 60);
 
 /// A version the user chose to install later, so it isn't offered again
@@ -83,17 +83,17 @@ async fn check<R: Runtime>(app: &AppHandle<R>, asked: bool) {
         _ => {
             #[cfg(debug_assertions)]
             if let Err(err) = found {
-                eprintln!("[fmess] update check failed: {err}");
+                eprintln!("[messdesk] update check failed: {err}");
             }
         }
     }
 }
 
 /// Set when building the Windows app that runs without installing
-/// (fMess-windows-portable.exe, for computers that don't allow installing
+/// (MessDesk-windows-portable.exe, for computers that don't allow installing
 /// software): its updates are downloaded for the user to use in its place,
 /// not installed.
-const PORTABLE: bool = option_env!("FMESS_PORTABLE").is_some();
+pub(crate) const PORTABLE: bool = option_env!("MESSDESK_PORTABLE").is_some();
 const PORTABLE_DOWNLOAD: &str = "https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-windows-portable.exe";
 
 fn offer<R: Runtime>(app: &AppHandle<R>, update: Update) {
@@ -157,7 +157,7 @@ fn offer<R: Runtime>(app: &AppHandle<R>, update: Update) {
 }
 
 /// The release notes in `lang`: they may hold the English, then a line
-/// "---", then the Vietnamese (older fMess versions show both).
+/// "---", then the Vietnamese (older MessDesk versions show both).
 fn notes_in(notes: &str, lang: Lang) -> Option<&str> {
     let mut parts = notes.splitn(2, "\n---\n");
     let english = parts.next().unwrap_or_default();

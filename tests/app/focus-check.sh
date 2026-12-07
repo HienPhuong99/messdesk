@@ -9,20 +9,20 @@
 #   tests/app/focus-check.sh [fresh] [reload] [chats] [network]   (all by default)
 #
 #   fresh    just after opening a chat
-#   reload   after the page reloads at that chat (fMess's own reload after
+#   reload   after the page reloads at that chat (MessDesk's own reload after
 #            sleep or a dead network, Ctrl+R)
 #   chats    after opening a few chats in a row
 #   network  after the network dies for a minute and comes back (needs the
 #            build with the proxy: --features test-proxy; see live-check.sh)
 #
 # Needs a debug build (npx tauri build --debug --bundles app). It quits the
-# fMess that is running and opens the installed one again at the end. The
+# MessDesk that is running and opens the installed one again at the end. The
 # window stays behind what you work in (the events go to it all the same). It
 # types "zq" into fields and deletes it again; nothing is sent.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
-OUT="${FOCUS_OUT:-$(mktemp -d "${TMPDIR:-/tmp}/fmess-focus.XXXXXX")}"
-APP=src-tauri/target/debug/bundle/macos/fMess.app
+OUT="${FOCUS_OUT:-$(mktemp -d "${TMPDIR:-/tmp}/messdesk-focus.XXXXXX")}"
+APP=src-tauri/target/debug/bundle/macos/MessDesk.app
 PORT=18080
 CONTROL=18081
 CASES="${*:-fresh reload chats network}"
@@ -32,10 +32,10 @@ echo "Focus checks: $CASES (logs in $OUT)"
 
 PROXY_PID=
 cleanup() {
-  pkill -f "debug/bundle/macos/fMess.app/Contents/MacOS/fmess" 2> /dev/null
+  pkill -f "debug/bundle/macos/MessDesk.app/Contents/MacOS/messdesk" 2> /dev/null
   [ -n "$PROXY_PID" ] && kill "$PROXY_PID" 2> /dev/null
   sleep 1
-  [ -d /Applications/fMess.app ] && open -g -a /Applications/fMess.app
+  [ -d /Applications/MessDesk.app ] && open -g -a /Applications/MessDesk.app
 }
 trap cleanup EXIT
 proxy() { curl -s --max-time 5 "localhost:$CONTROL/$1" > /dev/null; }
@@ -45,15 +45,15 @@ for CASE in $CASES; do
   DIR="$OUT/$CASE"
   mkdir -p "$DIR"
   sed "s/__CASE__/\"$CASE\"/" tests/app/focus-check.js > "$DIR/probe.js"
-  pkill -f "fMess.app/Contents/MacOS/fmess"
+  pkill -f "MessDesk.app/Contents/MacOS/messdesk"
   sleep 2
-  ARGS=(--env FMESS_PROBE="$DIR/probe.js" --env FMESS_PROBE_DELAY=15 --env FMESS_PROBE_WAIT=400 --env FMESS_PROBE_NO_FOCUS=1)
+  ARGS=(--env MESSDESK_PROBE="$DIR/probe.js" --env MESSDESK_PROBE_DELAY=15 --env MESSDESK_PROBE_WAIT=400 --env MESSDESK_PROBE_NO_FOCUS=1)
   if [ "$CASE" = network ]; then
     python3 tests/app/net-proxy.py $PORT $CONTROL "$DIR/proxy.jsonl" 2> "$DIR/proxy.err" &
     PROXY_PID=$!
     disown "$PROXY_PID"
     sleep 1
-    ARGS+=(--env FMESS_PROXY="http://127.0.0.1:$PORT")
+    ARGS+=(--env MESSDESK_PROXY="http://127.0.0.1:$PORT")
   fi
   open -g "${ARGS[@]}" --stderr "$DIR/app.log" "$APP"
   if [ "$CASE" = network ]; then
@@ -82,7 +82,7 @@ for failure in result['failures']:
 if result['failures']:
     print('  keyboard moves:'); [print('   ', m) for m in result['moves']]
     sys.exit(1)
-print(f'PASS {case}' + (f' (fMess reloaded {recovered}×)' if recovered else ''))
+print(f'PASS {case}' + (f' (MessDesk reloaded {recovered}×)' if recovered else ''))
 PY
   if [ -n "$PROXY_PID" ]; then kill "$PROXY_PID" 2> /dev/null; PROXY_PID=; fi
 done

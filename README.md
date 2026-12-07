@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="site/assets/icon-256.png" width="128" alt="fMess">
+  <img src="site/assets/icon-256.png" width="128" alt="MessDesk">
 </p>
 
-<h1 align="center">fMess</h1>
+<h1 align="center">MessDesk</h1>
 
 <p align="center">
   <b>Messenger, back on your desktop.</b><br>
@@ -10,21 +10,20 @@
 </p>
 
 <p align="center">
-  <a href="https://fmess.app">Website</a> ·
-  <a href="https://github.com/toanbku/fmess/releases/latest">Download</a> ·
+  <a href="https://github.com/HienPhuong99/messdesk/releases/latest">Download</a> ·
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/toanbku/fmess/releases/latest"><img src="https://img.shields.io/github/v/release/toanbku/fmess?label=release" alt="Latest release"></a>
-  <a href="https://github.com/toanbku/fmess/actions/workflows/ci.yml"><img src="https://github.com/toanbku/fmess/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/toanbku/fmess" alt="MIT license"></a>
+  <a href="https://github.com/HienPhuong99/messdesk/releases/latest"><img src="https://img.shields.io/github/v/release/HienPhuong99/messdesk?label=release" alt="Latest release"></a>
+  <a href="https://github.com/HienPhuong99/messdesk/actions/workflows/ci.yml"><img src="https://github.com/HienPhuong99/messdesk/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/HienPhuong99/messdesk" alt="MIT license"></a>
 </p>
 
-<p align="center"><img src="site/assets/og.png" width="720" alt="fMess"></p>
+<p align="center"><img src="site/assets/og.png" width="720" alt="MessDesk"></p>
 
 Meta shut down the Messenger desktop apps in December 2025 and messenger.com in
-April 2026; chats on the web now live at facebook.com/messages. fMess gives them
+April 2026; chats on the web now live at facebook.com/messages. MessDesk gives them
 a window of their own again and makes it feel like the old app.
 
 ## This fork: MessDesk
@@ -50,7 +49,7 @@ Zalo PC look. Vietnamese user guide: [HUONG-DAN.md](HUONG-DAN.md). What it chang
   its timers running, so notifications aren't held back.
 
 To release it, the repository owner adds the secret `TAURI_SIGNING_PRIVATE_KEY`
-(the contents of the private key kept outside the repository, `D:/Code/fmess-signing/fmess.key`;
+(the contents of the private key `.signing/messdesk.key`, in a folder git ignores;
 it has no password, so `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` stays unset) under
 **Settings → Secrets and variables → Actions** on GitHub, then follows
 [Releasing](#releasing). Never commit that key.
@@ -64,7 +63,7 @@ it has no password, so `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` stays unset) under
   over the page like the old app.
 - **Block Typing.** Nobody sees "typing…" while you draft.
 - **Messenger's settings in one place.** Sounds, Do Not Disturb, dark mode and
-  active status next to fMess's own, synced with your phone.
+  active status next to MessDesk's own, synced with your phone.
 - **Themes.** Messenger's own look, or Zalo, WhatsApp and Teams looks, each in light
   and dark. Add your own from a CSS file.
 - **Keyboard first.** Shortcuts below; opening a chat puts the cursor in its message box.
@@ -73,32 +72,30 @@ it has no password, so `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` stays unset) under
   when the window is closed.
 - **Clean links.** Links in chats open in your browser without Facebook's
   redirect and tracking tags.
-- **Updates itself.** fMess checks GitHub for new versions and installs them
+- **Updates itself.** MessDesk checks GitHub for new versions and installs them
   when you say so.
 - **Small.** A few MB, because it uses the system webview instead of bundling Chromium.
 
 ## Install
 
 Download the build for your system from the
-[latest release](https://github.com/toanbku/fmess/releases/latest).
+[latest release](https://github.com/HienPhuong99/messdesk/releases/latest).
 
 | System | Download |
 |---|---|
-| macOS 12+, Apple silicon (M1 and later) | [fMess-mac-apple-silicon.dmg](https://github.com/toanbku/fmess/releases/latest/download/fMess-mac-apple-silicon.dmg) |
-| macOS 12+, Intel | [fMess-mac-intel.dmg](https://github.com/toanbku/fmess/releases/latest/download/fMess-mac-intel.dmg) |
-| Windows 10 and 11 | [fMess-windows-setup.exe](https://github.com/toanbku/fmess/releases/latest/download/fMess-windows-setup.exe) · portable, no installing: [fMess-windows-portable.exe](https://github.com/toanbku/fmess/releases/latest/download/fMess-windows-portable.exe) |
-| Linux | [AppImage](https://github.com/toanbku/fmess/releases/latest/download/fMess-linux.AppImage) · [.deb](https://github.com/toanbku/fmess/releases/latest/download/fMess-linux.deb) · [.rpm](https://github.com/toanbku/fmess/releases/latest/download/fMess-linux.rpm) · ARM64: [AppImage](https://github.com/toanbku/fmess/releases/latest/download/fMess-linux-arm64.AppImage) · [.deb](https://github.com/toanbku/fmess/releases/latest/download/fMess-linux-arm64.deb) · [.rpm](https://github.com/toanbku/fmess/releases/latest/download/fMess-linux-arm64.rpm) |
+| macOS 12+, Apple silicon (M1 and later) | [MessDesk-mac-apple-silicon.dmg](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-mac-apple-silicon.dmg) |
+| macOS 12+, Intel | [MessDesk-mac-intel.dmg](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-mac-intel.dmg) |
+| Windows 10 and 11 | [MessDesk-windows-setup.exe](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-windows-setup.exe) · portable, no installing: [MessDesk-windows-portable.exe](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-windows-portable.exe) |
+| Linux | [AppImage](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-linux.AppImage) · [.deb](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-linux.deb) · [.rpm](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-linux.rpm) · ARM64: [AppImage](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-linux-arm64.AppImage) · [.deb](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-linux-arm64.deb) · [.rpm](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-linux-arm64.rpm) |
 
-On a Mac you can also use Homebrew: `brew install --cask toanbku/tap/fmess`.
+The Mac app isn't signed or notarized by Apple: if macOS won't open it, go to System Settings › Privacy & Security and click **Open Anyway**.
 
-The Mac app is signed and notarized by Apple, so it opens like any other app.
-
-The portable app is a single .exe for computers that don't allow installing software: put it anywhere and open it. Your chats and settings stay in your user folder, as with the installed app. When there is a new version, fMess opens its download; use the new file in place of the old one.
+The portable app is a single .exe for computers that don't allow installing software: put it anywhere and open it. Your chats and settings stay in your user folder, as with the installed app. When there is a new version, MessDesk opens its download; use the new file in place of the old one.
 
 If Windows says it protected your PC, click **More info**, then **Run anyway**:
-fMess isn't code-signed for Windows yet, so SmartScreen doesn't know it.
+MessDesk isn't code-signed for Windows yet, so SmartScreen doesn't know it.
 
-If fMess says it can't find the WebView2 Runtime, install it from [Microsoft's WebView2 page](https://developer.microsoft.com/microsoft-edge/webview2) (Evergreen): Windows 10 and 11 include it, but some trimmed-down builds remove it.
+If MessDesk says it can't find the WebView2 Runtime, install it from [Microsoft's WebView2 page](https://developer.microsoft.com/microsoft-edge/webview2) (Evergreen): Windows 10 and 11 include it, but some trimmed-down builds remove it.
 
 ## Keyboard shortcuts
 
@@ -114,28 +111,28 @@ On Windows and Linux, use Ctrl instead of ⌘.
 | `⌘+` / `⌘−` / `⌘0` | Zoom in / out / actual size |
 | `⌘,` | Settings |
 | `⌘/` | Show all shortcuts |
-| `⌘⌥M` (anywhere) | Show or hide fMess (Settings › General) |
+| `⌘⌥M` (anywhere) | Show or hide MessDesk (Settings › General) |
 
 ## Compared with other apps
 
-Checked on November 1, 2026: each project's GitHub page, its latest Mac download (Apple silicon) and macOS's own signature check.
+Checked on November 1, 2026: each project's GitHub page, its latest Mac download (Apple silicon) and macOS's own signature check. The MessDesk column is from its December 7, 2026 release (0.1.41).
 
-| | fMess | [Messenger Next](https://github.com/rozsazoltan/messenger) | [Caprine](https://github.com/sindresorhus/caprine) | [Ferdium](https://github.com/ferdium/ferdium-app) | A browser tab |
+| | MessDesk | [Messenger Next](https://github.com/rozsazoltan/messenger) | [Caprine](https://github.com/sindresorhus/caprine) | [Ferdium](https://github.com/ferdium/ferdium-app) | A browser tab |
 |---|---|---|---|---|---|
 | Made for | Messenger | Messenger | Messenger | Many services in one app | All of Facebook, feed included |
 | Source code | Open (MIT) | Closed | Open (MIT) | Open (Apache 2.0) | – |
-| Mac download | 4.3 MB | 9.6 MB | 98 MB | 160 MB | – |
+| Mac download | 5.9 MB | 9.6 MB | 98 MB | 160 MB | – |
 | Built on | System webview (Tauri) | System webview (Tauri) | Electron | Electron | Your browser |
-| Mac app signed | Yes, notarized | No | Yes | Yes, notarized | – |
-| Latest release | November 2026 | September 2026 | January 2026, before messenger.com closed | September 2026 | – |
+| Mac app signed | No | No | Yes | Yes, notarized | – |
+| Latest release | December 2026 | September 2026 | January 2026, before messenger.com closed | September 2026 | – |
 
-Why the source matters: a Messenger app holds your Facebook login and sees every message. fMess's code is public, so anyone can check what it does with them and build it themselves; a closed-source app has to be taken on its developer's word.
+Why the source matters: a Messenger app holds your Facebook login and sees every message. MessDesk's code is public, so anyone can check what it does with them and build it themselves; a closed-source app has to be taken on its developer's word.
 
 ## Privacy
 
-fMess shows facebook.com/messages in your system's own webview. You sign in on
-Facebook's page; fMess never sees your password, has no server and sends no
-analytics. The page can ask fMess for only a handful of things, like showing a
+MessDesk shows facebook.com/messages in your system's own webview. You sign in on
+Facebook's page; MessDesk never sees your password, has no server and sends no
+analytics. The page can ask MessDesk for only a handful of things, like showing a
 notification (`src-tauri/capabilities/messenger-web.json`); it can't read your
 files or run programs.
 
@@ -144,7 +141,7 @@ files or run programs.
 A theme is one CSS file: add it in **Settings › Theme › Add…**. Start from
 [`themes/starter/starter.css`](themes/starter/starter.css) for your own colours, or let a
 coding agent copy another app's look with the skill in
-[`.claude/skills/fmess-theme`](.claude/skills/fmess-theme/SKILL.md): screenshots of that app
+[`.claude/skills/messdesk-theme`](.claude/skills/messdesk-theme/SKILL.md): screenshots of that app
 are enough. [`themes/README.md`](themes/README.md) has the details and how to send a theme
 in for everyone.
 
@@ -174,29 +171,31 @@ Other builds show plain notifications.
 3. Publish the draft. Installed copies offer the update within a few hours, or
    right away from **Check for Updates…**.
 
-The website in `site/` is deployed to [fmess.app](https://fmess.app) by
-[GitHub Pages](.github/workflows/pages.yml) on every push to `main`.
+The website in `site/` is deployed to hienphuong99.github.io/messdesk by
+[GitHub Pages](.github/workflows/pages.yml) on every push to `main`, once Pages is turned on
+in the repository's Settings › Pages (Source: GitHub Actions).
 
 ## How it works
 
-The window loads facebook.com/messages directly. fMess adds one script to the
+The window loads facebook.com/messages directly. MessDesk adds one script to the
 page (`src-tauri/src/inject/`, joined into one script at build time) that restyles it through Facebook's own CSS
 variables, adds the shortcuts and settings, and hands notifications to the
 operating system. Calls in encrypted chats use Facebook's own WebKit path,
-which Facebook keeps behind a flag; fMess turns it on (Settings → Calls).
+which Facebook keeps behind a flag; MessDesk turns it on (Settings → Calls).
 
 ## Known limitations
 
 - Facebook changes its web app often; an update on their side can break something
-  until fMess catches up.
+  until MessDesk catches up.
 - On Linux, calls depend on WebKitGTK's WebRTC support.
 - On Windows and Linux, the webview may throttle a hidden window.
 
 ## Credits
 
-Made with ♥ by [Toan Ho](https://github.com/toanbku).
+MessDesk by [HienPhuong99](https://github.com/HienPhuong99), based on
+[fMess](https://github.com/toanbku/fmess), made with ♥ by [Toan Ho](https://github.com/toanbku).
 
-fMess is not affiliated with, endorsed by or sponsored by Meta Platforms, Inc.
+MessDesk is not affiliated with, endorsed by or sponsored by Meta Platforms, Inc.
 Messenger and Facebook are trademarks of Meta Platforms, Inc.
 
 ## License

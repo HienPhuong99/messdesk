@@ -1,9 +1,9 @@
-// fMess: keeps the window on Messenger chats, hides Facebook's top bar there,
+// MessDesk: keeps the window on Messenger chats, hides Facebook's top bar there,
 // and hands web notifications to the OS notification center.
 // Runs at document start, before the page's scripts.
 (() => {
-  if (window.top !== window || window.__fmessInstalled) return;
-  window.__fmessInstalled = true;
+  if (window.top !== window || window.__messdeskInstalled) return;
+  window.__messdeskInstalled = true;
 
   // The browser's own timers, for every part of this script. Facebook swaps
   // window.setInterval and its kin for its scheduler's once its scripts load,
@@ -11,7 +11,7 @@
   // the page loaded never stopped. After a reload at a chat, the one that
   // puts the cursor in the message box (06-routes) went on doing so every
   // 50 ms, so no other field could be typed in and no text selected until
-  // fMess was quit (#51).
+  // MessDesk was quit (#51).
   const setTimeout = window.setTimeout.bind(window);
   const clearTimeout = window.clearTimeout.bind(window);
   const setInterval = window.setInterval.bind(window);
@@ -27,14 +27,14 @@
     } catch {}
   }
 
-  // Debug builds (window.__fmessDebug, see webview.rs): note who adds wheel,
+  // Debug builds (window.__messdeskDebug, see webview.rs): note who adds wheel,
   // touch and scroll listeners and whether they can cancel scrolling, for
-  // probes (window.__fmessListenerLog). A wheel listener that isn't passive
+  // probes (window.__messdeskListenerLog). A wheel listener that isn't passive
   // makes WebKit hold the first event of every scroll gesture until the page
   // has run it.
   let note = () => {};
-  if (window.__fmessDebug) {
-    const listenerLog = (window.__fmessListenerLog = []);
+  if (window.__messdeskDebug) {
+    const listenerLog = (window.__messdeskListenerLog = []);
     const WATCHED = new Set(['wheel', 'mousewheel', 'touchstart', 'touchmove', 'scroll']);
     const describe = (target) => {
       if (target === window) return 'window';
@@ -61,7 +61,7 @@
     // The page's errors, printed by probe.rs. Query strings and URL fragments
     // are cut, as they can carry tokens, and objects show only their type, as
     // they can hold names or message text.
-    const errors = (window.__fmessErrors = []);
+    const errors = (window.__messdeskErrors = []);
     const show = (part) => {
       if (part instanceof Error) return `${part.name}: ${part.message}`;
       if (typeof part === 'function') return '[function]';
@@ -96,7 +96,7 @@
     // The page's WebSockets, for live checks (tests/app/live-check.sh): where
     // to (host and path only), when each opened and closed, and when it last
     // got and sent a frame. Messenger's own way to see a dead connection.
-    const sockets = (window.__fmessSockets = []);
+    const sockets = (window.__messdeskSockets = []);
     const NativeWebSocket = window.WebSocket;
     window.WebSocket = new Proxy(NativeWebSocket, {
       construct(target, args, newTarget) {
@@ -109,7 +109,7 @@
         const entry = { where, created: Date.now(), opened: null, closed: null, code: null, lastIn: null, ins: 0, lastOut: null, outs: 0 };
         if (sockets.length >= 200) sockets.shift();
         sockets.push(entry);
-        socket.__fmessEntry = entry;
+        socket.__messdeskEntry = entry;
         socket.addEventListener('open', () => (entry.opened = Date.now()));
         socket.addEventListener('message', () => {
           entry.lastIn = Date.now();
@@ -124,7 +124,7 @@
     });
     const nativeSocketSend = NativeWebSocket.prototype.send;
     NativeWebSocket.prototype.send = function (data) {
-      const entry = this.__fmessEntry;
+      const entry = this.__messdeskEntry;
       if (entry) {
         entry.lastOut = Date.now();
         entry.outs += 1;

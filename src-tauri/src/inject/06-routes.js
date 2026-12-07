@@ -1,12 +1,12 @@
   // Facebook is a single-page app, so moving between chats and the rest of
   // Facebook happens through the History API rather than real navigations.
-  const CHATS = 'data-fmess-chats';
+  const CHATS = 'data-messdesk-chats';
   // The chats, and the photo/video viewer opened from them.
   const onChatsPage = () => /^\/(messages|messenger_media)(\/|$)/.test(location.pathname);
   let lastPath = null;
   // Counts the chats opened, so work for one stops when another opens.
   let chatVisit = 0;
-  const MEDIA = 'data-fmess-media';
+  const MEDIA = 'data-messdesk-media';
   let viewerOpen = false;
   let viewerCloseTimer;
   // Facebook doesn't always move to /messenger_media for the viewer (a
@@ -23,7 +23,7 @@
       if (inViewer) viewerCloseTimer = setInterval(() => (placeViewerClose(), dropStaleZoom()), 100);
       else resetZoom();
       listenForViewerWheel(inViewer);
-      // On macOS fMess gives the photo/video viewer a regular title bar, so
+      // On macOS MessDesk gives the photo/video viewer a regular title bar, so
       // the viewer lays itself out below the window buttons as in a browser.
       setTimeout(() => window.__TAURI_INTERNALS__?.invoke('set_viewer_open', { open: inViewer }).catch(() => {}));
     }
@@ -43,7 +43,7 @@
           // draft kept for this chat goes back only during this visit.
           const previousBox = document.querySelector('[role="main"] [contenteditable="true"][role="textbox"]');
           const visit = chatVisit;
-          setTimeout(() => window.__fmessReturnDraft?.(previousBox, () => visit === chatVisit));
+          setTimeout(() => window.__messdeskReturnDraft?.(previousBox, () => visit === chatVisit));
         }
       }
     }
@@ -87,7 +87,7 @@
   withRoot(syncRoute);
 
   // Facebook links in a chat (reels, posts, profiles) open in the browser, so
-  // fMess stays on the conversation. Keep this list in step with
+  // MessDesk stays on the conversation. Keep this list in step with
   // IN_APP_PATHS in links.rs, which handles the window.open() below.
   const IN_APP_PATHS = ['/messages', '/messenger_media', '/groupcall', '/videocall'];
   const isFacebookHost = (host) =>

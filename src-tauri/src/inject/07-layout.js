@@ -6,13 +6,13 @@
   // In the chats the bar is hidden; elsewhere it stays, so there is always a
   // way back.
   //
-  // On macOS the title bar overlays the page (set by fMess before this
-  // script), so the page keeps a strip of __fmessTitleBarInset pixels free
+  // On macOS the title bar overlays the page (set by MessDesk before this
+  // script), so the page keeps a strip of __messdeskTitleBarInset pixels free
   // for the window buttons and dragging, and the bar moves below it.
   //
   // The chats lose the inset, rounded cards Facebook draws, so the panes sit
   // edge to edge with a divider, as in the old app.
-  const LOGGED_OUT = 'data-fmess-logged-out';
+  const LOGGED_OUT = 'data-messdesk-logged-out';
   const syncLoggedOut = () => {
     let out = false;
     try {
@@ -22,14 +22,14 @@
   };
   setInterval(syncLoggedOut, 1000);
   // Popups (call windows) keep a normal title bar.
-  const titleBarInset = window.opener ? 0 : window.__fmessTitleBarInset || 0;
+  const titleBarInset = window.opener ? 0 : window.__messdeskTitleBarInset || 0;
   const inset = `${titleBarInset}px`;
   const BAR_HIDDEN = `html[${CHATS}]`;
   const BAR_SHOWN = `html:not([${CHATS}])`;
   const layoutStyle = document.createElement('style');
   layoutStyle.textContent = `
     /* For themes that draw in the strip: 0 where the system draws the title bar. */
-    :root { --fmess-title-bar: ${inset}; }
+    :root { --messdesk-title-bar: ${inset}; }
     ${BAR_HIDDEN} div[role="banner"] { display: none !important; }
     ${BAR_HIDDEN}, ${BAR_HIDDEN} * { --header-height: ${inset} !important; }
     :is(${BAR_SHOWN}) div[role="banner"] { transform: translateY(${inset}); }
@@ -48,7 +48,7 @@
     html[${CHATS}] body { background: var(--surface-background) !important; }
     /* The same divider before the chat's details (the pane beside the
        messages, with the Search button). */
-    html[${CHATS}] [role="main"] [data-fmess-ui="details"] {
+    html[${CHATS}] [role="main"] [data-messdesk-ui="details"] {
       box-shadow: -1px 0 0 var(--divider, var(--card-border-color));
     }
     /* The photo/video viewer centres its top bar (close, download, forward)

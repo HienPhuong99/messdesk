@@ -1,15 +1,15 @@
-/* fMess theme
+/* MessDesk theme
    name: Starter
    preview: #f3f6f6 #ffffff #eef3f2 #0f8b7d #ffffff
 */
 
 /* A starting point for a theme of your own: Messenger's layout, your colours.
    Change the tokens below (light first, then dark), rename the file and the
-   name above, and load it in fMess: Settings > Theme > Add…
+   name above, and load it in MessDesk: Settings > Theme > Add…
    The five preview colours draw the theme's card in Settings: the bar at the
    left, the chat list, the chat, your messages, theirs.
    A theme is CSS only: no @import, and no url() other than data: ones.
-   What else a theme can hook into: .claude/skills/fmess-theme/hooks.md. */
+   What else a theme can hook into: .claude/skills/messdesk-theme/hooks.md. */
 
 /* The theme's colours, light and, while Messenger is dark, dark. Every rule
    below uses only these, so dark mode is just the second block. */
@@ -31,7 +31,7 @@
   --my-in-text: #0e1716;
   --my-selection: rgba(15, 139, 125, 0.25);
 }
-html[data-fmess-dark] {
+html[data-messdesk-dark] {
   --my-brand: #3cc2b2;
   --my-brand-soft: #173d39;
   --my-brand-soft-text: #8fe3d8;
@@ -131,14 +131,14 @@ html[data-fmess-dark] {
   --primary-icon: #050505 !important;
   --secondary-icon: #65676b !important;
 }
-html:not([data-fmess-dark]) .__fb-dark-mode {
+html:not([data-messdesk-dark]) .__fb-dark-mode {
   --primary-text: #e4e6eb !important;
   --secondary-text: #b0b3b8 !important;
   --primary-icon: #e4e6eb !important;
   --secondary-icon: #b0b3b8 !important;
   --secondary-button-background: #3a3b3c !important;   /* a toast's close button */
 }
-html[data-fmess-dark] .__fb-light-mode {
+html[data-messdesk-dark] .__fb-light-mode {
   --primary-text: #050505 !important;
   --secondary-text: #65676b !important;
   --primary-icon: #050505 !important;

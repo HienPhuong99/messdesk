@@ -1,5 +1,5 @@
-// Runs fMess's handling of Messenger's sounds (SoundPlayer's sounds through Web
-// Audio, so WebKit doesn't make fMess Now Playing) against fake media
+// Runs MessDesk's handling of Messenger's sounds (SoundPlayer's sounds through Web
+// Audio, so WebKit doesn't make MessDesk Now Playing) against fake media
 // elements and a fake Web Audio, and whether a notification rings on Windows
 // (shouldRing). `node tests/sounds.mjs`
 import { readdirSync, readFileSync } from 'node:fs';

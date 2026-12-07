@@ -34,12 +34,12 @@
     },
     true,
   );
-  // Spell check (fMess Settings). It knows only the system's languages, so on
+  // Spell check (MessDesk Settings). It knows only the system's languages, so on
   // a Windows set up in English nearly every Vietnamese word was underlined
   // in red; turned off, fields don't check spelling. Fields are turned off as
   // they take the focus, so a message box Facebook draws again is too.
   let spellCheck = settings.spellCheck !== false;
-  const UNCHECKED = 'data-fmess-unchecked';
+  const UNCHECKED = 'data-messdesk-unchecked';
   const FIELDS = 'input, textarea, [contenteditable="true"]';
   const uncheck = (field) => {
     if (!field?.spellcheck) return;
@@ -116,7 +116,7 @@
     const paths = [...button.querySelectorAll('svg path')].map((p) => p.getAttribute('d') ?? '');
     return paths.some((d) => /^M8\.25 4a1\.75|^M456[,\s]410/i.test(d));
   };
-  const toolbarButtons = (row) => [...row.querySelectorAll('[role="toolbar"] [role="button"]:not(.fmess-quick-reaction)')];
+  const toolbarButtons = (row) => [...row.querySelectorAll('[role="toolbar"] [role="button"]:not(.messdesk-quick-reaction)')];
   const findReplyButton = (row) => toolbarButtons(row).find(isReplyButton) ?? null;
   const findMoreButton = (row) => {
     const buttons = toolbarButtons(row);
@@ -132,7 +132,7 @@
     return Boolean(r && r.width > 0 && r.height > 0);
   };
   const findMenuReplyItem = (ignoredMenus) => {
-    for (const menu of document.querySelectorAll('[role="menu"]:not([data-fmess-ui="reactions"])')) {
+    for (const menu of document.querySelectorAll('[role="menu"]:not([data-messdesk-ui="reactions"])')) {
       if (ignoredMenus?.has(menu) || !isVisibleEl(menu)) continue;
       for (const item of menu.querySelectorAll('[role="menuitem"]')) {
         if (!isVisibleEl(item)) continue;
@@ -143,7 +143,7 @@
     return null;
   };
   const hasNewVisibleMenu = (ignoredMenus) =>
-    [...document.querySelectorAll('[role="menu"]:not([data-fmess-ui="reactions"])')].some(
+    [...document.querySelectorAll('[role="menu"]:not([data-messdesk-ui="reactions"])')].some(
       (menu) => !ignoredMenus?.has(menu) && isVisibleEl(menu) && menu.querySelector('[role="menuitem"]'),
     );
   const waitForInRow = (root, check, ms = 400) =>
@@ -170,7 +170,7 @@
     });
   const findMessageRow = (target) => {
     if (!(target instanceof Element) || !target.closest('[role="main"]')) return null;
-    if (target.closest('[data-fmess-ui="composer"], [data-fmess-ui="composer-bar"], [data-fmess-ui="details"], [data-fmess-ui="chat-header"], [role="navigation"]')) return null;
+    if (target.closest('[data-messdesk-ui="composer"], [data-messdesk-ui="composer-bar"], [data-messdesk-ui="details"], [data-messdesk-ui="chat-header"], [role="navigation"]')) return null;
     const row = target.closest('[data-scope="messages_table"], [role="log"] [role="article"], [role="row"]');
     if (!row || row.matches('[data-scope="date_break"]') || row.querySelector('[data-scope="date_break"]')) return null;
     if (!row.matches('[data-message-id]') && !row.querySelector('[data-message-id]')) return null;
@@ -260,7 +260,7 @@
       // hover toolbar and move Reply into the "More actions" menu.
       const more = findMoreButton(row);
       if (!more) return false;
-      const existingMenus = new Set([...document.querySelectorAll('[role="menu"]:not([data-fmess-ui="reactions"])')].filter(isVisibleEl));
+      const existingMenus = new Set([...document.querySelectorAll('[role="menu"]:not([data-messdesk-ui="reactions"])')].filter(isVisibleEl));
       more.click();
       const menuRoot = document.body ?? document.documentElement;
       const item = await waitForInRow(

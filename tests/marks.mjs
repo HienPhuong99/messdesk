@@ -1,4 +1,4 @@
-// The data-fmess-ui marks themes style (09-marks.js) on a small fake of
+// The data-messdesk-ui marks themes style (09-marks.js) on a small fake of
 // Messenger's chat, shaped like the real one: the message box, then a
 // message being edited (Facebook's edit box has no region of its own, and
 // the nearest region holds the whole chat), then the message box again.
@@ -145,8 +145,8 @@ function editBox() {
 
 const results = [];
 const check = (name, ok, detail) => results.push(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : `: ${JSON.stringify(detail)}`}`);
-const ui = (el) => el.getAttribute('data-fmess-ui');
-const marked = (main, name) => main.querySelectorAll(`[data-fmess-ui="${name}"]`);
+const ui = (el) => el.getAttribute('data-messdesk-ui');
+const marked = (main, name) => main.querySelectorAll(`[data-messdesk-ui="${name}"]`);
 
 const c = chat();
 const normal = composer();
@@ -219,15 +219,15 @@ check('after editing: the edit box left in the chat loses its marks', ui(edit.pa
   check('a link preview is the composer bar, with no reply marks', ui(preview) === 'composer-bar' && [...preview.descendants()].every((el) => ui(el) === null));
 }
 
-// Marks left by fMess 0.1.34, which marked the whole chat while editing.
+// Marks left by MessDesk 0.1.34, which marked the whole chat while editing.
 {
   const old = chat();
   const box = composer();
   old.bottom.append(div({}, box.region));
-  old.outer.setAttribute('data-fmess-ui', 'composer');
-  old.outer.previousElementSibling.setAttribute('data-fmess-ui', 'composer-bar');
+  old.outer.setAttribute('data-messdesk-ui', 'composer');
+  old.outer.previousElementSibling.setAttribute('data-messdesk-ui', 'composer-bar');
   const stray = old.log.querySelector('[role="button"]');
-  stray.setAttribute('data-fmess-ui', 'more-actions');
+  stray.setAttribute('data-messdesk-ui', 'more-actions');
   markUi(old.main, null, old.log, null);
   check('a composer mark on the whole chat is taken off', ui(old.outer) === null && ui(old.outer.previousElementSibling) === null);
   check('a message box mark on a message button is taken off', ui(stray) === null);

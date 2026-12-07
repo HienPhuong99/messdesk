@@ -33,9 +33,9 @@
     // The list fills in while the page loads; that isn't new mail.
     const rose = lastUnread >= 0 && count > lastUnread && performance.now() > 10000;
     lastUnread = count;
-    // A theme can show it (attr(data-fmess-unread)).
-    if (count) document.documentElement.setAttribute('data-fmess-unread', count);
-    else document.documentElement.removeAttribute('data-fmess-unread');
+    // A theme can show it (attr(data-messdesk-unread)).
+    if (count) document.documentElement.setAttribute('data-messdesk-unread', count);
+    else document.documentElement.removeAttribute('data-messdesk-unread');
     invoke('set_unread_count', { count }).catch(() => {});
     // Rises close together make one notification.
     if (rose && !document.hasFocus()) {

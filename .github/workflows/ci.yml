@@ -28,7 +28,7 @@ jobs:
       - run: cargo test --manifest-path src-tauri/Cargo.toml
       - run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
       # Parts of the page script against fakes (Node is on every runner): the
-      # reply from a notification, fMess's own notification, Messenger's sounds,
+      # reply from a notification, MessDesk's own notification, Messenger's sounds,
       # the photo viewer's zoom, getting Messenger back by itself, the marks
       # themes style; and what the Settings window sends for Messenger's
       # Preferences.

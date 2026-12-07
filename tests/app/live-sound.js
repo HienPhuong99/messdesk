@@ -1,10 +1,10 @@
 // Live check, sound: whether a notification rings, decided as on Windows
-// (window.__fmessRingAnywhere, debug builds; see shouldRing in
+// (window.__messdeskRingAnywhere, debug builds; see shouldRing in
 // 14-notifications.js), with Messenger's real sound (playChatTabSound, played
-// by SoundPlayer through fMess's Web Audio) and Messenger's real preferences:
+// by SoundPlayer through MessDesk's Web Audio) and Messenger's real preferences:
 // Do Not Disturb and its sounds, turned off and back on as they were, and the
 // Mac muted (live-check.sh mutes it on "sound: mute"). Each case raises a test
-// notification "fMess live check S<n>"; live-check.sh compares what fMess's
+// notification "MessDesk live check S<n>"; live-check.sh compares what MessDesk's
 // native side was told (its debug log) with what the case wants, and checks
 // that Messenger's sound did play where the case needs it.
 const lazy = (names) =>
@@ -16,10 +16,10 @@ const lazy = (names) =>
     });
   });
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const say = (text) => window.__fmessErrors?.push(`sound: ${text}`);
-const read = window.__fmessReadMessengerPrefs;
-const report = window.__fmessReportMessengerPrefs;
-const set = window.__fmessSetMessengerPref;
+const say = (text) => window.__messdeskErrors?.push(`sound: ${text}`);
+const read = window.__messdeskReadMessengerPrefs;
+const report = window.__messdeskReportMessengerPrefs;
+const set = window.__messdeskSetMessengerPref;
 if (!read || !report || !set) return { error: 'no debug hooks for Messenger preferences' };
 const before = await read();
 if (!before) return { error: "couldn't read Messenger's preferences" };
@@ -38,7 +38,7 @@ if (!theirs) return { error: 'no message from someone else on this computer' };
 // just come in.
 const fresh = () => ({ ...theirs, timestampMs: I64.of_float(Date.now()) });
 // Whether Messenger asked SoundPlayer to play, and whether a sound came out
-// (fMess plays Messenger's sounds through Web Audio).
+// (MessDesk plays Messenger's sounds through Web Audio).
 let plays = 0;
 let heard = 0;
 const playerPlay = player.play;
@@ -70,7 +70,7 @@ let count = 0;
 // (true) or must not have (false) just before.
 const notify = async (name, want, { ping: wantPing, ...options } = {}) => {
   const id = `S${++count}`;
-  new Notification(`fMess live check ${id}`, { body: name, tag: `fmess-live-${id}-${Date.now()}`, ...options });
+  new Notification(`MessDesk live check ${id}`, { body: name, tag: `messdesk-live-${id}-${Date.now()}`, ...options });
   await pause(1500);
   cases.push({ id, name, want, ping: wantPing ?? null, pinged });
   pinged = null;
@@ -79,7 +79,7 @@ const notify = async (name, want, { ping: wantPing, ...options } = {}) => {
 // Messenger's sound is held back.
 const notifyThenPing = async (name) => {
   const id = `S${++count}`;
-  new Notification(`fMess live check ${id}`, { body: name, tag: `fmess-live-${id}-${Date.now()}` });
+  new Notification(`MessDesk live check ${id}`, { body: name, tag: `messdesk-live-${id}-${Date.now()}` });
   const before = { plays, heard };
   await pause(50);
   try {
@@ -100,7 +100,7 @@ const restoreMute = async () => {
 };
 
 try {
-  window.__fmessRingAnywhere = true;
+  window.__messdeskRingAnywhere = true;
   await refresh();
   await ping();
   await notify("after Messenger's sound played, the notification is quiet (one sound)", false, { ping: true });
@@ -140,12 +140,12 @@ try {
   await ping();
   await notify("Messenger's sounds on again: its sound plays, so quiet", false, { ping: true });
 
-  window.__fmessRingAnywhere = false;
+  window.__messdeskRingAnywhere = false;
   await notify('on macOS notifications stay silent (Messenger plays its own sound)', false);
 } catch (error) {
   notes.push(`stopped: ${error}`);
 } finally {
-  window.__fmessRingAnywhere = false;
+  window.__messdeskRingAnywhere = false;
   player.play = playerPlay;
   AudioBufferSourceNode.prototype.start = sourceStart;
   await set('soundsOn', before.soundsOn).catch(() => {});

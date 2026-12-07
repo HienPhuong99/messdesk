@@ -2,9 +2,9 @@
 # Random sequences of what a person does in the real app (macOS, debug
 # build), checking after each step what must always hold: the keyboard goes
 # where it is put, the message box keeps its width, Escape closes the
-# viewer, text can be selected, fMess's script throws no error, a sent
+# viewer, text can be selected, MessDesk's script throws no error, a sent
 # message shows. The idea of property-based UI testing (Bombadil), on WebKit
-# with fMess's own probe and real clicks and keys. See tests/app/fuzz-check.js
+# with MessDesk's own probe and real clicks and keys. See tests/app/fuzz-check.js
 # for what it does and never does.
 #
 #   tests/app/fuzz-check.sh [seed] [steps, default 40] [runs, default 1] [looks]
@@ -16,26 +16,26 @@
 # The same seed does the same steps again (Messenger's live data aside), to
 # see a failure again. Without one, each run picks one.
 #
-# It may type and send only in chats listed in ~/.config/fmess/fuzz.json
-# (FMESS_FUZZ_CONFIG), kept on this computer and never in the repo:
+# It may type and send only in chats listed in ~/.config/messdesk/fuzz.json
+# (MESSDESK_FUZZ_CONFIG), kept on this computer and never in the repo:
 #   { "sendTo": { "<thread id>": "who" }, "maxSendsPerRun": 6 }
 # Without the file it sends nothing anywhere.
 #
 # Needs a debug build (npx tauri build --debug --bundles app). It quits the
-# fMess that is running and opens the installed one again at the end.
+# MessDesk that is running and opens the installed one again at the end.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 SEED="${1:-}"
 STEPS="${2:-40}"
 RUNS="${3:-1}"
 LOOKS=(${4:-messenger zalo whatsapp teams})
-CONFIG="${FMESS_FUZZ_CONFIG:-$HOME/.config/fmess/fuzz.json}"
-OUT="${FUZZ_OUT:-$(mktemp -d "${TMPDIR:-/tmp}/fmess-fuzz.XXXXXX")}"
-APP=src-tauri/target/debug/bundle/macos/fMess.app
+CONFIG="${MESSDESK_FUZZ_CONFIG:-$HOME/.config/messdesk/fuzz.json}"
+OUT="${FUZZ_OUT:-$(mktemp -d "${TMPDIR:-/tmp}/messdesk-fuzz.XXXXXX")}"
+APP=src-tauri/target/debug/bundle/macos/MessDesk.app
 [ -d "$APP" ] || { echo "No debug build at $APP: npx tauri build --debug --bundles app"; exit 1; }
 mkdir -p "$OUT"
 [ -f "$CONFIG" ] || echo "No $CONFIG: nothing will be sent."
-trap 'pkill -f "debug/bundle/macos/fMess.app/Contents/MacOS/fmess"; sleep 1; [ -d /Applications/fMess.app ] && open -g -a /Applications/fMess.app' EXIT
+trap 'pkill -f "debug/bundle/macos/MessDesk.app/Contents/MacOS/messdesk"; sleep 1; [ -d /Applications/MessDesk.app ] && open -g -a /Applications/MessDesk.app' EXIT
 
 FAILED=0
 for run in $(seq 1 "$RUNS"); do
@@ -53,9 +53,9 @@ for k, v in {'__SEED__': seed, '__STEPS__': steps, '__CONFIG__': json.dumps(cfg)
     probe = probe.replace(k, v)
 open(f'{out}/probe.js', 'w').write(probe)
 PY
-  pkill -f "fMess.app/Contents/MacOS/fmess"
+  pkill -f "MessDesk.app/Contents/MacOS/messdesk"
   sleep 2
-  open -g --env FMESS_PROBE="$DIR/probe.js" --env FMESS_PROBE_DELAY=15 --env FMESS_PROBE_WAIT=900 --env FMESS_PROBE_NO_FOCUS=1 --stderr "$DIR/app.log" "$APP"
+  open -g --env MESSDESK_PROBE="$DIR/probe.js" --env MESSDESK_PROBE_DELAY=15 --env MESSDESK_PROBE_WAIT=900 --env MESSDESK_PROBE_NO_FOCUS=1 --stderr "$DIR/app.log" "$APP"
   for _ in $(seq 1 900); do grep -q '^\[probe\] [^a]' "$DIR/app.log" 2> /dev/null && break; sleep 1; done
   python3 - "$DIR" "$seed $look" <<'PY' || FAILED=$((FAILED + 1))
 import json, sys

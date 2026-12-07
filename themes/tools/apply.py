@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Wraps a built theme into a probe for the debug app (FMESS_PROBE, testing.md).
+"""Wraps a built theme into a probe for the debug app (MESSDESK_PROBE, testing.md).
 
   python3 apply.py <theme.css> <out.js> [body.js ...] [--dark]
 
-The probe puts the CSS in <style id="fmess-theme"> the way fMess does (without
+The probe puts the CSS in <style id="messdesk-theme"> the way MessDesk does (without
 UNDER_EVERY_THEME), waits 1.5 s, with --dark turns the page dark (in the page
 only: nothing is saved, and it lasts until Facebook rewrites the class or the
 page reloads), then runs the body files one after the other. The last body must
@@ -16,13 +16,13 @@ import json, sys
 DARK = """
 for (const el of document.querySelectorAll('.__fb-light-mode')) el.classList.replace('__fb-light-mode', '__fb-dark-mode');
 document.documentElement.classList.add('__fb-dark-mode');
-document.documentElement.setAttribute('data-fmess-dark', '');
+document.documentElement.setAttribute('data-messdesk-dark', '');
 document.documentElement.style.colorScheme = 'dark';
 await new Promise((r) => setTimeout(r, 800));
 """
 
 DEFAULT_BODY = """
-return { applied: true, dark: document.documentElement.hasAttribute('data-fmess-dark'), size: [innerWidth, innerHeight] };
+return { applied: true, dark: document.documentElement.hasAttribute('data-messdesk-dark'), size: [innerWidth, innerHeight] };
 """
 
 
@@ -34,8 +34,8 @@ def main(argv):
     css_path, out_path, bodies = args[0], args[1], args[2:]
     css = open(css_path, encoding='utf-8').read()
     probe = (
-        "let style = document.getElementById('fmess-theme');\n"
-        "if (!style) { style = document.createElement('style'); style.id = 'fmess-theme'; }\n"
+        "let style = document.getElementById('messdesk-theme');\n"
+        "if (!style) { style = document.createElement('style'); style.id = 'messdesk-theme'; }\n"
         f"style.textContent = {json.dumps(css)};\n"
         "document.documentElement.append(style);\n"
         "await new Promise((r) => setTimeout(r, 1500));\n"

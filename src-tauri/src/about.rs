@@ -1,5 +1,5 @@
-//! fMess's About panel: the standard macOS one, with credits that link to the
-//! project and its author. This fMess is a fork: the credits link to its own
+//! MessDesk's About panel: the standard macOS one, with credits that link to the
+//! project and its author. This MessDesk is a fork: the credits link to its own
 //! repository and name the original.
 
 use tauri::{AppHandle, Runtime};
@@ -10,7 +10,6 @@ pub const REPOSITORY: &str = "https://github.com/HienPhuong99/messdesk";
 /// The fMess this one is forked from.
 const UPSTREAM: (&str, &str) = ("toanbku/fmess", "https://github.com/toanbku/fmess");
 const AUTHOR: (&str, &str) = ("Toan Ho", "https://github.com/toanbku");
-const WEBSITE: &str = "https://fmess.app";
 
 #[cfg(target_os = "macos")]
 pub fn show<R: Runtime>(app: &AppHandle<R>) {
@@ -26,11 +25,10 @@ pub fn show<R: Runtime>(app: &AppHandle<R>) {
         return;
     };
     let (name, profile) = AUTHOR;
-    let site = WEBSITE.trim_start_matches("https://");
     let repo = REPOSITORY.trim_start_matches("https://");
     let lang = i18n::current(app);
     let (upstream, upstream_url) = UPSTREAM;
-    let text = format!("{}\n{}\n{site} · {repo}", made_by(lang, name), fork_of(lang, upstream));
+    let text = format!("{}\n{}\n{repo}", made_by(lang, name), fork_of(lang, upstream));
     // NSString ranges count UTF-16 units.
     let range_of = |part: &str| {
         let start = text.find(part).expect("part of the text");
@@ -45,7 +43,7 @@ pub fn show<R: Runtime>(app: &AppHandle<R>) {
         // labelColor follows light and dark mode.
         credits.addAttribute_value_range(NSForegroundColorAttributeName, &NSColor::labelColor(), whole);
         credits.addAttribute_value_range(NSParagraphStyleAttributeName, &centred, whole);
-        for (part, link) in [(name, profile), (upstream, upstream_url), (site, WEBSITE), (repo, REPOSITORY)] {
+        for (part, link) in [(name, profile), (upstream, upstream_url), (repo, REPOSITORY)] {
             if let Some(url) = NSURL::URLWithString(&NSString::from_str(link)) {
                 credits.addAttribute_value_range(NSLinkAttributeName, &url, range_of(part));
             }
@@ -73,7 +71,7 @@ pub fn show<R: Runtime>(app: &AppHandle<R>) {
     let (upstream, _) = UPSTREAM;
     let handle = app.clone();
     app.dialog()
-        .message(format!("{version}\n\n{}\n{}\n{WEBSITE}", made_by(lang, name), fork_of(lang, upstream)))
+        .message(format!("{version}\n\n{}\n{}\n{REPOSITORY}", made_by(lang, name), fork_of(lang, upstream)))
         .title("MessDesk")
         .buttons(MessageDialogButtons::OkCancelCustom(
             i18n::pick(lang, "Open GitHub", "Mở GitHub").into(),

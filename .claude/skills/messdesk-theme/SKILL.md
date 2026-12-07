@@ -1,20 +1,20 @@
 ---
-name: fmess-theme
+name: messdesk-theme
 description: >-
-  Make an fMess theme: a look copied from another chat app (measured in its web app,
+  Make a MessDesk theme: a look copied from another chat app (measured in its web app,
   or worked out from screenshots alone), or a theme of the user's own (Messenger's
   layout in new colours). Covers layout, light and dark colours, type, icons, emoji,
-  bubbles, composer, tooltips, menus and the avatar/account button; tests it in fMess;
+  bubbles, composer, tooltips, menus and the avatar/account button; tests it in MessDesk;
   and readies it for Settings › Add…, a pull request or a built-in theme. Use for
-  "make an fMess theme like Discord/Slack/Telegram/Teams", "theme giống <app>", "làm
-  theme <app> cho fMess", "clone <app>'s look", "a theme from these screenshots", "the
+  "make a MessDesk theme like Discord/Slack/Telegram/Teams", "theme giống <app>", "làm
+  theme <app> cho MessDesk", "clone <app>'s look", "a theme from these screenshots", "the
   old messenger.com look", or when continuing or fixing the Zalo, WhatsApp or Teams
   themes. Everything it needs is in this repo, so it works in a fork.
 ---
 
-# fMess theme
+# MessDesk theme
 
-fMess wraps facebook.com/messages. A theme is **CSS only**: the page script (`inject.js`)
+MessDesk wraps facebook.com/messages. A theme is **CSS only**: the page script (`inject.js`)
 puts it in the page, and the user picks it in Settings. Messenger stays underneath. The
 goal of a copied look: someone who uses `<app>` every day sees `<app>` at a glance, in
 light and dark, at 880×600.
@@ -23,14 +23,14 @@ Zalo, WhatsApp and Teams are shipped. The maintainer explained the same things f
 one; this skill holds them, so run it end to end without asking again.
 
 **Read before writing selectors:**
-- [hooks.md](hooks.md): every hook fMess gives themes, Messenger's variables, DOM
+- [hooks.md](hooks.md): every hook MessDesk gives themes, Messenger's variables, DOM
   landmarks, the CSS and performance gotchas.
 - [template.md](template.md): `whatsapp.src.css` section by section, the build.py and
   icons.json format, the decoration tricks.
 - [extraction.md](extraction.md): recon snippets, the five agent briefs, safety and
   measuring rules (measuring a live web app).
 - [screenshots.md](screenshots.md): working from screenshots alone.
-- [testing.md](testing.md): trying the theme in fMess, probes, dark and language checks,
+- [testing.md](testing.md): trying the theme in MessDesk, probes, dark and language checks,
   screenshots, restoring the user's app.
 
 ## 0. Before anything: what, from where, for whom
@@ -69,12 +69,12 @@ whether the theme is for them only (Settings › Add…) or a pull request.
 | A theme's workspace | `themes/<app>/`: `<app>.src.css`, `build.py`, `icons.json`, assets, `NOTES.md` (committed); `spec/` with measurements and reference screenshots (gitignored: it comes from a real account) |
 | Templates | `themes/starter/starter.css` (recolour); `themes/teams/` (the newest copy: `NOTES.md`, `@container` flags, window buttons, Fluent Emoji); `themes/whatsapp/` (bundled font, chat pattern); `src-tauri/themes/zalo.css` (hand-built, no source) |
 | Built-in themes | `src-tauri/themes/<id>.css`, listed in `BUILT_IN` in `src-tauri/src/themes.rs` |
-| Hooks | `src-tauri/src/inject/` (the page script in parts: 09-marks.js, 17-theme-hooks.js, 20-theme.js; `--fmess-buttons`, `#fmess-account`, `applyTheme`) |
+| Hooks | `src-tauri/src/inject/` (the page script in parts: 09-marks.js, 17-theme-hooks.js, 20-theme.js; `--messdesk-buttons`, `#messdesk-account`, `applyTheme`) |
 | Tools | `themes/tools/` ([README](../../../themes/tools/README.md)): `pixels.py` (colours from screenshots), `apply.py` (theme → probe), `run.sh`, `shoot.sh` + `demo-shot.js`, `bench.js`, `typing.js`, `viewer.js`, `typing-dots.js` |
 | Probe and snapshot | `src-tauri/src/probe.rs` (debug builds; the snapshot is macOS only) |
 | App icon per theme | `branding/icon.py --themes`, `branding/brands/<id>.svg`, `src-tauri/icons/themes/<id>-{256,512}.png`, `src-tauri/src/icon.rs` |
-| fMess's settings | `settings.json` (`theme`, `zoom`, `themeIcon`): macOS `~/Library/Application Support/io.github.toanbku.fmess/`, Windows `%APPDATA%\io.github.toanbku.fmess\`, Linux `~/.config/io.github.toanbku.fmess/` |
-| Themes added in Settings | `themes/<id>.css` in fMess's data folder: macOS the same folder as above, Windows the same, Linux `~/.local/share/io.github.toanbku.fmess/` |
+| MessDesk's settings | `settings.json` (`theme`, `zoom`, `themeIcon`): macOS `~/Library/Application Support/io.github.hienphuong99.messdesk/`, Windows `%APPDATA%\io.github.hienphuong99.messdesk\`, Linux `~/.config/io.github.hienphuong99.messdesk/` |
+| Themes added in Settings | `themes/<id>.css` in MessDesk's data folder: macOS the same folder as above, Windows the same, Linux `~/.local/share/io.github.hienphuong99.messdesk/` |
 
 ## Rules for every theme
 
@@ -87,7 +87,7 @@ whether the theme is for them only (Settings › Add…) or a pull request.
 - Marks first, English aria-label only as a fallback. Facebook translates labels.
 - Read-only in every real account: the target app and Messenger alike.
 - Back up `settings.json` before a test that touches it, restore it after, and reopen the
-  user's installed fMess. The debug and installed apps can't run side by side.
+  user's installed MessDesk. The debug and installed apps can't run side by side.
 - Screenshots of real chats and measurements from a real account stay on the machine
   (`spec/` is gitignored). Pictures that leave it (pull request, site) show demo content
   only (testing.md, "Demo screenshots").
@@ -137,18 +137,18 @@ Fill the ones that matter yourself, or leave them as known gaps.
 
 ## 3. Mapping table → `spec/mapping.md`
 
-One row per region of the target: **target region → fMess/Messenger hook → technique →
+One row per region of the target: **target region → MessDesk/Messenger hook → technique →
 can't**. Start from this (details in hooks.md). A recolour theme needs only the rows it
 changes.
 
 | Target region | Hook | Notes |
 |---|---|---|
-| Title bar / window strip | `html::before`, height `var(--fmess-title-bar)`; a taller band by raising `--header-height` in the chats | 28px macOS, 0 on Windows/Linux; `pointer-events: none`. Real controls in it: Messenger's search field moved there, `--fmess-window-buttons` (hooks.md) |
-| App rail with app icons | `[role="navigation"]` `padding-left`, `::before` (colour, current item, hover), `::after` (masked icons + avatar) | items are pictures; only `account`/`settings` in `--fmess-buttons` act |
-| Avatar + account/settings card | `--fmess-avatar`, `account` in `--fmess-buttons` (on the list) or `--fmess-window-buttons` (anywhere), or `#fmess-account` | opens fMess's **native** menu (name, Settings…, Log Out). The target's card can't be copied. |
-| Unread count | `html[data-fmess-unread]::after` | `content: attr(data-fmess-unread)` |
+| Title bar / window strip | `html::before`, height `var(--messdesk-title-bar)`; a taller band by raising `--header-height` in the chats | 28px macOS, 0 on Windows/Linux; `pointer-events: none`. Real controls in it: Messenger's search field moved there, `--messdesk-window-buttons` (hooks.md) |
+| App rail with app icons | `[role="navigation"]` `padding-left`, `::before` (colour, current item, hover), `::after` (masked icons + avatar) | items are pictures; only `account`/`settings` in `--messdesk-buttons` act |
+| Avatar + account/settings card | `--messdesk-avatar`, `account` in `--messdesk-buttons` (on the list) or `--messdesk-window-buttons` (anywhere), or `#messdesk-account` | opens MessDesk's **native** menu (name, Settings…, Log Out). The target's card can't be copied. |
+| Unread count | `html[data-messdesk-unread]::after` | `content: attr(data-messdesk-unread)` |
 | List title / logo | `[role="navigation"] h1 a` masked with a wordmark | |
-| New chat, list ⋯ | `a[href="/messages/new/"]`, `[data-fmess-ui="list-menu"]` | svg mask |
+| New chat, list ⋯ | `a[href="/messages/new/"]`, `[data-messdesk-ui="list-menu"]` | svg mask |
 | Search | `label:has(input[type="search"])`, `::placeholder` | written placeholder = one language |
 | Filters | `[role="tablist"]`, `[role="tab"][aria-selected]` | can't add tabs Messenger lacks |
 | Chat rows | `[role="row"] a[role="link"]`, `:hover`, `[aria-current="page"]` | painting your own hover: set `--hover-overlay: transparent` on the row link, or Messenger's layer covers part of the row in another shade (Teams' dark rows showed two tones) |
@@ -163,14 +163,14 @@ changes.
 | Read receipt, reaction pills, group sender names | structural selectors (hooks.md, "No mark, but a structure") | the img swap / `@container style()` flag |
 | Details pane | `details` + `::before` title; inner rules with `@container style(--flag: 1)` | |
 | Tooltips, menus, popovers | `[role="tooltip"]`, `[role="menu"]`, `--popover-background` + the island blocks | |
-| Photo viewer | `html[data-fmess-media]` | in chats it is a layer at the same address (not `/messenger_media`, no dialog). Hide **everything** the theme draws or asks for: `html`/`body` pseudo-elements, the unread badge, `#fmess-search-box`, `--fmess-window-buttons` (scope them `:not([data-fmess-media])`). Issue #1 was a theme's title and badge over a photo |
+| Photo viewer | `html[data-messdesk-media]` | in chats it is a layer at the same address (not `/messenger_media`, no dialog). Hide **everything** the theme draws or asks for: `html`/`body` pseudo-elements, the unread badge, `#messdesk-search-box`, `--messdesk-window-buttons` (scope them `:not([data-messdesk-media])`). Issue #1 was a theme's title and badge over a photo |
 | Calls | none: call windows get no theme | |
-| Scroll bars | `--chat-scrollbar-thumb-color` | fMess owns the scroll bars |
+| Scroll bars | `--chat-scrollbar-thumb-color` | MessDesk owns the scroll bars |
 | Type | font stack on `html :is(div, span, …)`, `@font-face` from a data URL | only openly licensed fonts bundled |
 
 **Decorations** that Messenger lacks (rails, extra tabs, title bars, badges) are drawn on
 `html`/`[role="navigation"]` pseudo-elements with `pointer-events: none`, and icons go in
-as `-webkit-mask` layers. Clickable fakes go through `--fmess-buttons`. Never hide a real
+as `-webkit-mask` layers. Clickable fakes go through `--messdesk-buttons`. Never hide a real
 button's box: hide its `svg *` and paint in its place (template.md).
 
 ## 4. Build
@@ -189,14 +189,14 @@ add rows only for what you change. No placeholders, no build step: the file is t
    builds on Windows too.
 2. Write `<app>.src.css` in WhatsApp's section order (template.md): opening comment (name,
    five preview colours) → `@font-face` (if allowed) → `--<app>-*` tokens on `:root` and
-   `html[data-fmess-dark]` → Messenger variable remap → font stack → strip → rail → unread
+   `html[data-messdesk-dark]` → Messenger variable remap → font stack → strip → rail → unread
    → viewer → list → chat background → header → dates → bubbles → composer → details →
    the island blocks. Facebook draws some things the other way round from the page
    (toasts such as "All chats loaded." or "Link copied", some tooltips): `.__fb-dark-mode`
    islands on a light page, `.__fb-light-mode` islands on a dark one. A remap on
    `.__fb-dark-mode, .__fb-light-mode` puts the page's colours into them, so add both
-   island blocks: `html:not([data-fmess-dark]) .__fb-dark-mode` (light text, icons) and
-   `html[data-fmess-dark] .__fb-light-mode` (dark text, icons), and reset there any button
+   island blocks: `html:not([data-messdesk-dark]) .__fb-dark-mode` (light text, icons) and
+   `html[data-messdesk-dark] .__fb-light-mode` (dark text, icons), and reset there any button
    face the theme remaps (`--secondary-button-background`: a toast's close button). 0.1.33
    shipped white text on white toasts in dark mode in all three themes. The starter has
    both blocks ready.
@@ -207,18 +207,18 @@ add rows only for what you change. No placeholders, no build step: the file is t
    bundled. Use the target's own fallback stack with its font first, so users who have it
    (e.g. Windows) get it.
 5. `python3 themes/<app>/build.py <out.css>`, then check the size: under 2 MB (WhatsApp is
-   613 KB). No `@import`, and `data:` URLs only. Build into fMess's data folder to try it
+   613 KB). No `@import`, and `data:` URLs only. Build into MessDesk's data folder to try it
    (section 5), and into `src-tauri/themes/<app>.css` when shipping.
 
 ## 5. Test (testing.md has the commands)
 
-**Quick loop, any system, no Rust needed.** The installed fMess is enough:
+**Quick loop, any system, no Rust needed.** The installed MessDesk is enough:
 
 1. The first time, add the theme with **Settings › Theme › Add…**: it checks the file,
-   copies it into fMess's data folder as `themes/<id>.css` (folders above) and selects it.
+   copies it into MessDesk's data folder as `themes/<id>.css` (folders above) and selects it.
    After that, build each change over that same file (testing.md, "Quick loop": don't
    name files there by hand).
-2. **Reload** (Cmd+R on macOS, Ctrl+R on Windows and Linux): fMess reads the file again on
+2. **Reload** (Cmd+R on macOS, Ctrl+R on Windows and Linux): MessDesk reads the file again on
    every page load. If the theme disappears, the file broke a rule (2 MB, `@import`, a
    non-`data:` URL): add it with Add… again to see why.
 3. Ask the user to look and send screenshots, light and dark (on macOS with a debug build
@@ -234,13 +234,13 @@ Screen Recording permission, the language check and the performance check:
 2. Debug build once: `npm install`, then `npx tauri build --debug --bundles app`. CSS
    changes need no rebuild:
    `themes/tools/apply.py` wraps the built CSS into a probe, run with
-   `FMESS_WINDOW_SIZE=880x600` and `FMESS_SNAPSHOT`, zoom 1, theme none.
+   `MESSDESK_WINDOW_SIZE=880x600` and `MESSDESK_SNAPSHOT`, zoom 1, theme none.
 3. Snapshot light and dark (`apply.py --dark`), and compare them side by side with
    `spec/ref/`: picture first to find differences, then the probe numbers against the
    spec. Fix, rebuild CSS, repeat until the regions match.
 4. Languages: run the aria-label rewrite probe. `changed` must be empty, and every
    aria-label selector must have a mark beside it.
-5. Run `tests/app/chat-check.sh` (skill fmess-chat-check; needs ffmpeg): bubbles, quotes,
+5. Run `tests/app/chat-check.sh` (skill messdesk-chat-check; needs ffmpeg): bubbles, quotes,
    emoji messages and **toasts** (text and close button) in every built-in look, light and
    dark, on the pictures' pixels. It checks the themes in `src-tauri/themes/`, so build
    yours there first (Ship, step 2). It switches Messenger's own dark setting for each
@@ -249,18 +249,18 @@ Screen Recording permission, the language check and the performance check:
    fails with `no toast showed`.
 6. Look at tooltips (light and dark), the ⋯ menu, the reaction picker, the photo viewer, the
    call buttons (look only), the reply bar (open, measure, cancel in the same probe), a group
-   chat, a link preview, the details pane, and the `--fmess-title-bar: 0` case.
+   chat, a link preview, the details pane, and the `--messdesk-title-bar: 0` case.
 7. Performance: no `:has()` left of a combinator and none nested, full-chat pictures on a
    `will-change` layer, and `themes/tools/bench.js` (scroll, opening chats) the same with
-   and without the theme. Since 0.1.28 fMess draws up to 120 fps on a 120 Hz Mac: compare
+   and without the theme. Since 0.1.28 MessDesk draws up to 120 fps on a 120 Hz Mac: compare
    with a no-theme run, not with 60.
-8. Hide profile pictures (Settings › Appearance) on: fMess swaps people's pictures with
+8. Hide profile pictures (Settings › Appearance) on: MessDesk swaps people's pictures with
    `content: url(<initials svg>)`, so the theme must not use `content:` on them; resizing
    them with `zoom` or sizes is fine. Look at the list, header, messages and typing dots.
 9. Restore: quit the debug app, copy the backup over `settings.json`, reopen the user's
-   fMess (`open -a fMess`), close your Chrome tabs.
+   MessDesk (`open -a MessDesk`), close your Chrome tabs.
 
-On Windows and Linux the probes run too (`FMESS_PROBE` and the rest work in any debug
+On Windows and Linux the probes run too (`MESSDESK_PROBE` and the rest work in any debug
 build), but there is no snapshot: ask the user for screenshots instead (testing.md).
 
 ## 6. Ship
@@ -276,7 +276,7 @@ file is, and that Remove in Settings takes it away.
    recolour's file there).
 3. `src-tauri/src/themes.rs`: add `("<app>", include_str!("../themes/<app>.css"))` to
    `BUILT_IN` (card order = array order), and update the module comment ("Zalo, WhatsApp
-   and Teams come with fMess"). Run `cd src-tauri && cargo test themes`.
+   and Teams come with MessDesk"). Run `cd src-tauri && cargo test themes`.
 4. Screenshots for the pull request, light and dark: demo content only (testing.md, "Demo
    screenshots"), or the user's own test chats that show no one else.
 5. The pull request says what it copies, what it can't (the mapping table's "can't"
@@ -332,7 +332,7 @@ release):
 - **Fonts:** OFL or Apache fonts may be bundled. Never bundle proprietary fonts (Segoe UI,
   SF Pro, vendor fonts): use the fallback stack with the vendor's font first.
 - **Pictures:** no vendor screenshots or marketing pictures in the repo or on the site,
-  only fMess's own shots with demo content.
+  only MessDesk's own shots with demo content.
 
 ## Done when
 
@@ -350,5 +350,5 @@ release):
 - [ ] Scrolling as smooth as without the theme (`themes/tools/bench.js` on macOS)
 - [ ] Under 2 MB, `cargo test themes` passes, no broad `:has()`
 - [ ] Shipping: icon, Settings hint, site, llms.txt updated (maintainer)
-- [ ] The user's settings (and `.window-state.json`) are restored, their fMess reopened,
+- [ ] The user's settings (and `.window-state.json`) are restored, their MessDesk reopened,
       Chrome tabs closed, the target app's own settings put back as found

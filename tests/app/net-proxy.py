@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""A local HTTPS proxy that can cut the network, for fMess's live checks.
+"""A local HTTPS proxy that can cut the network, for MessDesk's live checks.
 
-The debug app sends its page's traffic through it (FMESS_PROXY, see
+The debug app sends its page's traffic through it (MESSDESK_PROXY, see
 live-check.sh). It only tunnels (CONNECT): it never sees inside TLS.
 
     net-proxy.py <port> <control port> <log.jsonl>

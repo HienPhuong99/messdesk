@@ -1,10 +1,10 @@
   // Passkeys (#9). A webview may use them only in an app Apple has let act
-  // as a web browser, so in fMess every passkey request is turned down at
+  // as a web browser, so in MessDesk every passkey request is turned down at
   // once (NotAllowedError, measured in WebKit) and Facebook's sign-in, when
-  // an account's two-factor method is a passkey, seemed stuck. fMess says why
+  // an account's two-factor method is a passkey, seemed stuck. MessDesk says why
   // and what to do instead. Passkey autofill (conditional mediation) asks
   // silently on the login page and is let be.
-  const PASSKEY_NOTE = 'fmess-passkey-note';
+  const PASSKEY_NOTE = 'messdesk-passkey-note';
   const passkeyStyle = document.createElement('style');
   passkeyStyle.textContent = `
     #${PASSKEY_NOTE} {

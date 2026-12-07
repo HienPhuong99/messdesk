@@ -1,6 +1,6 @@
-// Live check, wake: what fMess does when the computer comes back from sleep
+// Live check, wake: what MessDesk does when the computer comes back from sleep
 // (19-recover.js), with the clock jump a sleep leaves made up by the probe
-// (window.__fmessCheckAwake, debug builds). Run by live-check.sh, which reads
+// (window.__messdeskCheckAwake, debug builds). Run by live-check.sh, which reads
 // what it returns and what happens after (the page's recover: lines).
 //
 // __CASE__ is one of:
@@ -13,8 +13,8 @@
 //           network first)
 const CASE = '__CASE__';
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const check = window.__fmessCheckAwake;
-if (typeof check !== 'function') return { error: 'no __fmessCheckAwake: not a debug build with 19-recover.js?' };
+const check = window.__messdeskCheckAwake;
+if (typeof check !== 'function') return { error: 'no __messdeskCheckAwake: not a debug build with 19-recover.js?' };
 // A sleep of `ms`: a tick now (the clock where the timer expects it), then
 // one as late as the sleep left it.
 const sleep = (ms) => {
@@ -22,16 +22,16 @@ const sleep = (ms) => {
   check(Date.now() + 15_000 + ms);
 };
 const reloads = () => performance.getEntriesByType('navigation')[0]?.type;
-window.__fmessLiveMark = 'same page';
+window.__messdeskLiveMark = 'same page';
 const result = { case: CASE, navigation: reloads() };
 
 if (CASE === 'quiet') {
   sleep(70_000);
   await pause(4000);
-  result.afterLateTimer = window.__fmessLiveMark;
+  result.afterLateTimer = window.__messdeskLiveMark;
   sleep(2 * 60_000);
   await pause(4000);
-  result.afterShortSleep = window.__fmessLiveMark;
+  result.afterShortSleep = window.__messdeskLiveMark;
   // Typing: an editable box with text, focused (not Messenger's own box, so
   // nobody sees "typing…").
   const box = document.createElement('div');
@@ -43,7 +43,7 @@ if (CASE === 'quiet') {
   result.typingFocused = document.activeElement === box;
   sleep(6 * 60_000);
   await pause(10_000);
-  result.whileTyping = window.__fmessLiveMark;
+  result.whileTyping = window.__messdeskLiveMark;
   // Sent: the box empties; the reload should follow within a few seconds.
   setTimeout(() => {
     box.textContent = '';

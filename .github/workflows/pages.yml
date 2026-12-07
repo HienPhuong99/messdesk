@@ -1,11 +1,9 @@
 name: Website
 
-# Publishes site/ (fmess.app) with GitHub Pages. The custom domain is set in
-# the repository's Settings → Pages; a CNAME file is ignored for Actions deploys.
+# Publishes site/ to https://hienphuong99.github.io/messdesk/ with GitHub Pages, once Pages is
+# turned on in the repository's Settings → Pages (Source: GitHub Actions, no custom domain).
+# Pages is off on this fork, so it runs only when started from the Actions tab.
 on:
-  push:
-    branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:

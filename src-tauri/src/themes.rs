@@ -1,5 +1,5 @@
 //! Themes change how Messenger looks: CSS that inject.js adds to the page,
-//! picked in Settings. Zalo, WhatsApp and Teams come with fMess; other themes
+//! picked in Settings. Zalo, WhatsApp and Teams come with MessDesk; other themes
 //! are .css files the user adds, kept in the app data folder. A theme is CSS
 //! and nothing more: no @import and no url() other than data: ones, so it
 //! can't load anything.
@@ -7,7 +7,7 @@
 //! A theme may start with a comment naming it and asking for light colours:
 //!
 //! ```css
-//! /* fMess theme
+//! /* MessDesk theme
 //!    name: Zalo
 //!    mode: light
 //!    preview: #005ae0 #ffffff #ebecf0 #e5f1ff #ffffff
@@ -158,7 +158,15 @@ fn css<R: Runtime>(app: &AppHandle<R>, id: &str) -> Option<String> {
     }
     let css = fs::read_to_string(folder(app)?.join(format!("{id}.css"))).ok()?;
     check(&css).ok()?;
-    Some(css)
+    Some(old_hooks(&css))
+}
+
+/// Themes made for fMess, the app this one is forked from, name the page's
+/// hooks fmess-…; MessDesk names them messdesk-….
+fn old_hooks(css: &str) -> String {
+    ["data-", "--", "#", "."]
+        .iter()
+        .fold(css.to_string(), |css, prefix| css.replace(&format!("{prefix}fmess-"), &format!("{prefix}messdesk-")))
 }
 
 fn no_folder(lang: Lang) -> &'static str {
@@ -288,13 +296,22 @@ mod tests {
 
     #[test]
     fn reads_the_header() {
-        let css = "/* fMess theme\n   name: Zalo\n   mode: light\n*/\nbody {}";
+        let css = "/* MessDesk theme\n   name: Zalo\n   mode: light\n*/\nbody {}";
         assert_eq!(header(css, "name").as_deref(), Some("Zalo"));
         assert_eq!(header(css, "mode").as_deref(), Some("light"));
         assert_eq!(header("body {}", "name"), None);
-        let card = "/* fMess theme\n   preview: #005ae0 #fff #ebecf0 #e5f1ff #ffffff\n*/";
+        let card = "/* MessDesk theme\n   preview: #005ae0 #fff #ebecf0 #e5f1ff #ffffff\n*/";
         assert_eq!(preview(card).map(|colours| colours.len()), Some(5));
-        assert_eq!(preview("/* fMess theme\n   preview: red #fff #000 #111 #222\n*/"), None);
+        assert_eq!(preview("/* MessDesk theme\n   preview: red #fff #000 #111 #222\n*/"), None);
+    }
+
+    #[test]
+    fn renames_an_fmess_themes_hooks() {
+        let css = "[data-fmess-ui] #fmess-theme .fmess-pin { --fmess-buttons: chat 1 2 3; color: var(--fmess-avatar) }";
+        assert_eq!(
+            old_hooks(css),
+            "[data-messdesk-ui] #messdesk-theme .messdesk-pin { --messdesk-buttons: chat 1 2 3; color: var(--messdesk-avatar) }"
+        );
     }
 
     #[test]

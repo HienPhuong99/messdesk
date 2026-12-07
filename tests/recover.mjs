@@ -1,4 +1,4 @@
-// Runs fMess's recovery (19-recover.js: reloading after sleep, when a
+// Runs MessDesk's recovery (19-recover.js: reloading after sleep, when a
 // connection stays down, and on Messenger's error screen) against a fake
 // clock, fake WebSockets and a fake Facebook. `node tests/recover.mjs`
 // The live version, against the real page: tests/app/live-check.sh.
@@ -48,10 +48,10 @@ function world({ online = true, stored = null } = {}) {
       this.dispatchEvent(new Event('close'));
     }
   }
-  const storage = new Map(stored ? [['fmess.recovered', JSON.stringify(stored(w.now))]] : []);
-  const window = Object.assign(new EventTarget(), { WebSocket: FakeSocket, __fmessDebug: true, __fmessErrors: w.notes, opener: null });
+  const storage = new Map(stored ? [['messdesk.recovered', JSON.stringify(stored(w.now))]] : []);
+  const window = Object.assign(new EventTarget(), { WebSocket: FakeSocket, __messdeskDebug: true, __messdeskErrors: w.notes, opener: null });
   w.window = window;
-  // fMess's native side: starting again, at most every 30 minutes.
+  // MessDesk's native side: starting again, at most every 30 minutes.
   w.restarts = 0;
   w.restartAllowed = true;
   const invoke = async (command) => {
@@ -258,11 +258,11 @@ const MIN = 60_000;
   check("Messenger's worker hangs twice: a reload", once === 0 && w.reloads === 1 && w.restarts === 0, { once, reloads: w.reloads, notes: w.notes });
 }
 {
-  // Stuck again within 10 minutes of reloading for it: fMess starts again.
+  // Stuck again within 10 minutes of reloading for it: MessDesk starts again.
   const w = world({ stored: (now) => ({ at: now - 3 * MIN, reason: 'encrypted chats stuck' }) });
   w.page.recover('encrypted chats stuck');
   await w.advance(30_000);
-  check('stuck again right after a reload for it: fMess starts again', w.reloads === 0 && w.restarts === 1, { reloads: w.reloads, restarts: w.restarts, notes: w.notes });
+  check('stuck again right after a reload for it: MessDesk starts again', w.reloads === 0 && w.restarts === 1, { reloads: w.reloads, restarts: w.restarts, notes: w.notes });
 }
 {
   // The native side says no (it started again under 30 minutes ago).

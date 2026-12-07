@@ -1,8 +1,8 @@
   // Downloads (the viewer's Download button, files in chats) go straight to
-  // the Downloads folder, and nothing on screen said so: fMess reports each
+  // the Downloads folder, and nothing on screen said so: MessDesk reports each
   // one done (downloads.rs) and this shows it at the bottom of the window,
   // with a button that shows the file in its folder.
-  const DOWNLOADED = 'fmess-downloaded';
+  const DOWNLOADED = 'messdesk-downloaded';
   const downloadedStyle = document.createElement('style');
   downloadedStyle.textContent = `
     #${DOWNLOADED} {
@@ -27,7 +27,7 @@
       pointer-events: none;
     }
     /* Above the photo viewer's strip of thumbnails. */
-    html[data-fmess-media] #${DOWNLOADED} { bottom: 100px; }
+    html[data-messdesk-media] #${DOWNLOADED} { bottom: 100px; }
     #${DOWNLOADED}.shown { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
     #${DOWNLOADED} > span { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     #${DOWNLOADED} > button {
@@ -48,7 +48,7 @@
   let downloadedHide = 0;
   let downloadedStays = false;
   // The box at the bottom saying `message`, with Show in Finder for the
-  // download fMess knows as `id`. It hides after a while unless `stays`.
+  // download MessDesk knows as `id`. It hides after a while unless `stays`.
   const showDownloadBox = (message, id, stays = false) => {
     let box = document.getElementById(DOWNLOADED);
     if (!box) {
@@ -86,7 +86,7 @@
     clearTimeout(downloadedHide);
     downloadedHide = setTimeout(() => document.getElementById(DOWNLOADED)?.classList.remove('shown'), ms);
   };
-  window.__fmessDownloaded = ({ ok, name, id }) => {
+  window.__messdeskDownloaded = ({ ok, name, id }) => {
     const file = name || say('the file', 'tệp');
     showDownloadBox(
       ok ? say(`Downloaded ${file}`, `Đã tải về ${file}`) : say(`Couldn't download ${file}`, `Không tải được ${file}`),
@@ -96,7 +96,7 @@
 
   // In a chat that isn't encrypted, Download links to the photo or video on
   // Facebook's CDN, another site, so WebKit and WebView2 don't download it but
-  // open a new window, which fMess sent to the browser. The page fetches it
+  // open a new window, which MessDesk sent to the browser. The page fetches it
   // instead (the CDN allows that without cookies) and saves it from a blob:,
   // under the CDN's file name.
   const downloadFromCdn = async (href) => {
@@ -114,7 +114,7 @@
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     } catch {
-      window.__fmessDownloaded({ ok: false, name });
+      window.__messdeskDownloaded({ ok: false, name });
     }
   };
 

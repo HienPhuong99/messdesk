@@ -1,4 +1,6 @@
 node_modules/
+# The updater's private signing key (README, "This fork"). Never commit it.
+.signing/
 src-tauri/target/
 src-tauri/gen/schemas/
 .DS_Store
@@ -9,6 +11,6 @@ src-tauri/signing/
 # Python (tests/app/net-proxy.py)
 __pycache__/
 
-# A theme's measurements and reference screenshots (.claude/skills/fmess-theme):
+# A theme's measurements and reference screenshots (.claude/skills/messdesk-theme):
 # they come from someone's real account, so they stay on their machine.
 themes/*/spec/

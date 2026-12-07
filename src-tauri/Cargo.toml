@@ -1,8 +1,8 @@
 [package]
-name = "fmess"
-version = "0.1.41"
+name = "messdesk"
+version = "0.1.42"
 description = "Unofficial desktop client for Messenger on the web"
-authors = ["toanbku"]
+authors = ["toanbku", "HienPhuong99"]
 license = "MIT"
 edition = "2021"
 rust-version = "1.80"
@@ -17,7 +17,7 @@ tauri-plugin-opener = "2.7.2"
 tauri-plugin-window-state = "2.5.0"
 tauri-plugin-single-instance = "2.5.5"
 tauri-plugin-autostart = "2.7.0"
-# Settings › Show fMess shortcut: a key combination that works from any app.
+# Settings › Show MessDesk shortcut: a key combination that works from any app.
 tauri-plugin-global-shortcut = "2.4.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -27,7 +27,7 @@ cssparser = "0.37"
 tauri-plugin-updater = "2.12.0"
 tauri-plugin-dialog = "2.7.3"
 tokio = { version = "1.53.3", features = ["time"] }
-# The system's preferred language, for fMess's own words (see i18n.rs).
+# The system's preferred language, for MessDesk's own words (see i18n.rs).
 sys-locale = "0.3"
 # Settings › Font: the fonts the system has, and the names in a font file.
 fontdb = "0.24"
@@ -35,8 +35,8 @@ ttf-parser = "0.25"
 
 [features]
 # Live checks only (tests/app/live-check.sh): lets a debug build's page go
-# through a local proxy (FMESS_PROXY) that can cut the network. On macOS that
-# needs macOS 14 (Network.framework proxies), above fMess's minimum, so it is
+# through a local proxy (MESSDESK_PROXY) that can cut the network. On macOS that
+# needs macOS 14 (Network.framework proxies), above MessDesk's minimum, so it is
 # never in a release build.
 test-proxy = ["tauri/macos-proxy"]
 

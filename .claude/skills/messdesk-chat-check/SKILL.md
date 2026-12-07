@@ -1,13 +1,13 @@
 ---
-name: fmess-chat-check
-description: Check how chats look in the real fMess app before a change to the page script or a theme ships. Run it for any CSS or inject change that can touch messages, bubbles, quotes, the chat's background or colours (0.1.31 shipped bare bubbles because one chat kind was never looked at).
+name: messdesk-chat-check
+description: Check how chats look in the real MessDesk app before a change to the page script or a theme ships. Run it for any CSS or inject change that can touch messages, bubbles, quotes, the chat's background or colours (0.1.31 shipped bare bubbles because one chat kind was never looked at).
 ---
 
 # Chat check
 
 `tests/app/chat-check.sh [output dir] [max chats]` (macOS, debug build:
-`npx tauri build --debug --bundles app` first). It quits the running fMess,
-runs `tests/app/chat-check.js` as a probe, and opens the installed fMess again.
+`npx tauri build --debug --bundles app` first). It quits the running MessDesk,
+runs `tests/app/chat-check.js` as a probe, and opens the installed MessDesk again.
 
 ## What it covers
 
@@ -18,7 +18,7 @@ theme found:
 |---|---|
 | Chat | encrypted (e2ee), not encrypted, group |
 | Messenger chat theme | default, gradient, colour (and wallpaper) |
-| fMess look | Messenger, Zalo, WhatsApp, Teams, and any other theme in `src-tauri/themes/` (CSS put in the page, nothing saved) |
+| MessDesk look | Messenger, Zalo, WhatsApp, Teams, and any other theme in `src-tauri/themes/` (CSS put in the page, nothing saved) |
 | Mode | light, dark (Messenger's own setting, put back at the end) |
 | Messages | text bubbles (yours, theirs), quotes, emoji-only ("icons") |
 | Toasts | one of Facebook's own (`cometPushToast`) per look and mode, as a chat named `toast` |
@@ -57,11 +57,11 @@ known-good one (it must pass).
 ## Still by hand
 
 The fast-scroll flash, hover cards, pinch/zoom, anything animated: ask anh
-to try it in the debug build (a recorder probe helps, see fmess-fast-iteration
+to try it in the debug build (a recorder probe helps, see messdesk-fast-iteration
 in memory).
 
 For what happens when the computer sleeps, the network drops, the encrypted
 chats' worker dies or a notification rings, and for whether the search field
-can be typed in and text selected (focus-check.sh), see the fmess-live-check
+can be typed in and text selected (focus-check.sh), see the messdesk-live-check
 skill. A check that clicks or types should use real events (probe.rs,
-`window.__fmessInputRequest`), described there.
+`window.__messdeskInputRequest`), described there.

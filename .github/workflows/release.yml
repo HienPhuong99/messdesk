@@ -123,7 +123,7 @@ jobs:
           if [ -n "${{ matrix.target }}" ]; then args="$args --target ${{ matrix.target }}"; fi
           if [ "$RUNNER_OS" = "macOS" ] && [ -n "$PROFILE" ] && [ -n "$CERTIFICATE" ]; then
             mkdir -p src-tauri/signing
-            echo "$PROFILE" | base64 --decode > src-tauri/signing/fMess_Developer_ID.provisionprofile
+            echo "$PROFILE" | base64 --decode > src-tauri/signing/MessDesk_Developer_ID.provisionprofile
             args="$args --config src-tauri/tauri.signed.conf.json"
             {
               echo "APPLE_CERTIFICATE=$CERTIFICATE"
@@ -186,26 +186,28 @@ jobs:
           gh release upload "${{ github.ref_name }}" stable/* --clobber --repo "${{ github.repository }}"
 
       # Windows also as one .exe that runs without installing, for computers
-      # that don't allow installing software. Built again with FMESS_PORTABLE
-      # set (only fMess's own crate compiles again), so its update prompt
+      # that don't allow installing software. Built again with MESSDESK_PORTABLE
+      # set (only MessDesk's own crate compiles again), so its update prompt
       # downloads the new .exe instead of running the installer.
       - name: Attach the portable Windows app
         if: runner.os == 'Windows'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          FMESS_PORTABLE: '1'
+          MESSDESK_PORTABLE: '1'
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           npx tauri build --no-bundle ${{ steps.options.outputs.args }}
           mkdir -p portable
-          cp src-tauri/target/release/fmess.exe portable/MessDesk-windows-portable.exe
+          cp src-tauri/target/release/messdesk.exe portable/MessDesk-windows-portable.exe
           ls -la portable
           gh release upload "${{ github.ref_name }}" portable/MessDesk-windows-portable.exe --clobber --repo "${{ github.repository }}"
 
   # Each build adds its platforms to latest.json, the file the app's updater
-  # reads; make sure none went missing before the draft is published.
+  # reads, by downloading it and uploading it again: builds that finish together
+  # overwrite each other (v0.1.41 kept only darwin-x86_64). So write it again
+  # here from the signatures every build uploaded, then make sure none is missing.
   check:
     needs: [create-release, build]
     permissions:
@@ -217,8 +219,36 @@ jobs:
           REPO: ${{ github.repository }}
           ID: ${{ needs.create-release.outputs.id }}
         run: |
-          asset=$(gh api "repos/$REPO/releases/$ID" --jq '.assets[] | select(.name == "latest.json") | .id')
-          gh api -H "Accept: application/octet-stream" "repos/$REPO/releases/assets/$asset" > latest.json
+          tag=$(gh api "repos/$REPO/releases/$ID" --jq .tag_name)
+          echo '{}' > platforms.json
+          gh api "repos/$REPO/releases/$ID" --jq '.assets[] | "\(.id) \(.name)"' > assets.txt
+          while read -r id name; do
+            case "$name" in
+              *_x64-setup.exe.sig) keys="windows-x86_64-nsis" ;;
+              *_x64_en-US.msi.sig) keys="windows-x86_64 windows-x86_64-msi" ;;
+              *_amd64.AppImage.sig) keys="linux-x86_64 linux-x86_64-appimage" ;;
+              *_amd64.deb.sig) keys="linux-x86_64-deb" ;;
+              *.x86_64.rpm.sig) keys="linux-x86_64-rpm" ;;
+              *_aarch64.AppImage.sig) keys="linux-aarch64 linux-aarch64-appimage" ;;
+              *_arm64.deb.sig) keys="linux-aarch64-deb" ;;
+              *.aarch64.rpm.sig) keys="linux-aarch64-rpm" ;;
+              *_x64.app.tar.gz.sig) keys="darwin-x86_64 darwin-x86_64-app" ;;
+              *_aarch64.app.tar.gz.sig) keys="darwin-aarch64 darwin-aarch64-app" ;;
+              *) continue ;;
+            esac
+            sig=$(gh api -H "Accept: application/octet-stream" "repos/$REPO/releases/assets/$id")
+            url="https://github.com/$REPO/releases/download/$tag/${name%.sig}"
+            for key in $keys; do
+              jq --arg k "$key" --arg s "$sig" --arg u "$url" '.[$k] = {signature: $s, url: $u}' platforms.json > next.json
+              mv next.json platforms.json
+            done
+          done < assets.txt
+          jq -n --arg v "${tag#v}" --arg d "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --slurpfile p platforms.json \
+            '{version: $v, notes: "See the assets below to download MessDesk for your system.", pub_date: $d, platforms: $p[0]}' > latest.json
+          old=$(gh api "repos/$REPO/releases/$ID" --jq '.assets[] | select(.name == "latest.json") | .id')
+          if [ -n "$old" ]; then gh api -X DELETE "repos/$REPO/releases/assets/$old"; fi
+          gh api -X POST -H "Content-Type: application/json" --input latest.json \
+            "https://uploads.github.com/repos/$REPO/releases/$ID/assets?name=latest.json" > /dev/null
           for platform in darwin-aarch64 darwin-x86_64 linux-x86_64 linux-aarch64 windows-x86_64; do
             jq -e ".platforms[\"$platform\"]" latest.json > /dev/null || { echo "latest.json has no $platform"; exit 1; }
           done
