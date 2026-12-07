@@ -89,7 +89,15 @@ pub async fn notify<R: Runtime>(
         (settings.app_name().to_owned(), new_message.to_owned())
     };
     let builder = app.notification().builder().id(id).title(title).body(body);
-    with_sound(builder, sound.unwrap_or(false)).show().map_err(|err| err.to_string())
+    with_sound(builder, sound.unwrap_or(false)).show().map_err(|err| err.to_string())?;
+    // The taskbar button flashes, then stays lit until fMess comes forward.
+    #[cfg(windows)]
+    if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
+        if !window.is_focused().unwrap_or(true) {
+            let _ = window.request_user_attention(Some(tauri::UserAttentionType::Informational));
+        }
+    }
+    Ok(())
 }
 
 /// A Windows notification with no sound named plays none (tauri-plugin-
