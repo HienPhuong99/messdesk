@@ -62,6 +62,77 @@
     }
   };
 
+  // Copy Image, in fMess's language, puts the picture itself on the clipboard
+  // as PNG, which every app pastes. The page fetches it again (the CDN allows
+  // that, as for downloads in 19-downloads; an encrypted chat's is a blob:).
+  const IMAGE_MENU = 'fmess-image-menu';
+  const imageMenuStyle = document.createElement('style');
+  imageMenuStyle.textContent = `
+    #${IMAGE_MENU} {
+      position: fixed;
+      z-index: 2147483000;
+      min-width: 160px;
+      padding: 6px;
+      border-radius: 8px;
+      background: var(--card-background, #fff);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      color: var(--primary-text, #050505);
+      font: 15px/20px system-ui, -apple-system, sans-serif;
+    }
+    #${IMAGE_MENU} [role="menuitem"] { padding: 8px 10px; border-radius: 4px; cursor: pointer; outline: none; }
+    #${IMAGE_MENU} [role="menuitem"]:is(:hover, :focus-visible) { background: var(--hover-overlay, rgba(0, 0, 0, 0.05)); }
+  `;
+  withRoot((root) => root.append(imageMenuStyle));
+  const closeImageMenu = () => document.getElementById(IMAGE_MENU)?.remove();
+  const pngOf = async (src) => {
+    const response = await fetch(src, { credentials: 'omit' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const blob = await response.blob();
+    if (blob.type === 'image/png') return blob;
+    const bitmap = await createImageBitmap(blob);
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    canvas.getContext('2d').drawImage(bitmap, 0, 0);
+    return new Promise((resolve, reject) => canvas.toBlob((png) => (png ? resolve(png) : reject(new Error('no PNG'))), 'image/png'));
+  };
+  const openImageMenu = (image, x, y) => {
+    const menu = document.createElement('div');
+    menu.id = IMAGE_MENU;
+    menu.setAttribute('role', 'menu');
+    const item = document.createElement('div');
+    item.setAttribute('role', 'menuitem');
+    item.tabIndex = 0;
+    item.textContent = say('Copy Image', 'Sao chép ảnh');
+    item.addEventListener('click', () => {
+      closeImageMenu();
+      activeContextTarget = null;
+      // The PNG as a promise, so the write keeps the click's permission.
+      navigator.clipboard.write([new ClipboardItem({ 'image/png': pngOf(image.currentSrc || image.src) })]).catch(() => {});
+    });
+    item.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        item.click();
+      }
+    });
+    menu.append(item);
+    document.body.append(menu);
+    menu.style.left = `${Math.max(0, Math.min(x, innerWidth - menu.offsetWidth - 8))}px`;
+    menu.style.top = `${Math.max(0, Math.min(y, innerHeight - menu.offsetHeight - 8))}px`;
+    item.focus({ preventScroll: true });
+  };
+  document.addEventListener(
+    'mousedown',
+    (event) => {
+      if (!(event.target instanceof Element) || !event.target.closest(`#${IMAGE_MENU}`)) closeImageMenu();
+    },
+    { capture: true, passive: true },
+  );
+  document.addEventListener('keydown', (event) => event.key === 'Escape' && closeImageMenu(), { capture: true, passive: true });
+  window.addEventListener('blur', closeImageMenu, { passive: true });
+  window.addEventListener('wheel', closeImageMenu, { capture: true, passive: true });
+
   document.addEventListener(
     'contextmenu',
     (event) => {
@@ -87,7 +158,22 @@
         }
       }
 
-      // 2. Chat message bubble (#57). Links, photos and videos keep the
+      // 2. A picture in a message: fMess's Copy Image (below); a second
+      // right-click keeps the webview's menu (Save Image and the rest).
+      const image = event.target.closest('[role="main"] :is([data-scope="messages_table"], [data-message-id]) img:not([src*="/images/emoji.php/"])');
+      if (image && image.getBoundingClientRect().width > 40) {
+        closeImageMenu();
+        if (activeContextTarget === image) {
+          activeContextTarget = null;
+          return;
+        }
+        event.preventDefault();
+        activeContextTarget = image;
+        openImageMenu(image, event.clientX, event.clientY);
+        return;
+      }
+
+      // 3. Chat message bubble (#57). Links, photos and videos keep the
       // webview's menu (Copy Link, Copy Image; see the paste in 10-selection).
       if (event.target.closest('a[href], img, video, svg image')) return;
       const messageRow = event.target.closest('[role="main"] [data-scope="messages_table"], [role="main"] [data-message-id]');

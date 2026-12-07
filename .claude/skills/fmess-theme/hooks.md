@@ -140,9 +140,16 @@ negative `top` counts from the bottom (top = bottom + top − size).
   `[data-fmess-hover="…"]`) or treat one differently (Teams keeps the open app's slot
   clear). Paint a highlight at that position (default off-screen):
   `radial-gradient(…) var(--fmess-hover-left, -100px) var(--fmess-hover-top, -100px) / 40px 40px no-repeat`.
-- Clicks: **only `account` and `settings` do anything.** `account` opens fMess's native
-  account menu (your name, Settings…, Log Out) to the right of the button. `settings` opens
-  fMess's Settings. Every other name only lights up on hover.
+- Clicks: **only these names do anything.** `account` opens fMess's native account menu
+  (your name, Settings…, Log Out) to the right of the button. `settings` opens fMess's
+  Settings. `chats` goes back to the chats from elsewhere in Messenger (the last chat open,
+  or the inbox); in a chat it does nothing. `contacts` starts a new message, whose field
+  searches people (as ⌘N). `cloud` opens your chat with yourself
+  (`/messages/t/<your id>/`). Every other name only lights up on hover: leave out a button
+  the target has but Messenger can't do, rather than draw a dead one.
+- Which page is open: `data-fmess-active-button` on `<html>` is `cloud` in your chat with
+  yourself and `chats` elsewhere in Messenger, for a theme to mark that button (Zalo sets
+  a variable per value and paints its selected square there).
 - The native menu is not HTML. A theme can't restyle it or reproduce the target's profile
   card. Put the `account` button where the target shows your avatar, and stop there.
 

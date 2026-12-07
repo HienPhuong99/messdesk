@@ -4,7 +4,39 @@
   // fMess lights the one under the pointer (--fmess-hover-left/-top and
   // data-fmess-hover="<name>" on the list, for a theme's label) and runs
   // those it knows: "account" opens the account menu, as the account button
-  // does, and "settings" opens fMess's Settings.
+  // does, "settings" opens fMess's Settings, "chats" goes back to the chats
+  // (the last one open, or the inbox), "contacts" starts a new message (its
+  // people search, as Ctrl+N) and "cloud" opens your chat with yourself.
+  // data-fmess-active-button on <html> says which of "chats" and "cloud" the
+  // page is on, for the theme to show it.
+  const ACTIVE_BUTTON = 'data-fmess-active-button';
+  const chatPath = (path) => path.match(/^\/messages\/(?:e2ee\/)?t\/([^/]+)/)?.[1];
+  let lastChatPath = null;
+  setInterval(() => {
+    if (!/^\/messages(\/|$)/.test(location.pathname)) return;
+    const chat = chatPath(location.pathname);
+    const active = chat && chat === currentUserId() ? 'cloud' : 'chats';
+    if (active === 'chats' && chat) lastChatPath = location.pathname;
+    if (document.documentElement.getAttribute(ACTIVE_BUTTON) !== active) document.documentElement.setAttribute(ACTIVE_BUTTON, active);
+  }, 300);
+  // Through the page's own link when there is one (a chat in the list), or
+  // else as a reply from a notification opens its chat.
+  const openPath = (path) => {
+    const link = document.querySelector(`a[href="${path}"]`);
+    if (link) return link.click();
+    history.pushState(null, '', path);
+    dispatchEvent(new PopStateEvent('popstate'));
+  };
+  const runThemeButton = (name) => {
+    const me = currentUserId();
+    const chat = chatPath(location.pathname);
+    if (name === 'contacts') shortcuts.newMessage();
+    else if (name === 'cloud' && me && chat !== me) openPath(`/messages/t/${me}/`);
+    else if (name === 'chats' && !(chat && chat !== me)) {
+      if (lastChatPath) openPath(lastChatPath);
+      else invoke('menu_shortcut', { id: 'messages' }).catch(() => {});
+    }
+  };
   const themeButtonAt = (list, x, y) => {
     const box = list.getBoundingClientRect();
     for (const spec of getComputedStyle(list).getPropertyValue('--fmess-buttons').split(',')) {
@@ -40,10 +72,11 @@
     (event) => {
       const list = event.target instanceof Element && event.target.closest('[role="navigation"]');
       const button = list && themeButtonAt(list, event.clientX, event.clientY);
-      if (!button || !['account', 'settings'].includes(button.name)) return;
+      if (!button || !['account', 'settings', 'chats', 'contacts', 'cloud'].includes(button.name)) return;
       event.preventDefault();
       event.stopPropagation();
       if (button.name === 'settings') invoke('open_settings').catch(() => {});
+      else if (button.name !== 'account') runThemeButton(button.name);
       else invoke('show_account_menu', { name: currentAccount()?.name ?? '', x: button.left + button.size + 6, y: button.top }).catch(() => {});
     },
     true,
