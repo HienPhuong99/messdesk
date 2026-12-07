@@ -21,6 +21,7 @@ mod webview;
 mod webview2;
 
 use tauri::{AppHandle, Manager, Runtime, WindowEvent};
+use tauri_plugin_global_shortcut::ShortcutState;
 use tauri_plugin_window_state::StateFlags;
 
 pub const MAIN_WINDOW: &str = "main";
@@ -56,6 +57,16 @@ fn main() {
                 .build(),
         )
         .plugin(tauri_plugin_autostart::Builder::new().arg(AUTOSTART_ARG).build())
+        // The Show fMess shortcut, set from Settings (settings.rs).
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(|app, _, event| {
+                    if event.state == ShortcutState::Pressed {
+                        toggle_main_window(app);
+                    }
+                })
+                .build(),
+        )
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
@@ -98,6 +109,7 @@ fn main() {
             handle.set_theme(settings::messenger_theme(settings.messenger_dark_mode.as_deref()));
             webview::create_main_window(handle, &settings)?;
             menu::install(handle)?;
+            settings::apply_global_shortcut(handle, settings.global_shortcut.as_deref());
             icon::apply(handle);
             notify::route_clicks(handle)?;
             update::check_in_background(handle);
@@ -134,5 +146,20 @@ pub fn show_main_window<R: Runtime>(app: &AppHandle<R>) {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
+    }
+}
+
+/// The Show fMess shortcut: brings the window up, or hides it when it is
+/// already in front.
+fn toggle_main_window<R: Runtime>(app: &AppHandle<R>) {
+    match app.get_webview_window(MAIN_WINDOW) {
+        Some(window)
+            if window.is_visible().unwrap_or(false)
+                && !window.is_minimized().unwrap_or(false)
+                && window.is_focused().unwrap_or(false) =>
+        {
+            let _ = window.hide();
+        }
+        _ => show_main_window(app),
     }
 }

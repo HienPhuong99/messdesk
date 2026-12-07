@@ -208,6 +208,18 @@
       </span>
       <span class="switch"><input type="checkbox" data-key="closeToTray"><span></span></span>
     </label>
+    <label class="row">
+      <span class="label"><span data-i18n="globalShortcut">Show fMess shortcut</span>
+        <span class="hint" data-i18n="globalShortcutHint">Shows fMess from any app, or hides it when it's in front.</span>
+        <span class="hint warning" id="shortcut-error" hidden></span>
+      </span>
+      <select data-key="globalShortcut" id="global-shortcut">
+        <option value="" data-i18n="off">Off</option>
+        <option value="CmdOrCtrl+Shift+M">Ctrl+Shift+M</option>
+        <option value="CmdOrCtrl+Alt+M">Ctrl+Alt+M</option>
+        <option value="CmdOrCtrl+Alt+Z">Ctrl+Alt+Z</option>
+      </select>
+    </label>
     <div class="row">
       <span class="label"><span data-i18n="updates">Updates</span>
         <span class="hint"><span id="version"></span> <span data-i18n="updatesHint">You'll be told when a new version is out; check now if you'd rather not wait.</span></span>
@@ -401,6 +413,7 @@
   const inputs = [...document.querySelectorAll('[data-key]')];
   const errorBox = document.getElementById('error');
   const themeCards = document.getElementById('themes');
+  const shortcutSelect = document.getElementById('global-shortcut');
   let current = null;
   let themes = [];
 
@@ -419,6 +432,8 @@
     startHiddenHint: 'Khi tự mở lúc đăng nhập, fMess nằm ở <span data-tray></span> thay vì hiện cửa sổ.',
     closeToTray: 'Vẫn chạy khi đóng cửa sổ',
     closeToTrayHint: 'fMess nằm ở <span data-tray></span> nên vẫn nhận được tin nhắn.',
+    globalShortcut: 'Phím tắt mở fMess',
+    globalShortcutHint: 'Mở fMess từ bất kỳ ứng dụng nào, hoặc ẩn đi khi fMess đang ở trên cùng.',
     updates: 'Cập nhật',
     updatesHint: 'Có bản mới sẽ tự báo, không muốn chờ thì bấm kiểm tra ngay.',
     checkNow: 'Kiểm tra ngay',
@@ -517,6 +532,10 @@
       if (input.type === 'text' && input === document.activeElement) continue;
       // Its list is filled with it (fillFonts).
       if (input === fontSelect) continue;
+      // Keys written into settings.json by hand stay, listed as they are.
+      if (input === shortcutSelect && value && ![...input.options].some((option) => option.value === value)) {
+        input.add(new Option(value, value));
+      }
       if (input.type === 'checkbox') input.checked = Boolean(value);
       else input.value = String(value ?? '');
     }
@@ -534,6 +553,14 @@
       el.textContent = mac ? say('menu bar', 'thanh menu') : say('tray', 'khay hệ thống');
     }
     document.querySelector('[data-zoom-shortcuts]').textContent = mac ? '⌘+  ⌘−  ⌘0' : 'Ctrl+  Ctrl−  Ctrl+0';
+    for (const option of shortcutSelect.options) {
+      if (option.value) option.textContent = mac ? option.value.replace('CmdOrCtrl', '⌘').replace('Alt', '⌥').replace('Shift', '⇧').replaceAll('+', '') : option.value.replace('CmdOrCtrl', 'Ctrl');
+    }
+    const shortcutError = document.getElementById('shortcut-error');
+    shortcutError.hidden = !view.globalShortcutError;
+    shortcutError.textContent = view.globalShortcutError
+      ? say(`Couldn't use these keys, another app may have them (${view.globalShortcutError}). Pick others.`, `Không dùng được tổ hợp phím này, có thể ứng dụng khác đang dùng (${view.globalShortcutError}). Hãy chọn tổ hợp khác.`)
+      : '';
     renderMessenger(view.messenger);
   }
 
@@ -659,14 +686,15 @@
   });
 
   async function save() {
-    const { launchAtLogin, platform, messenger, lang: _, ...settings } = current;
+    const { launchAtLogin, platform, messenger, lang: _, globalShortcutError, ...settings } = current;
     for (const input of inputs) {
       const key = input.dataset.key;
       // The language is "en", "vi" or none (Automatic), the font a name or
-      // none (Usual); the other selects are numbers.
+      // none (Usual), the shortcut keys or none (Off); the other selects are
+      // numbers.
       const value =
         input.type === 'checkbox' ? input.checked
-        : input.type === 'text' || key === 'language' || key === 'font' ? input.value.trim() || null
+        : input.type === 'text' || key === 'language' || key === 'font' || key === 'globalShortcut' ? input.value.trim() || null
         : Number(input.value);
       if (key === 'launchAtLogin') continue;
       settings[key] = value;
