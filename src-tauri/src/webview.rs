@@ -45,7 +45,10 @@ pub fn messages_url() -> Url {
 
 pub fn create_main_window<R: Runtime>(app: &AppHandle<R>, settings: &Settings) -> tauri::Result<()> {
     let launched_at_login = std::env::args().any(|arg| arg == AUTOSTART_ARG);
-    let builder = WebviewWindowBuilder::new(app, MAIN_WINDOW, WebviewUrl::External(messages_url()))
+    // On Windows the window opens empty (Tauri loads nothing for about:blank)
+    // and allow_pinch loads Messenger, so it loads once.
+    let first_url = if cfg!(windows) { "about:blank".parse().expect("a valid URL") } else { messages_url() };
+    let builder = WebviewWindowBuilder::new(app, MAIN_WINDOW, WebviewUrl::External(first_url))
         .title(settings.app_name())
         .inner_size(1100.0, 760.0)
         .min_inner_size(420.0, 520.0)
@@ -170,8 +173,10 @@ pub fn open_settings_window<R: Runtime>(app: &AppHandle<R>) {
             .min_inner_size(560.0, 560.0)
             .resizable(true)
             .minimizable(false)
-            .maximizable(false)
-            .build();
+            .maximizable(false);
+        #[cfg(windows)]
+        let result = result.additional_browser_args(&browser_args());
+        let result = result.build();
         match result {
             Ok(window) => icon::apply_to(&window),
             Err(err) => eprintln!("could not open settings: {err}"),
@@ -209,26 +214,26 @@ pub fn set_viewer_open<R: Runtime>(app: AppHandle<R>, open: bool) {
 /// off along with Ctrl + wheel and Ctrl + -/= (zoom hotkeys), and WebView2
 /// takes a change to it only at the next top-level navigation: turning it on
 /// as the viewer opened did nothing, Messenger being one page. So it is on from
-/// the start, and the window loads its first page again for that, right after
-/// it opens. Ctrl + wheel and Ctrl + -/= stay off (IsZoomControlEnabled); in
-/// the viewer, its zoom takes every Ctrl + wheel, a pinch's too.
+/// the start: the window opens empty, and its first page loads once it is on
+/// (it used to load twice). Ctrl + wheel and Ctrl + -/= stay off
+/// (IsZoomControlEnabled); in the viewer, its zoom takes every Ctrl + wheel, a
+/// pinch's too.
 #[cfg(windows)]
 fn allow_pinch<R: Runtime>(window: &tauri::WebviewWindow<R>) {
     use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Settings5;
-    use windows_core::{Interface, HSTRING};
+    use windows_core::Interface;
 
-    let url = messages_url().to_string();
-    let _ = window.with_webview(move |webview| unsafe {
+    let _ = window.with_webview(|webview| unsafe {
         let Ok(core) = webview.controller().CoreWebView2() else {
             return;
         };
-        let Ok(settings5) = core.Settings().and_then(|settings| settings.cast::<ICoreWebView2Settings5>()) else {
-            return;
-        };
-        if settings5.SetIsPinchZoomEnabled(true).is_ok() {
-            let _ = core.Navigate(&HSTRING::from(url));
+        if let Ok(settings5) = core.Settings().and_then(|settings| settings.cast::<ICoreWebView2Settings5>()) {
+            let _ = settings5.SetIsPinchZoomEnabled(true);
         }
     });
+    // Queued after the setting, so the page loads with pinch on; loaded even
+    // when the setting couldn't be changed.
+    let _ = window.navigate(messages_url());
 }
 
 /// Shows or hides "fMess" in the title bar; Tauri only sets this at creation.
@@ -319,9 +324,39 @@ fn configure<'a, R: Runtime, M: Manager<R>>(
         Some(proxy) => builder.proxy_url(proxy),
         None => builder,
     };
+    #[cfg(windows)]
+    let builder = builder.additional_browser_args(&browser_args());
     match user_agent() {
         Some(user_agent) => builder.user_agent(&user_agent),
         None => builder,
+    }
+}
+
+/// background_throttling above is macOS-only: WebView2 slows the page of a
+/// window hidden in the tray, its timers waking at most once a minute after
+/// five minutes (Chromium's intensive throttling), so messages and their
+/// notifications could come late. These switches keep its timers and its
+/// process's priority as in a shown window. The page still counts as hidden
+/// (no --disable-backgrounding-occluded-windows), so Messenger doesn't take a
+/// chat left open in a hidden window as read. The cost: a hidden fMess uses a
+/// little more CPU and battery. Every window takes the same switches (WebView2
+/// opens none whose switches differ from the running ones'), and they replace
+/// wry's defaults, so those come first: no mini menu or SmartScreen, autoplay,
+/// and the live checks' proxy.
+#[cfg(windows)]
+fn browser_args() -> String {
+    let args = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,IntensiveWakeUpThrottling \
+                --autoplay-policy=no-user-gesture-required \
+                --disable-background-timer-throttling --disable-renderer-backgrounding";
+    let proxy = std::env::var("FMESS_PROXY").ok().and_then(|proxy| proxy.parse::<Url>().ok());
+    match proxy.filter(|_| cfg!(debug_assertions)) {
+        Some(proxy) => format!(
+            "{args} --proxy-server={}://{}:{}",
+            proxy.scheme(),
+            proxy.host_str().unwrap_or_default(),
+            proxy.port_or_known_default().unwrap_or_default()
+        ),
+        None => args.to_owned(),
     }
 }
 
