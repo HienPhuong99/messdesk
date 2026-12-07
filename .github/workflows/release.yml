@@ -1,8 +1,8 @@
 name: Release
 
-# Push a tag like v0.2.0 to build every platform into a draft GitHub release.
-# Publishing that draft makes it the release the app's updater offers
-# (releases/latest/download/latest.json).
+# Push a tag like v0.2.0 to build every platform into a draft GitHub release
+# and publish it automatically once `check` verifies every platform and
+# latest.json (releases/latest/download/latest.json).
 #
 # Secrets:
 #   TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD
@@ -254,3 +254,4 @@ jobs:
           done
           jq -r '.platforms | keys | join(", ")' latest.json
           gh api "repos/$REPO/releases/$ID" --jq '.assets[].name' | grep -qx MessDesk-windows-portable.exe || { echo "No MessDesk-windows-portable.exe"; exit 1; }
+          gh api -X PATCH "repos/$REPO/releases/$ID" -F draft=false -f make_latest=true > /dev/null
