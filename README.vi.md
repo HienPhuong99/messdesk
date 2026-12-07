@@ -28,26 +28,31 @@ Messenger.com vào tháng 4/2026; toàn bộ đoạn chat trên web được chu
 facebook.com/messages. fMess đưa đoạn chat trở lại một cửa sổ riêng, mang lại
 trải nghiệm như ứng dụng gốc.
 
-## Bản fork này
+## Bản fork này: MessDesk
 
-Đây là [HienPhuong99/fmess](https://github.com/HienPhuong99/fmess), bản fork của
-[toanbku/fmess](https://github.com/toanbku/fmess) (tác giả Toan Ho), chỉnh cho Windows
-và giao diện kiểu Zalo PC ([hướng dẫn sử dụng](HUONG-DAN.md)). Những gì khác bản gốc:
+**MessDesk** ([HienPhuong99/messdesk](https://github.com/HienPhuong99/messdesk)) là bản fork của
+[toanbku/fmess](https://github.com/toanbku/fmess) (tác giả Toan Ho), chỉnh cho Windows và
+giao diện kiểu Zalo PC. Xem [hướng dẫn sử dụng](HUONG-DAN.md). Những gì khác bản gốc:
 
-- App ID riêng (`io.github.hienphuong99.fmess`): cài được cạnh fMess gốc, không dùng
-  chung cài đặt, đăng nhập hay thông báo. Lần đầu mở sẽ phải đăng nhập lại.
-- Bản cập nhật lấy từ [các bản phát hành của fork này](https://github.com/HienPhuong99/fmess/releases/latest),
-  ký bằng khoá riêng của fork; không bao giờ cài bản cập nhật của bản gốc.
-- Windows: biểu tượng trên thanh tác vụ hiện số đoạn chat chưa đọc (1-9, rồi 9+),
-  chú thích của icon khay hệ thống cũng ghi số đó, và nút trên thanh tác vụ nhấp nháy
-  khi có thông báo tin nhắn mà fMess không ở trên cùng.
+- Tên và App ID riêng (`MessDesk`, `io.github.hienphuong99.messdesk`): cài được cạnh fMess
+  gốc, không dùng chung thư mục cài, cài đặt, đăng nhập, thông báo hay mục tự mở khi
+  đăng nhập máy.
+- Bản cập nhật lấy từ [các bản phát hành của repo này](https://github.com/HienPhuong99/messdesk/releases/latest),
+  ký bằng khoá riêng; không bao giờ cài bản cập nhật của bản gốc.
+- Mở lần đầu là giao diện Zalo, tắt kiểm tra chính tả. Các nút trên cột trái kiểu Zalo
+  đều bấm được: Tin nhắn, Danh bạ (tin nhắn mới), Cloud của tôi (chat với chính mình), Cài đặt.
+- Chuột phải vào ảnh › Sao chép ảnh. `Ctrl+/` xem mọi phím tắt. `Ctrl+Alt+M` mở hoặc ẩn
+  app từ bất kỳ đâu (Cài đặt › Chung).
+- Windows: biểu tượng trên thanh tác vụ hiện số đoạn chat chưa đọc (1-9, rồi 9+), chú
+  thích của icon khay cũng ghi số đó, và nút trên thanh tác vụ nhấp nháy khi có tin
+  nhắn mà app không ở trên cùng. Công tắc tự mở khi đăng nhập khớp với Task Manager › Startup.
 - Windows: Messenger chỉ tải một lần khi mở app, và cửa sổ ẩn xuống khay vẫn chạy
   bộ hẹn giờ bình thường, để thông báo không bị đến trễ.
 
 Để phát hành, chủ repo thêm secret `TAURI_SIGNING_PRIVATE_KEY` (nội dung file khoá
 riêng để ngoài repo, `D:/Code/fmess-signing/fmess.key`; khoá không có mật khẩu nên
 không cần `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`) trong **Settings → Secrets and
-variables → Actions** của fork trên GitHub, rồi làm theo [Phát hành](#phát-hành).
+variables → Actions** trên GitHub, rồi làm theo [Phát hành](#phát-hành).
 Không bao giờ commit khoá đó.
 
 ## Tính năng

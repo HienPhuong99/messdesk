@@ -186,7 +186,7 @@ pub fn open_settings_window<R: Runtime>(app: &AppHandle<R>) {
 
 /// The Settings window's title.
 pub fn settings_title(lang: Lang) -> &'static str {
-    pick(lang, "fMess Settings", "Cài đặt fMess")
+    pick(lang, "MessDesk Settings", "Cài đặt MessDesk")
 }
 
 /// Called by inject.js when the photo/video viewer opens or closes. The viewer

@@ -27,27 +27,32 @@ Meta shut down the Messenger desktop apps in December 2025 and messenger.com in
 April 2026; chats on the web now live at facebook.com/messages. fMess gives them
 a window of their own again and makes it feel like the old app.
 
-## This fork
+## This fork: MessDesk
 
-This is [HienPhuong99/fmess](https://github.com/HienPhuong99/fmess), a fork of
+**MessDesk** ([HienPhuong99/messdesk](https://github.com/HienPhuong99/messdesk)) is a fork of
 [toanbku/fmess](https://github.com/toanbku/fmess) by Toan Ho, tuned for Windows and a
-Zalo PC look. What it changes:
+Zalo PC look. Vietnamese user guide: [HUONG-DAN.md](HUONG-DAN.md). What it changes:
 
-- Its own app ID (`io.github.hienphuong99.fmess`), so it installs next to the
-  original fMess without sharing its settings, login or notifications. It starts
-  logged out the first time.
-- Updates come from [this fork's releases](https://github.com/HienPhuong99/fmess/releases/latest),
+- Its own name and app ID (`MessDesk`, `io.github.hienphuong99.messdesk`), so it installs
+  next to the original fMess without sharing its install folder, settings, login,
+  notifications or Open at Login entry.
+- Updates come from [this fork's releases](https://github.com/HienPhuong99/messdesk/releases/latest),
   signed with this fork's own key; it never installs the original's updates.
+- Starts with the Zalo theme and spell check off. The Zalo rail's buttons all work:
+  Messages, Contacts (new message), My Cloud (your chat with yourself), Settings.
+- Right-click a photo › Copy Image. `Ctrl+/` lists every shortcut. `Ctrl+Alt+M`
+  shows or hides the app from anywhere (Settings › General).
 - Windows: the taskbar badge shows the number of unread chats (1-9, then 9+), the
   tray icon's tooltip says it too, and the taskbar button flashes when a message
-  notification comes in while fMess isn't in front.
+  notification comes in while the app isn't in front. Open at Login follows Task
+  Manager › Startup.
 - Windows: Messenger loads once at startup, and a window hidden in the tray keeps
   its timers running, so notifications aren't held back.
 
 To release it, the repository owner adds the secret `TAURI_SIGNING_PRIVATE_KEY`
 (the contents of the private key kept outside the repository, `D:/Code/fmess-signing/fmess.key`;
 it has no password, so `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` stays unset) under
-**Settings → Secrets and variables → Actions** of this fork on GitHub, then follows
+**Settings → Secrets and variables → Actions** on GitHub, then follows
 [Releasing](#releasing). Never commit that key.
 
 ## Features

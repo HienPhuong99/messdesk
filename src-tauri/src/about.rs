@@ -6,7 +6,7 @@ use tauri::{AppHandle, Runtime};
 
 use crate::i18n::{self, Lang};
 
-pub const REPOSITORY: &str = "https://github.com/HienPhuong99/fmess";
+pub const REPOSITORY: &str = "https://github.com/HienPhuong99/messdesk";
 /// The fMess this one is forked from.
 const UPSTREAM: (&str, &str) = ("toanbku/fmess", "https://github.com/toanbku/fmess");
 const AUTHOR: (&str, &str) = ("Toan Ho", "https://github.com/toanbku");
@@ -74,7 +74,7 @@ pub fn show<R: Runtime>(app: &AppHandle<R>) {
     let handle = app.clone();
     app.dialog()
         .message(format!("{version}\n\n{}\n{}\n{WEBSITE}", made_by(lang, name), fork_of(lang, upstream)))
-        .title("fMess")
+        .title("MessDesk")
         .buttons(MessageDialogButtons::OkCancelCustom(
             i18n::pick(lang, "Open GitHub", "Mở GitHub").into(),
             i18n::pick(lang, "Close", "Đóng").into(),

@@ -42,7 +42,7 @@ jobs:
           # The new draft's id comes back from creating it: listing the
           # releases right after can miss it (v0.1.13's check had no id).
           if [ -z "$id" ]; then
-            id=$(gh api "repos/$REPO/releases" -f tag_name="$TAG" -f name="fMess $TAG" -f body="See the assets below to download fMess for your system." -F draft=true --jq .id)
+            id=$(gh api "repos/$REPO/releases" -f tag_name="$TAG" -f name="MessDesk $TAG" -f body="See the assets below to download MessDesk for your system." -F draft=true --jq .id)
           fi
           [ -n "$id" ] || { echo "No draft release for $TAG"; exit 1; }
           echo "id=$id" >> "$GITHUB_OUTPUT"
@@ -151,8 +151,8 @@ jobs:
           releaseId: ${{ needs.create-release.outputs.id }}
           # Still set, so latest.json points at this version's files.
           tagName: ${{ github.ref_name }}
-          releaseName: fMess ${{ github.ref_name }}
-          releaseBody: See the assets below to download fMess for your system.
+          releaseName: MessDesk ${{ github.ref_name }}
+          releaseBody: See the assets below to download MessDesk for your system.
           releaseDraft: true
           includeUpdaterJson: true
           args: ${{ steps.options.outputs.args }}
@@ -166,17 +166,17 @@ jobs:
           PATHS: ${{ steps.tauri.outputs.artifactPaths }}
         run: |
           mkdir -p stable
-          mac="fMess-mac-intel.dmg"
-          if [ "${{ matrix.target }}" = "aarch64-apple-darwin" ]; then mac="fMess-mac-apple-silicon.dmg"; fi
+          mac="MessDesk-mac-intel.dmg"
+          if [ "${{ matrix.target }}" = "aarch64-apple-darwin" ]; then mac="MessDesk-mac-apple-silicon.dmg"; fi
           # The ARM Linux files get their own names, or they'd replace the x64 ones.
-          linux="fMess-linux"
-          if [ "$RUNNER_OS" = "Linux" ] && [ "$RUNNER_ARCH" = "ARM64" ]; then linux="fMess-linux-arm64"; fi
+          linux="MessDesk-linux"
+          if [ "$RUNNER_OS" = "Linux" ] && [ "$RUNNER_ARCH" = "ARM64" ]; then linux="MessDesk-linux-arm64"; fi
           echo "$PATHS" | jq -r '.[]' | while read -r path; do
             if command -v cygpath >/dev/null; then path=$(cygpath -u "$path"); fi
             case "$path" in
               *.dmg) cp "$path" "stable/$mac" ;;
-              *-setup.exe) cp "$path" stable/fMess-windows-setup.exe ;;
-              *.msi) cp "$path" stable/fMess-windows.msi ;;
+              *-setup.exe) cp "$path" stable/MessDesk-windows-setup.exe ;;
+              *.msi) cp "$path" stable/MessDesk-windows.msi ;;
               *.AppImage) cp "$path" "stable/$linux.AppImage" ;;
               *.deb) cp "$path" "stable/$linux.deb" ;;
               *.rpm) cp "$path" "stable/$linux.rpm" ;;
@@ -200,9 +200,9 @@ jobs:
         run: |
           npx tauri build --no-bundle ${{ steps.options.outputs.args }}
           mkdir -p portable
-          cp src-tauri/target/release/fmess.exe portable/fMess-windows-portable.exe
+          cp src-tauri/target/release/fmess.exe portable/MessDesk-windows-portable.exe
           ls -la portable
-          gh release upload "${{ github.ref_name }}" portable/fMess-windows-portable.exe --clobber --repo "${{ github.repository }}"
+          gh release upload "${{ github.ref_name }}" portable/MessDesk-windows-portable.exe --clobber --repo "${{ github.repository }}"
 
   # Each build adds its platforms to latest.json, the file the app's updater
   # reads; make sure none went missing before the draft is published.
@@ -223,4 +223,4 @@ jobs:
             jq -e ".platforms[\"$platform\"]" latest.json > /dev/null || { echo "latest.json has no $platform"; exit 1; }
           done
           jq -r '.platforms | keys | join(", ")' latest.json
-          gh api "repos/$REPO/releases/$ID" --jq '.assets[].name' | grep -qx fMess-windows-portable.exe || { echo "No fMess-windows-portable.exe"; exit 1; }
+          gh api "repos/$REPO/releases/$ID" --jq '.assets[].name' | grep -qx MessDesk-windows-portable.exe || { echo "No MessDesk-windows-portable.exe"; exit 1; }

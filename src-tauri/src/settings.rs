@@ -210,7 +210,7 @@ impl Default for Settings {
 
 impl Settings {
     pub fn app_name(&self) -> &str {
-        self.app_name.as_deref().map(str::trim).filter(|name| !name.is_empty()).unwrap_or("fMess")
+        self.app_name.as_deref().map(str::trim).filter(|name| !name.is_empty()).unwrap_or("MessDesk")
     }
 
     pub fn font(&self) -> Option<&str> {
@@ -449,7 +449,7 @@ pub fn messenger_theme(dark_mode: Option<&str>) -> Option<Theme> {
 pub fn set_messenger_pref<R: Runtime>(app: AppHandle<R>, name: String, value: serde_json::Value) -> Result<(), String> {
     let window = app
         .get_webview_window(MAIN_WINDOW)
-        .ok_or_else(|| pick(i18n::current(&app), "fMess's window is closed", "Cửa sổ fMess đang đóng"))?;
+        .ok_or_else(|| pick(i18n::current(&app), "MessDesk's window is closed", "Cửa sổ MessDesk đang đóng"))?;
     if let ("darkMode", Some(mode)) = (name.as_str(), value.as_str()) {
         // Recolour fMess's windows together with the page, not after it reports.
         app.set_theme(messenger_theme(Some(mode)));

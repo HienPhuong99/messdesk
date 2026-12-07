@@ -1,13 +1,12 @@
 # Hướng dẫn sử dụng
 
-App này để chat Facebook Messenger trên máy tính Windows, giao diện giống Zalo PC.
-Đây là bản fork của [fMess](https://github.com/toanbku/fmess) (tác giả Toan Ho),
-nên trong app và trong cài đặt bạn vẫn sẽ thấy tên fMess. App không liên kết với
-Meta hay Zalo.
+**MessDesk** là app chat Facebook Messenger trên máy tính Windows, giao diện giống
+Zalo PC. MessDesk là bản fork của [fMess](https://github.com/toanbku/fmess) (tác giả
+Toan Ho). App không liên kết với Meta hay Zalo.
 
 ## 1. Cài đặt
 
-1. Tải file `fMess_…_x64-setup.exe` ở mục [Releases](../../releases/latest) rồi
+1. Tải file `MessDesk-windows-setup.exe` ở mục [Releases](../../releases/latest) rồi
    mở nó. Nếu bạn tự build thì file nằm ở
    `src-tauri\target\release\bundle\nsis\`.
 2. Nếu Windows hiện **"Windows protected your PC"**, bấm **More info** rồi
@@ -17,9 +16,8 @@ Meta hay Zalo.
    [trang của Microsoft](https://developer.microsoft.com/microsoft-edge/webview2)
    (chọn bản *Evergreen*). Windows 10 và 11 thường đã có sẵn.
 
-> Nếu máy bạn đã cài fMess bản gốc: bản này có thông tin đăng nhập và cài đặt
-> riêng. Tuy vậy, trình cài đặt có thể ghi đè lên thư mục của bản gốc vì hai bản
-> trùng tên. Nên gỡ bản gốc trước khi cài.
+> Máy đã cài fMess bản gốc vẫn cài thêm MessDesk được: hai app có thư mục, đăng
+> nhập và cài đặt riêng, không đè lên nhau.
 
 ## 2. Đăng nhập
 
@@ -51,7 +49,7 @@ Bấm **`Ctrl+/`** trong app để xem toàn bộ phím tắt. Các phím hay d�
 
 | Phím | Chức năng |
 |---|---|
-| `Ctrl+Alt+M` | Mở fMess từ bất kỳ app nào; bấm lần nữa để ẩn (đổi hoặc tắt ở Cài đặt › Chung) |
+| `Ctrl+Alt+M` | Mở MessDesk từ bất kỳ app nào; bấm lần nữa để ẩn (đổi hoặc tắt ở Cài đặt › Chung) |
 | `Ctrl+K` | Tìm đoạn chat |
 | `Ctrl+N` | Tin nhắn mới |
 | `Ctrl+1` … `Ctrl+9` | Mở đoạn chat thứ 1 … 9 |
@@ -64,13 +62,13 @@ Bấm **`Ctrl+/`** trong app để xem toàn bộ phím tắt. Các phím hay d�
 
 ## 5. Thông báo và tin chưa đọc
 
-- Có tin mới thì Windows hiện thông báo. Nếu bạn đang dùng app khác, nút fMess
+- Có tin mới thì Windows hiện thông báo. Nếu bạn đang dùng app khác, nút MessDesk
   trên thanh tác vụ sẽ **nhấp nháy**.
 - Biểu tượng trên thanh tác vụ hiện **số đoạn chat chưa đọc** (1–9, nhiều hơn
   thì `9+`). Đưa chuột lên biểu tượng ở khay hệ thống (góc phải dưới) sẽ thấy
   "N tin chưa đọc".
 - Bấm nút **X** chỉ ẩn app xuống khay hệ thống, app vẫn nhận tin. Muốn thoát hẳn
-  thì bấm chuột phải vào biểu tượng ở khay rồi chọn **Thoát fMess**.
+  thì bấm chuột phải vào biểu tượng ở khay rồi chọn **Thoát MessDesk**.
 
 ## 6. Thao tác với ảnh
 
@@ -84,9 +82,9 @@ Mở bằng nút **Cài đặt** ở cuối cột trái, hoặc bấm `Ctrl+,`.
 
 | Mục | Tác dụng |
 |---|---|
-| Chung › Mở fMess khi đăng nhập máy | Tự mở app khi bật máy. Công tắc này khớp với Task Manager › Startup |
+| Chung › Mở MessDesk khi đăng nhập máy | Tự mở app khi bật máy. Công tắc này khớp với Task Manager › Startup |
 | Chung › Mở ở chế độ chạy nền | Khi tự mở, app nằm sẵn ở khay hệ thống, không hiện cửa sổ |
-| Chung › Phím tắt mở fMess | Mặc định `Ctrl+Alt+M`; đổi sang `Ctrl+Shift+M`, `Ctrl+Alt+Z` hoặc Tắt. Nếu app khác đang dùng tổ hợp đó, Cài đặt sẽ hiện dòng chữ đỏ báo lỗi |
+| Chung › Phím tắt mở MessDesk | Mặc định `Ctrl+Alt+M`; đổi sang `Ctrl+Shift+M`, `Ctrl+Alt+Z` hoặc Tắt. Nếu app khác đang dùng tổ hợp đó, Cài đặt sẽ hiện dòng chữ đỏ báo lỗi |
 | Thông báo › Hiện người gửi và nội dung | Tắt đi thì thông báo chỉ ghi "Tin nhắn mới", tiện khi ở văn phòng |
 | Quyền riêng tư › Ẩn trạng thái đang nhập | Người khác không thấy "đang nhập…" khi bạn soạn tin |
 | Quyền riêng tư › Che thông tin nhạy cảm | Che tên, nội dung và ảnh, dùng khi chụp hoặc chia sẻ màn hình |

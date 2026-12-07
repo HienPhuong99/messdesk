@@ -58,7 +58,7 @@
     html[${MEDIA}] [role="dialog"], html[${MEDIA}] [role="dialog"] * { --header-height: 56px !important; }
     html[${MEDIA}] [data-tauri-drag-region] { display: none; }
     /* Facebook shows the viewer's close button and logo in its top bar,
-       which fMess hides, and keeps the viewer's own copy transparent. Show
+       which MessDesk hides, and keeps the viewer's own copy transparent. Show
        that copy's close button (placeViewerClose moves it) without the logo. */
     html[${MEDIA}] [role="dialog"] > div:has(> a[href="/"]) {
       opacity: 1 !important;
