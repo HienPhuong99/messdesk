@@ -32,7 +32,7 @@ trải nghiệm như ứng dụng gốc.
 
 Đây là [HienPhuong99/fmess](https://github.com/HienPhuong99/fmess), bản fork của
 [toanbku/fmess](https://github.com/toanbku/fmess) (tác giả Toan Ho), chỉnh cho Windows
-và giao diện kiểu Zalo PC. Những gì khác bản gốc:
+và giao diện kiểu Zalo PC ([hướng dẫn sử dụng](HUONG-DAN.md)). Những gì khác bản gốc:
 
 - App ID riêng (`io.github.hienphuong99.fmess`): cài được cạnh fMess gốc, không dùng
   chung cài đặt, đăng nhập hay thông báo. Lần đầu mở sẽ phải đăng nhập lại.
