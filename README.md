@@ -108,6 +108,8 @@ On Windows and Linux, use Ctrl instead of ⌘.
 | `⌘⇧H` | Back to the chat list |
 | `⌘+` / `⌘−` / `⌘0` | Zoom in / out / actual size |
 | `⌘,` | Settings |
+| `⌘/` | Show all shortcuts |
+| `⌘⇧M` (anywhere) | Show or hide fMess (Settings › General) |
 
 ## Compared with other apps
 
