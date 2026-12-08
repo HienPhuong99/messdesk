@@ -110,6 +110,7 @@ Trên Windows và Linux, thay ⌘ bằng Ctrl.
 | `⌘⇧H` | Về danh sách chat |
 | `⌘+` / `⌘−` / `⌘0` | Phóng to / thu nhỏ / mặc định |
 | `⌘,` | Cài đặt |
+| `⌘L` | Khoá MessDesk (hỏi mật khẩu Khoá ứng dụng) |
 | `⌘/` | Xem tất cả phím tắt |
 | `⌘⌥M` (ở bất kỳ đâu) | Mở hoặc ẩn MessDesk (Cài đặt › Chung) |
 

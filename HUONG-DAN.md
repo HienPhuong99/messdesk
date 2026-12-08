@@ -57,6 +57,7 @@ Bấm **`Ctrl+/`** trong app để xem toàn bộ phím tắt. Các phím hay d�
 | `Ctrl+Shift+H` | Về danh sách chat |
 | `Ctrl++` / `Ctrl+-` / `Ctrl+0` | Phóng to / thu nhỏ / về cỡ mặc định |
 | `Ctrl+,` | Mở Cài đặt |
+| `Ctrl+L` | Khoá MessDesk ngay (cần đặt mật khẩu ở Cài đặt › Khoá ứng dụng) |
 | `Ctrl+R` | Tải lại Messenger khi bị đơ |
 | `F11` | Toàn màn hình |
 
@@ -88,7 +89,7 @@ Mở bằng nút **Cài đặt** ở cuối cột trái, hoặc bấm `Ctrl+,`.
 | Thông báo › Hiện người gửi và nội dung | Tắt đi thì thông báo chỉ ghi "Tin nhắn mới", tiện khi ở văn phòng |
 | Quyền riêng tư › Ẩn trạng thái đang nhập | Người khác không thấy "đang nhập…" khi bạn soạn tin |
 | Quyền riêng tư › Che thông tin nhạy cảm | Che tên, nội dung và ảnh, dùng khi chụp hoặc chia sẻ màn hình |
-| Khoá ứng dụng › Mật khẩu | Khoá MessDesk như màn hình điện thoại: hỏi mật khẩu khi mở app và sau một lúc không dùng (Tự khoá sau: 30 giây đến 1 giờ). Khoá ngay cũng có trong menu ở khay hệ thống. Khi khoá, thông báo chỉ ghi "Tin nhắn mới". Quên mật khẩu thì MessDesk đăng xuất Facebook và gỡ khoá |
+| Khoá ứng dụng › Mật khẩu | Khoá MessDesk như màn hình điện thoại: hỏi mật khẩu khi mở app và sau một lúc không dùng (Tự khoá sau: 30 giây đến 1 giờ). Khoá ngay bằng `Ctrl+L` hoặc menu ở khay hệ thống. Khi khoá, thông báo chỉ ghi "Tin nhắn mới". Quên mật khẩu thì MessDesk đăng xuất Facebook và gỡ khoá |
 | Giao diện › Theme | Zalo, WhatsApp, Teams, hoặc giao diện Messenger gốc, mỗi loại có bản sáng và tối |
 | Giao diện › Chế độ tối | Sáng, tối, hoặc Tự động theo Windows |
 | Giao diện › Phông chữ / Cỡ chữ | Đổi phông và cỡ chữ cho dễ đọc |

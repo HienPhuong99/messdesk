@@ -37,6 +37,7 @@
     Digit0: 'zoom-reset',
     Numpad0: 'zoom-reset',
     KeyR: 'reload',
+    KeyL: 'lock',
     BracketLeft: 'back',
     BracketRight: 'forward',
   };
@@ -111,6 +112,7 @@
       ['⌘R', say('Reload', 'Tải lại')],
       ['⌘+ / ⌘− / ⌘0', say('Zoom in / out / actual size', 'Phóng to / thu nhỏ / kích thước thực')],
       ['⌘,', say('Settings', 'Cài đặt')],
+      ['⌘L', say('Lock MessDesk', 'Khoá MessDesk')],
       ...(isMac ? [] : [['F11', say('Full screen', 'Toàn màn hình')]]),
       ['Esc', say('Cancel a voice clip', 'Huỷ đoạn ghi âm')],
       ['⌘/', say('These shortcuts', 'Danh sách phím tắt này')],

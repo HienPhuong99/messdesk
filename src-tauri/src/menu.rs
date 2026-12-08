@@ -105,7 +105,7 @@ fn app_menu<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R>
 
     let t = |en, vi| pick(lang, en, vi);
     // Its About MessDesk is MessDesk's own (with credits), followed by Check for
-    // Updates…, a separator and Settings.
+    // Updates…, a separator, Settings and Lock Now.
     let app_submenu = Submenu::with_items(
         app,
         &app.package_info().name,
@@ -115,6 +115,7 @@ fn app_menu<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R>
             &MenuItem::with_id(app, CHECK_FOR_UPDATES, t("Check for Updates…", "Kiểm tra cập nhật…"), true, None::<&str>)?,
             &PredefinedMenuItem::separator(app)?,
             &MenuItem::with_id(app, SETTINGS, t("Settings…", "Cài đặt…"), true, Some("CmdOrCtrl+,"))?,
+            &MenuItem::with_id(app, LOCK, t("Lock Now", "Khoá ngay"), true, Some("CmdOrCtrl+L"))?,
             &PredefinedMenuItem::separator(app)?,
             &PredefinedMenuItem::services(app, Some(t("Services", "Dịch vụ")))?,
             &PredefinedMenuItem::separator(app)?,
@@ -250,6 +251,7 @@ pub fn menu_shortcut<R: Runtime>(app: AppHandle<R>, id: String) {
         ZOOM_OUT,
         ZOOM_RESET,
         TOGGLE_FULLSCREEN,
+        LOCK,
     ]
     .contains(&id.as_str())
     {

@@ -113,6 +113,7 @@ On Windows and Linux, use Ctrl instead of ⌘.
 | `⌘⇧H` | Back to the chat list |
 | `⌘+` / `⌘−` / `⌘0` | Zoom in / out / actual size |
 | `⌘,` | Settings |
+| `⌘L` | Lock MessDesk (asks for the App Lock password) |
 | `⌘/` | Show all shortcuts |
 | `⌘⌥M` (anywhere) | Show or hide MessDesk (Settings › General) |
 
