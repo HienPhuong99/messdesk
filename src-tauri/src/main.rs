@@ -8,6 +8,7 @@ mod fonts;
 mod i18n;
 mod icon;
 mod links;
+mod lock;
 mod menu;
 mod notify;
 mod recover;
@@ -53,7 +54,8 @@ fn main() {
                 // own window events then waited for that lock forever. Labels
                 // start again at popup-1 each run, so every call after the
                 // first one closed hung.
-                .with_filter(|label| !label.starts_with(webview::POPUP_PREFIX))
+                // Nor the lock window, which opens centred, at its one size.
+                .with_filter(|label| !label.starts_with(webview::POPUP_PREFIX) && label != lock::LOCK_WINDOW)
                 .build(),
         )
         .plugin(tauri_plugin_autostart::Builder::new().arg(AUTOSTART_ARG).build())
@@ -99,11 +101,20 @@ fn main() {
             menu::show_account_menu,
             menu::menu_shortcut,
             recover::restart_for_stuck_chats,
+            lock::report_activity,
+            lock::unlock,
+            lock::forget_lock,
+            lock::lock_status,
+            lock::set_lock_password,
+            lock::disable_lock,
+            lock::set_lock_timeout,
+            lock::lock_now,
         ])
         .on_menu_event(menu::handle)
         .setup(|app| {
             let handle = app.handle();
             let settings = settings::init(handle);
+            lock::init(handle);
             settings::refresh_login_item(handle);
             #[cfg(windows)]
             notify::register_app_id(handle, settings.app_name());
@@ -119,6 +130,9 @@ fn main() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            if let WindowEvent::Focused(true) = event {
+                lock::on_focus(window);
+            }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 if window.label() != MAIN_WINDOW {
                     return;
@@ -142,7 +156,17 @@ fn main() {
         });
 }
 
+/// Every way to bring MessDesk forward comes here; while the app is locked
+/// the lock window comes instead.
 pub fn show_main_window<R: Runtime>(app: &AppHandle<R>) {
+    if lock::is_locked(app) {
+        lock::show_lock_window(app);
+        return;
+    }
+    raise_main_window(app);
+}
+
+pub fn raise_main_window<R: Runtime>(app: &AppHandle<R>) {
     if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
         let _ = window.unminimize();
         let _ = window.show();

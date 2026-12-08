@@ -51,6 +51,14 @@ fn main() {
                 "show_download",
                 "check_for_updates",
                 "restart_for_stuck_chats",
+                "report_activity",
+                "unlock",
+                "forget_lock",
+                "lock_status",
+                "set_lock_password",
+                "disable_lock",
+                "set_lock_timeout",
+                "lock_now",
             ])),
     )
     .expect("failed to run tauri-build");

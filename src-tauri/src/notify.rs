@@ -56,13 +56,15 @@ pub async fn notify<R: Runtime>(
     if !settings.notifications {
         return Ok(());
     }
+    // Locked, a notification says only that a message came.
+    let preview = settings.notification_preview && !crate::lock::is_locked(&app);
     // What a notification says when it may not show the sender and message.
     let new_message = pick(Lang::from_setting(settings.language.as_deref()), "New message", "Tin nhắn mới");
     #[cfg(target_os = "macos")]
     if communication::available() {
         use base64::Engine;
         let decode = |data: Option<String>| data.and_then(|data| base64::engine::general_purpose::STANDARD.decode(data).ok());
-        let notification = if settings.notification_preview {
+        let notification = if preview {
             communication::Notification {
                 id,
                 title,
@@ -83,7 +85,7 @@ pub async fn notify<R: Runtime>(
         return Ok(());
     }
     let _ = (icon, image, message);
-    let (title, body) = if settings.notification_preview {
+    let (title, body) = if preview {
         (title, body)
     } else {
         (settings.app_name().to_owned(), new_message.to_owned())
@@ -240,6 +242,11 @@ pub fn apply_language(lang: Lang) {
 /// bringing MessDesk forward.
 #[cfg(target_os = "macos")]
 fn send_reply<R: Runtime>(app: &AppHandle<R>, id: i32, thread: String, text: String) {
+    // Locked, nothing is sent from a notification shown before the lock.
+    if crate::lock::is_locked(app) {
+        crate::lock::show_lock_window(app);
+        return;
+    }
     // Answering a chat reads it, as opening it does.
     communication::clear(thread.clone());
     let app_for_main = app.clone();
@@ -256,6 +263,10 @@ fn open_clicked<R: Runtime>(app: &AppHandle<R>, id: i32, thread: Option<String>)
     // Clicks arrive on a background thread.
     let _ = app.run_on_main_thread(move || {
         show_main_window(&app_for_main);
+        // Locked, the lock window came up; the chat isn't opened behind it.
+        if crate::lock::is_locked(&app_for_main) {
+            return;
+        }
         if let Some(window) = app_for_main.get_webview_window(MAIN_WINDOW) {
             let thread = serde_json::to_string(&thread).expect("JSON serializes");
             let _ = window.eval(format!("window.__messdeskNotificationClicked?.({id}, {thread})"));

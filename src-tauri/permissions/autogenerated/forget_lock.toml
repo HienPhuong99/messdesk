@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-forget-lock"
+description = "Enables the forget_lock command without any pre-configured scope."
+commands.allow = ["forget_lock"]
+
+[[permission]]
+identifier = "deny-forget-lock"
+description = "Denies the forget_lock command without any pre-configured scope."
+commands.deny = ["forget_lock"]

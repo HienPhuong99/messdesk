@@ -62,6 +62,9 @@ Không bao giờ commit khoá đó.
 - **Giao diện tập trung.** Lược bỏ News Feed, Reels và thanh công cụ; nút cửa sổ
   nổi trên trang như bản gốc.
 - **Ẩn trạng thái đang nhập.** Đối phương không thấy "đang nhập…" khi bạn soạn tin.
+- **Khoá ứng dụng.** Mật khẩu hỏi khi mở MessDesk và sau một lúc không dùng
+  (30 giây đến 1 giờ), như khoá màn hình điện thoại. Khi khoá, thông báo chỉ
+  ghi "Tin nhắn mới".
 - **Cài đặt Messenger tập trung.** Âm thanh, Không làm phiền, Dark Mode và trạng
   thái hoạt động nằm cạnh cài đặt của MessDesk, đồng bộ với điện thoại.
 - **Theme.** Giao diện Messenger gốc, hoặc kiểu Zalo, WhatsApp, Teams, đủ cả sáng lẫn

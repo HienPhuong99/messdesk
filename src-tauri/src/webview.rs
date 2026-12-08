@@ -45,6 +45,12 @@ pub fn messages_url() -> Url {
 
 pub fn create_main_window<R: Runtime>(app: &AppHandle<R>, settings: &Settings) -> tauri::Result<()> {
     let launched_at_login = std::env::args().any(|arg| arg == AUTOSTART_ARG);
+    let starts_hidden = launched_at_login && settings.start_hidden;
+    // With an app lock the chats load behind the lock window.
+    let locked = crate::lock::is_locked(app);
+    if locked && !starts_hidden {
+        crate::lock::show_lock_window(app);
+    }
     // On Windows the window opens empty (Tauri loads nothing for about:blank)
     // and allow_pinch loads Messenger, so it loads once.
     let first_url = if cfg!(windows) { "about:blank".parse().expect("a valid URL") } else { messages_url() };
@@ -52,7 +58,7 @@ pub fn create_main_window<R: Runtime>(app: &AppHandle<R>, settings: &Settings) -
         .title(settings.app_name())
         .inner_size(1100.0, 760.0)
         .min_inner_size(420.0, 520.0)
-        .visible(!(launched_at_login && settings.start_hidden))
+        .visible(!starts_hidden && !locked)
         .on_page_load(|window, payload| match payload.event() {
             PageLoadEvent::Started => {
                 PAGE_ARRIVED.store(true, Ordering::Relaxed);
@@ -152,6 +158,10 @@ pub fn open_settings<R: Runtime>(app: AppHandle<R>) {
 }
 
 pub fn open_settings_window<R: Runtime>(app: &AppHandle<R>) {
+    if crate::lock::is_locked(app) {
+        crate::lock::show_lock_window(app);
+        return;
+    }
     if let Some(window) = app.get_webview_window(SETTINGS_WINDOW) {
         let _ = window.show();
         let _ = window.set_focus();
@@ -344,7 +354,7 @@ fn configure<'a, R: Runtime, M: Manager<R>>(
 /// wry's defaults, so those come first: no mini menu or SmartScreen, autoplay,
 /// and the live checks' proxy.
 #[cfg(windows)]
-fn browser_args() -> String {
+pub(crate) fn browser_args() -> String {
     let args = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,IntensiveWakeUpThrottling \
                 --autoplay-policy=no-user-gesture-required \
                 --disable-background-timer-throttling --disable-renderer-backgrounding";
@@ -431,12 +441,20 @@ fn open_popup<R: Runtime>(
     let mut builder = WebviewWindowBuilder::new(app, &label, WebviewUrl::External(url))
         .title(settings::current(app).app_name())
         .window_features(features);
+    // Locked (a call coming in), it waits hidden behind the lock window.
+    let locked = crate::lock::is_locked(app);
+    if locked {
+        builder = builder.visible(false);
+    }
     if let Some((x, y)) = centred_on_main_window(app, size) {
         builder = builder.position(x, y);
     }
     match configure(builder, app, &label).build() {
         Ok(window) => {
             icon::apply_to(&window);
+            if locked {
+                crate::lock::hold_back(app, &label);
+            }
             NewWindowResponse::Create { window }
         }
         Err(err) => {

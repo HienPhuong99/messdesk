@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MessDesk</title>
+<style>
+  :root {
+    --bg: #f2f2f7;
+    --text: #1c1c1e;
+    --muted: #6e6e73;
+    --accent: #0a7cff;
+    --error: #d70015;
+    --control: #ffffff;
+    --control-border: rgba(0, 0, 0, 0.14);
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1e;
+      --text: #f2f2f7;
+      --muted: #98989f;
+      --error: #ff6961;
+      --control: #3a3a3c;
+      --control-border: rgba(255, 255, 255, 0.1);
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px 32px;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    text-align: center;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  svg { width: 44px; height: 44px; color: var(--accent); }
+  h1 { margin: 0; font-size: 18px; font-weight: 600; }
+  form { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+  input, button {
+    font: inherit;
+    color: var(--text);
+    background: var(--control);
+    border: 1px solid var(--control-border);
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button { cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.link { background: none; border: none; color: var(--accent); padding: 2px; }
+  button:disabled { opacity: 0.6; cursor: default; }
+  #error { min-height: 20px; margin: 0; color: var(--error); font-size: 12.5px; }
+  .hint { margin: 0; color: var(--muted); font-size: 12.5px; }
+</style>
+</head>
+<body>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+  </svg>
+  <h1 id="title">MessDesk is locked</h1>
+
+  <form id="unlock">
+    <input id="password" type="password" autocomplete="current-password" autofocus aria-label="Password" placeholder="Password">
+    <button class="primary" type="submit" id="open">Unlock</button>
+    <p id="error" role="alert"></p>
+    <button class="link" type="button" id="forgot">Forgot password?</button>
+  </form>
+
+  <form id="forget" hidden>
+    <p class="hint" id="forget-hint">MessDesk will sign out of Facebook and clear the chats saved on this computer, then turn the lock off. You'll sign in again with your Facebook password.</p>
+    <button class="primary" type="submit" id="forget-yes">Sign out and remove lock</button>
+    <button class="link" type="button" id="forget-no">Back</button>
+    <p id="forget-error" role="alert" class="hint"></p>
+  </form>
+
+<script>
+  const invoke = (command, args) => window.__TAURI_INTERNALS__.invoke(command, args);
+  const lang = window.__messdeskLang ?? 'en';
+  const say = (en, vi) => (lang === 'vi' ? vi : en);
+  const $ = (id) => document.getElementById(id);
+  document.documentElement.lang = lang;
+  $('title').textContent = say('MessDesk is locked', 'MessDesk đang khoá');
+  $('password').placeholder = say('Password', 'Mật khẩu');
+  $('password').setAttribute('aria-label', say('Password', 'Mật khẩu'));
+  $('open').textContent = say('Unlock', 'Mở khoá');
+  $('forgot').textContent = say('Forgot password?', 'Quên mật khẩu?');
+  $('forget-hint').textContent = say(
+    "MessDesk will sign out of Facebook and clear the chats saved on this computer, then turn the lock off. You'll sign in again with your Facebook password.",
+    'MessDesk sẽ đăng xuất Facebook và xoá dữ liệu chat lưu trên máy này, rồi tắt khoá. Bạn sẽ đăng nhập lại bằng mật khẩu Facebook.'
+  );
+  $('forget-yes').textContent = say('Sign out and remove lock', 'Đăng xuất và gỡ khoá');
+  $('forget-no').textContent = say('Back', 'Quay lại');
+
+  $('unlock').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const password = $('password').value;
+    if (!password) return;
+    $('open').disabled = true;
+    try {
+      await invoke('unlock', { password });
+    } catch (err) {
+      $('error').textContent = String(err);
+      $('password').select();
+    } finally {
+      $('open').disabled = false;
+    }
+  });
+  const showForget = (shown) => {
+    $('unlock').hidden = shown;
+    $('forget').hidden = !shown;
+    (shown ? $('forget-no') : $('password')).focus();
+  };
+  $('forgot').addEventListener('click', () => showForget(true));
+  $('forget-no').addEventListener('click', () => showForget(false));
+  $('forget').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    $('forget-yes').disabled = true;
+    $('forget-no').disabled = true;
+    $('forget-error').textContent = say('Signing out…', 'Đang đăng xuất…');
+    try {
+      await invoke('forget_lock');
+    } catch (err) {
+      $('forget-error').textContent = String(err);
+      $('forget-yes').disabled = false;
+      $('forget-no').disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

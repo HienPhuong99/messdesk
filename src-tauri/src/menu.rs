@@ -7,7 +7,7 @@ use tauri::{
 use crate::{
     about,
     i18n::{self, pick, Lang},
-    settings, show_main_window, update,
+    lock, settings, show_main_window, update,
     webview::{self, messages_url},
     MAIN_WINDOW,
 };
@@ -24,6 +24,7 @@ const NEW_MESSAGE: &str = "new-message";
 const NEXT_CHAT: &str = "next-chat";
 const PREVIOUS_CHAT: &str = "previous-chat";
 const SETTINGS: &str = "settings";
+const LOCK: &str = "lock";
 const LOG_OUT: &str = "log-out";
 const ZOOM_IN: &str = "zoom-in";
 const ZOOM_OUT: &str = "zoom-out";
@@ -85,6 +86,7 @@ fn tray_menu<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
             &MenuItem::with_id(app, MESSAGES, t("Open Chats", "Mở đoạn chat"), true, None::<&str>)?,
             &MenuItem::with_id(app, RELOAD, t("Reload", "Tải lại"), true, None::<&str>)?,
             &MenuItem::with_id(app, SETTINGS, t("Settings…", "Cài đặt…"), true, None::<&str>)?,
+            &MenuItem::with_id(app, LOCK, t("Lock Now", "Khoá ngay"), true, None::<&str>)?,
             &MenuItem::with_id(app, CHECK_FOR_UPDATES, t("Check for Updates…", "Kiểm tra cập nhật…"), true, None::<&str>)?,
             &MenuItem::with_id(app, ABOUT, t("About MessDesk", "Giới thiệu về MessDesk"), true, None::<&str>)?,
             &PredefinedMenuItem::separator(app)?,
@@ -256,6 +258,11 @@ pub fn menu_shortcut<R: Runtime>(app: AppHandle<R>, id: String) {
 }
 
 fn run<R: Runtime>(app: &AppHandle<R>, id: &str) {
+    // Locked, only what shows no chats works; the rest asks for the password.
+    if lock::is_locked(app) && ![ABOUT, CHECK_FOR_UPDATES, QUIT].contains(&id) {
+        lock::show_lock_window(app);
+        return;
+    }
     let window = app.get_webview_window(MAIN_WINDOW);
     match id {
         SHOW => show_main_window(app),
@@ -281,6 +288,7 @@ fn run<R: Runtime>(app: &AppHandle<R>, id: &str) {
             }
         }
         SETTINGS => webview::open_settings_window(app),
+        LOCK => lock::lock_or_set_up(app),
         ABOUT => about::show(app),
         CHECK_FOR_UPDATES => update::check_now(app),
         ZOOM_IN => settings::zoom_by(app, 1),

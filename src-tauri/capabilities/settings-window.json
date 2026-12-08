@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "settings-window",
-  "description": "The local Settings window reads and saves MessDesk's settings, Messenger's preferences through MessDesk's window, sends a test notification, lists, adds and removes themes and fonts, chooses or resets the app icon, and checks for updates.",
+  "description": "The local Settings window reads and saves MessDesk's settings, Messenger's preferences through MessDesk's window, sends a test notification, lists, adds and removes themes and fonts, chooses or resets the app icon, checks for updates, and sets, changes, turns off or uses the app lock.",
   "windows": [
     "settings"
   ],
@@ -20,6 +20,11 @@
     "allow-choose-app-icon",
     "allow-reset-app-icon",
     "allow-check-for-updates",
+    "allow-lock-status",
+    "allow-set-lock-password",
+    "allow-disable-lock",
+    "allow-set-lock-timeout",
+    "allow-lock-now",
     "core:app:allow-version"
   ]
 }

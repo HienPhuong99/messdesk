@@ -168,7 +168,7 @@ fn is_facebook_cookie_domain(domain: Option<&str>) -> bool {
     host == "facebook.com" || host.ends_with(".facebook.com")
 }
 
-fn logged_in_account<R: Runtime>(window: &WebviewWindow<R>) -> Result<Option<String>, String> {
+pub(crate) fn logged_in_account<R: Runtime>(window: &WebviewWindow<R>) -> Result<Option<String>, String> {
     let cookies = window.cookies().map_err(|err| err.to_string())?;
     Ok(cookies.into_iter().find_map(|c| {
         (c.name() == "c_user"
@@ -708,7 +708,7 @@ fn save<R: Runtime>(app: &AppHandle<R>, settings: &Settings) -> Result<(), Strin
 /// Writes the file beside itself, then moves it over the old one: if MessDesk
 /// stops halfway, the old file is still whole (moving replaces the file on
 /// Windows too).
-fn write_whole(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+pub(crate) fn write_whole(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let temporary = path.with_extension("json.tmp");
     path.parent().map_or(Ok(()), fs::create_dir_all)?;
     fs::write(&temporary, bytes)?;

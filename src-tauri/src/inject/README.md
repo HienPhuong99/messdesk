@@ -29,6 +29,7 @@ earlier part declares, and the numbers set that order.
 | 17-theme-hooks | Buttons, search box and quick reactions themes can ask for |
 | 18-notification-reply | Clicks on notifications and replying from them |
 | 19-account | Your picture and the account menu |
+| 19-activity | Tells the app lock that MessDesk is in use |
 | 19-downloads | Downloads from Facebook's CDN and unnamed ones; says when one is done, with Show in Finder |
 | 19-passkeys | Says why a passkey sign-in can't work in MessDesk and what to do instead (#9) |
 | 19-recover | Reloads the page by itself after the computer slept, when a connection stays down, on "Couldn't load chats" and when the encrypted chats stay stuck (then starts MessDesk again: recover.rs) |

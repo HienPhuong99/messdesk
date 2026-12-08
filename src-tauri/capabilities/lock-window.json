@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "lock-window",
+  "description": "The local lock window opens MessDesk with its password, or, when the password is forgotten, signs out of Facebook and takes the lock away. Only this window may: the Messenger page never can.",
+  "windows": [
+    "lock"
+  ],
+  "permissions": [
+    "allow-unlock",
+    "allow-forget-lock"
+  ]
+}

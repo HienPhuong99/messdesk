@@ -62,6 +62,9 @@ it has no password, so `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` stays unset) under
 - **Just your chats.** No feed, no reels, no top bar; the window buttons float
   over the page like the old app.
 - **Block Typing.** Nobody sees "typing…" while you draft.
+- **App lock.** A password, asked when MessDesk starts and after it sits
+  unused (30 seconds to an hour), like a phone's lock screen. Notifications say
+  only "New message" while it's locked.
 - **Messenger's settings in one place.** Sounds, Do Not Disturb, dark mode and
   active status next to MessDesk's own, synced with your phone.
 - **Themes.** Messenger's own look, or Zalo, WhatsApp and Teams looks, each in light
