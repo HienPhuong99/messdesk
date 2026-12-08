@@ -31,6 +31,11 @@ pub struct Settings {
     pub notifications: bool,
     /// Show the sender and text; otherwise just "New message".
     pub notification_preview: bool,
+    /// Locking by hand (tray, Ctrl+L/⌘L, Settings) takes the notifications already
+    /// shown out of Action Center / Notification Center.
+    pub clear_notifications_on_lock: bool,
+    /// The same when MessDesk locks on its own: unused for a while, or at start.
+    pub clear_notifications_on_auto_lock: bool,
     pub badge: bool,
     /// Closing the window keeps MessDesk running; otherwise it quits.
     pub close_to_tray: bool,
@@ -185,6 +190,8 @@ impl Default for Settings {
             start_hidden: false,
             notifications: true,
             notification_preview: true,
+            clear_notifications_on_lock: true,
+            clear_notifications_on_auto_lock: true,
             badge: true,
             close_to_tray: true,
             zoom: 1.0,

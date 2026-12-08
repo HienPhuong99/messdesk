@@ -64,7 +64,9 @@ it has no password, so `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` stays unset) under
 - **Block Typing.** Nobody sees "typing…" while you draft.
 - **App lock.** A password, asked when MessDesk starts and after it sits
   unused (30 seconds to an hour), like a phone's lock screen. Notifications say
-  only "New message" while it's locked.
+  only "New message" while it's locked, and those already shown leave Action
+  Center / Notification Center as it locks (by hand, on its own, or both: your
+  choice in Settings).
 - **Messenger's settings in one place.** Sounds, Do Not Disturb, dark mode and
   active status next to MessDesk's own, synced with your phone.
 - **Themes.** Messenger's own look, or Zalo, WhatsApp and Teams looks, each in light

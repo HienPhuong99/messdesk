@@ -364,6 +364,18 @@
       </span>
       <button type="button" id="lock-now" data-i18n="lock">Lock</button>
     </div>
+    <label class="row" data-lock-option>
+      <span class="label"><span data-i18n="clearOnLock">Clear notifications when locking by hand</span>
+        <span class="hint" data-i18n="clearOnLockHint">Lock Now, <kbd data-lock-keys></kbd> or the <span data-tray></span> menu: notifications already shown leave the notification list, so no one reads them there.</span>
+      </span>
+      <span class="switch"><input type="checkbox" data-key="clearNotificationsOnLock"><span></span></span>
+    </label>
+    <label class="row" data-lock-option>
+      <span class="label"><span data-i18n="clearOnAutoLock">Clear notifications when locking on its own</span>
+        <span class="hint" data-i18n="clearOnAutoLockHint">After MessDesk goes unused, and when it starts locked.</span>
+      </span>
+      <span class="switch"><input type="checkbox" data-key="clearNotificationsOnAutoLock"><span></span></span>
+    </label>
   </div>
 
   <h2 data-i18n="appearance">Appearance</h2>
@@ -512,6 +524,10 @@
     onlyAtStart: 'Chỉ khi mở MessDesk',
     lockNow: 'Khoá ngay',
     lockNowHint: 'Cũng có trong menu của biểu tượng ở <span data-tray></span>.',
+    clearOnLock: 'Xoá thông báo khi khoá chủ động',
+    clearOnLockHint: 'Khoá ngay, <kbd data-lock-keys></kbd> hoặc menu ở <span data-tray></span>: thông báo đã hiện được gỡ khỏi danh sách thông báo, để không ai đọc được ở đó.',
+    clearOnAutoLock: 'Xoá thông báo khi tự khoá',
+    clearOnAutoLockHint: 'Khi MessDesk không được dùng một lúc, và khi mở lên đang khoá.',
     lock: 'Khoá',
     hour1: '1 giờ',
     hours8: '8 giờ',
@@ -619,6 +635,7 @@
       el.textContent = mac ? say('menu bar', 'thanh menu') : say('tray', 'khay hệ thống');
     }
     document.querySelector('[data-zoom-shortcuts]').textContent = mac ? '⌘+  ⌘−  ⌘0' : 'Ctrl+  Ctrl−  Ctrl+0';
+    for (const el of document.querySelectorAll('[data-lock-keys]')) el.textContent = mac ? '⌘L' : 'Ctrl+L';
     for (const option of shortcutSelect.options) {
       if (option.value) option.textContent = mac ? option.value.replace('CmdOrCtrl', '⌘').replace('Alt', '⌥').replace('Shift', '⇧').replaceAll('+', '') : option.value.replace('CmdOrCtrl', 'Ctrl');
     }
@@ -649,6 +666,10 @@
     for (const id of ['lock-timeout-row', 'lock-now-row']) lockEl(id).classList.toggle('disabled', !on);
     lockEl('lock-timeout').disabled = !on;
     lockEl('lock-now').disabled = !on;
+    for (const row of document.querySelectorAll('[data-lock-option]')) {
+      row.classList.toggle('disabled', !on);
+      row.querySelector('input').disabled = !on;
+    }
     if (document.activeElement !== lockEl('lock-timeout')) lockEl('lock-timeout').value = String(lockStatus.timeoutSecs);
     if (lockMode) showLockForm(lockMode);
   }

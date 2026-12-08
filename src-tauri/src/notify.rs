@@ -204,6 +204,27 @@ pub fn clear_notifications(thread: String) {
     let _ = thread;
 }
 
+/// Takes every notification MessDesk has shown off the screen and out of the
+/// system's list (Action Center, Notification Center), so what they said can't
+/// be read while MessDesk is locked. A Mac build without Communication
+/// Notifications (unsigned) can't take its notifications back.
+pub fn clear_all<R: Runtime>(app: &AppHandle<R>) {
+    #[cfg(windows)]
+    {
+        use windows::{core::HSTRING, UI::Notifications::ToastNotificationManager};
+        let id = HSTRING::from(app.config().identifier.as_str());
+        if let Err(err) = ToastNotificationManager::History().and_then(|history| history.ClearWithId(&id)) {
+            eprintln!("could not clear the notifications: {err}");
+        }
+    }
+    #[cfg(target_os = "macos")]
+    if communication::available() {
+        communication::clear_all();
+    }
+    // Linux: those still on screen.
+    let _ = app.notification().remove_all_active();
+}
+
 /// A click on a notification brings MessDesk forward and replays the click in
 /// the page, so Messenger's own handler opens the right conversation.
 pub fn route_clicks<R: Runtime>(app: &AppHandle<R>) -> tauri_plugin_notification::Result<()> {
@@ -588,5 +609,9 @@ mod communication {
             }
         });
         center.getDeliveredNotificationsWithCompletionHandler(&remove);
+    }
+
+    pub fn clear_all() {
+        UNUserNotificationCenter::currentNotificationCenter().removeAllDeliveredNotifications();
     }
 }

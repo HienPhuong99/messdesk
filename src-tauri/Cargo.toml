@@ -114,4 +114,7 @@ objc2-user-notifications = { version = "0.3.2", default-features = false, featur
 # The photo viewer turns WebView2's zoom gestures on and off (webview.rs).
 webview2-com = "0.39"
 windows-core = "0.62"
+# Locking takes MessDesk's notifications out of Action Center (notify.rs);
+# already built for the notification plugin.
+windows = { version = "0.62", features = ["UI_Notifications"] }
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }

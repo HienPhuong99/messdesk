@@ -92,7 +92,31 @@ pub fn init<R: Runtime>(app: &AppHandle<R>) {
         forgetting: false,
         hidden: Vec::new(),
     })));
+    // What the last run's notifications said waits in Action Center.
+    if locked {
+        clear_notifications(app, How::Auto);
+    }
     watch_idle(app.clone());
+}
+
+/// How MessDesk came to lock: by hand (tray, Ctrl+L/⌘L, Settings), or on its
+/// own (unused for a while, or at start).
+#[derive(Clone, Copy)]
+pub enum How {
+    ByHand,
+    Auto,
+}
+
+/// Takes the notifications already shown away, when Settings asks for it.
+fn clear_notifications<R: Runtime>(app: &AppHandle<R>, how: How) {
+    let settings = settings::current(app);
+    let wanted = match how {
+        How::ByHand => settings.clear_notifications_on_lock,
+        How::Auto => settings.clear_notifications_on_auto_lock,
+    };
+    if wanted {
+        crate::notify::clear_all(app);
+    }
 }
 
 /// The password set, if any. A lock.json that can't be read keeps MessDesk
@@ -155,7 +179,7 @@ fn watch_idle<R: Runtime>(app: AppHandle<R>) {
                 }
             };
             if due {
-                lock(&app);
+                lock(&app, How::Auto);
             }
         }
     });
@@ -180,7 +204,7 @@ fn recent_input() -> bool {
 
 /// Hides every window with chats in it; the lock window comes up in their
 /// place if any was on screen (from the tray it waits until asked for).
-pub fn lock<R: Runtime>(app: &AppHandle<R>) {
+pub fn lock<R: Runtime>(app: &AppHandle<R>, how: How) {
     {
         let mut inner = inner(app);
         if inner.secret.is_none() || inner.locked {
@@ -188,6 +212,7 @@ pub fn lock<R: Runtime>(app: &AppHandle<R>) {
         }
         inner.locked = true;
     }
+    clear_notifications(app, how);
     let windows = app.webview_windows();
     // Minimized windows, and on macOS every window of a hidden app, count as
     // not visible but come back with a click.
@@ -237,7 +262,7 @@ fn remember<R: Runtime>(app: &AppHandle<R>, label: &str) {
 /// Tray › Lock Now: locks, or opens Settings to set a password first.
 pub fn lock_or_set_up<R: Runtime>(app: &AppHandle<R>) {
     if inner(app).secret.is_some() {
-        lock(app);
+        lock(app, How::ByHand);
     } else {
         webview::open_settings_window(app);
     }
@@ -614,7 +639,7 @@ pub fn set_lock_timeout<R: Runtime>(app: AppHandle<R>, secs: u64) -> Result<Lock
 
 #[tauri::command]
 pub fn lock_now<R: Runtime>(app: AppHandle<R>) {
-    lock(&app);
+    lock(&app, How::ByHand);
 }
 
 #[cfg(test)]

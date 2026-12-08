@@ -90,6 +90,7 @@ Mở bằng nút **Cài đặt** ở cuối cột trái, hoặc bấm `Ctrl+,`.
 | Quyền riêng tư › Ẩn trạng thái đang nhập | Người khác không thấy "đang nhập…" khi bạn soạn tin |
 | Quyền riêng tư › Che thông tin nhạy cảm | Che tên, nội dung và ảnh, dùng khi chụp hoặc chia sẻ màn hình |
 | Khoá ứng dụng › Mật khẩu | Khoá MessDesk như màn hình điện thoại: hỏi mật khẩu khi mở app và sau một lúc không dùng (Tự khoá sau: 30 giây đến 1 giờ). Khoá ngay bằng `Ctrl+L` hoặc menu ở khay hệ thống. Khi khoá, thông báo chỉ ghi "Tin nhắn mới". Quên mật khẩu thì MessDesk đăng xuất Facebook và gỡ khoá |
+| Khoá ứng dụng › Xoá thông báo khi khoá chủ động / khi tự khoá | Khi khoá, gỡ các thông báo đã hiện (có tên người gửi và nội dung) khỏi danh sách thông báo của Windows/macOS, để người khác không đọc được ở đó. Bật sẵn cả hai |
 | Giao diện › Theme | Zalo, WhatsApp, Teams, hoặc giao diện Messenger gốc, mỗi loại có bản sáng và tối |
 | Giao diện › Chế độ tối | Sáng, tối, hoặc Tự động theo Windows |
 | Giao diện › Phông chữ / Cỡ chữ | Đổi phông và cỡ chữ cho dễ đọc |
