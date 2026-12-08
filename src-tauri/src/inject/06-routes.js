@@ -6,8 +6,6 @@
   let lastPath = null;
   // Counts the chats opened, so work for one stops when another opens.
   let chatVisit = 0;
-  let lastScrollAt = -Infinity;
-  let syncActiveButton = () => {};
   const MEDIA = 'data-messdesk-media';
   let viewerOpen = false;
   let viewerCloseTimer;
@@ -35,7 +33,6 @@
       const chatOf = (path) => path?.match(/^\/messages\/(?:e2ee\/)?t\/([^/]+)/)?.[1] ?? path;
       const anotherChat = chatOf(location.pathname) !== chatOf(lastPath);
       lastPath = location.pathname;
-      syncActiveButton();
       if (anotherChat) chatVisit += 1;
       if (/^\/messages\/(e2ee\/)?t\//.test(lastPath)) {
         focusComposer();
@@ -86,23 +83,7 @@
   window.addEventListener('popstate', syncRoute);
   window.navigation?.addEventListener('currententrychange', syncRoute);
   // The viewer can open and close without a route change.
-  let viewerCheckShort = 0;
-  let viewerCheckLong = 0;
-  const checkViewerState = () => {
-    if (document.documentElement && viewerOpen !== isViewerOpen()) syncRoute();
-  };
-  const scheduleViewerCheck = () => {
-    clearTimeout(viewerCheckShort);
-    clearTimeout(viewerCheckLong);
-    viewerCheckShort = setTimeout(checkViewerState, 80);
-    viewerCheckLong = setTimeout(checkViewerState, 250);
-  };
-  document.addEventListener('click', scheduleViewerCheck, { capture: true, passive: true });
-  document.addEventListener('keydown', (event) => event.key === 'Escape' && scheduleViewerCheck(), { capture: true, passive: true });
-  setInterval(() => {
-    if (document.hidden || (!viewerOpen && performance.now() - lastScrollAt < 250)) return;
-    checkViewerState();
-  }, 400);
+  setInterval(() => document.documentElement && viewerOpen !== isViewerOpen() && syncRoute(), 200);
   withRoot(syncRoute);
 
   // Facebook links in a chat (reels, posts, profiles) open in the browser, so

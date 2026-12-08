@@ -36,7 +36,6 @@
       position: fixed; z-index: 2147483646; top: 0; left: 0; width: 6px; border-radius: 3px;
       background: rgba(128, 128, 128, 0.55); pointer-events: none;
       opacity: 0; transition: opacity 0.3s;
-      contain: strict;
       /* A layer of its own: moving it neither lays out nor repaints the page. */
       will-change: transform, opacity;
     }
@@ -45,14 +44,13 @@
   const indicator = document.createElement('div');
   indicator.id = 'messdesk-scroll-indicator';
   withRoot((root) => root.append(indicator));
-  // When something last scrolled (lastScrollAt is shared from 06-routes.js).
+  // When something last scrolled (the unread count waits for it to stop).
+  let lastScrollAt = -Infinity;
   let hideIndicator;
   let scrolled = null;
   let indicatorFrame = 0;
   let indicatorHeight = 0;
-  let indicatorVisible = false;
   let coverScroller = null;
-  let scrollerBox = null;
   let coverCheckedAt = -Infinity;
   let covered = false;
   // Once per frame (scroll events can come more often), when the page lays
@@ -64,18 +62,14 @@
     if (!scroller?.isConnected) return;
     const range = scroller.scrollHeight - scroller.clientHeight;
     if (range <= 1) return;
-    if (scroller !== coverScroller || !scrollerBox) {
-      scrollerBox = scroller.getBoundingClientRect();
-      coverScroller = scroller;
-      coverCheckedAt = -Infinity;
-    }
-    const box = scrollerBox;
-    const height = Math.round(Math.max(24, (box.height * scroller.clientHeight) / scroller.scrollHeight));
+    const box = scroller.getBoundingClientRect();
+    const height = Math.max(24, (box.height * scroller.clientHeight) / scroller.scrollHeight);
     const top = box.top + ((box.height - height) * scroller.scrollTop) / range;
     // The indicator floats above the whole page, so it stays hidden where
     // a menu or dialog covers the pane (it lets points through to them).
-    // Finding what is under a point is costly: only on gesture start or after 1200ms.
-    if (now - coverCheckedAt > 1200) {
+    // Finding what is under a point is costly: a few times a second.
+    if (scroller !== coverScroller || now - coverCheckedAt > 250) {
+      coverScroller = scroller;
       coverCheckedAt = now;
       covered = [top + 2, top + height / 2, top + height - 2].some((y) => {
         const el = document.elementFromPoint(box.right - 6, y);
@@ -84,29 +78,20 @@
     }
     clearTimeout(hideIndicator);
     if (covered) {
-      if (indicatorVisible) {
-        indicatorVisible = false;
-        indicator.style.opacity = '0';
-      }
+      indicator.style.opacity = '0';
       return;
     }
     if (height !== indicatorHeight) {
       indicatorHeight = height;
       indicator.style.height = `${height}px`;
     }
-    indicator.style.transform = `translate3d(${Math.round(box.right - 9)}px, ${top.toFixed(1)}px, 0)`;
-    if (!indicatorVisible) {
-      indicatorVisible = true;
-      indicator.style.opacity = '1';
-    }
+    indicator.style.transform = `translate(${box.right - 9}px, ${top}px)`;
+    indicator.style.opacity = '1';
     hideIndicator = setTimeout(() => {
-      indicatorVisible = false;
       indicator.style.opacity = '0';
       coverScroller = null;
-      scrollerBox = null;
     }, 800);
   };
-  window.addEventListener('resize', () => (scrollerBox = null), { passive: true });
   document.addEventListener(
     'scroll',
     (event) => {

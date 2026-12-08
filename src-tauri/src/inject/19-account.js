@@ -63,14 +63,13 @@
 
   // Facebook redraws the chat list header now and then, so check each second.
   setInterval(() => {
-    if (window.opener || !onChatsPage() || document.hidden || performance.now() - lastScrollAt < 500) return;
-    let button = document.getElementById(ACCOUNT);
-    if (button?.isConnected && account && button.dataset.picture === (contactPicture || account.picture)) return;
+    if (window.opener || !onChatsPage()) return;
     account = currentAccount() || account;
     // The header row holds "Chats" and the new message button.
     let header = document.querySelector('a[href="/messages/new/"]');
     while (header && !header.querySelector('h1')) header = header.parentElement;
     if (!header || !account) return;
+    let button = document.getElementById(ACCOUNT);
     if (!button) {
       button = document.createElement('div');
       button.id = ACCOUNT;

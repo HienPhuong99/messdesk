@@ -26,6 +26,7 @@
   avatarStyle.textContent = `
     html[${AVATARS_HIDDEN}] ${AVATAR_PLACES} :is(img:not([src*="emoji.php"]), svg image):not([${AVATAR}]) { visibility: hidden !important; }
   `;
+  withRoot((root) => root.append(avatarStyle));
   const initialPictures = new Map();
   const initialPicture = (name) => {
     const letter = (name.match(/[\p{L}\p{N}]/u)?.[0] ?? '').toLocaleUpperCase();
@@ -96,7 +97,7 @@
   const setHideAvatars = (hide) => {
     if (hide === privacy.hideAvatars) return;
     privacy.hideAvatars = hide;
-    withRoot((root) => (root.toggleAttribute(AVATARS_HIDDEN, hide), hide ? root.append(avatarStyle) : avatarStyle.remove()));
+    withRoot((root) => root.toggleAttribute(AVATARS_HIDDEN, hide));
     avatarWatcher.disconnect();
     clearInterval(avatarTimer);
     cancelAnimationFrame(pictureFrame);
@@ -323,8 +324,6 @@
   };
   const PART_DATA = 0x0d;
   const PART_CLOSE = 0x0e;
-  const textDecoder = new TextDecoder();
-  const textEncoder = new TextEncoder();
   // The frame with its requests edited, or null when nothing changed.
   const editFrame = (bytes) => {
     const parts = [];
@@ -339,10 +338,10 @@
       const end = pos + 6 + (bytes[pos + 3] | (bytes[pos + 4] << 8) | (bytes[pos + 5] << 16));
       if (end > bytes.length) return null;
       let part = bytes.subarray(pos, end);
-      const json = bytes[pos] === PART_DATA && end > pos + 8 ? textDecoder.decode(bytes.subarray(pos + 8, end)) : null;
-      const request = json && json.includes('"is_typing"') ? editJson(json, editRequest) : null;
+      const json = bytes[pos] === PART_DATA && end > pos + 8 ? new TextDecoder().decode(bytes.subarray(pos + 8, end)) : null;
+      const request = json && editJson(json, editRequest);
       if (request) {
-        const encoded = textEncoder.encode(request);
+        const encoded = new TextEncoder().encode(request);
         const length = encoded.length + 2;
         part = new Uint8Array(8 + encoded.length);
         part.set(bytes.subarray(pos, pos + 3));
