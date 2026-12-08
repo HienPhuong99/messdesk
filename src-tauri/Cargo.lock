@@ -2234,7 +2234,7 @@ dependencies = [
 
 [[package]]
 name = "messdesk"
-version = "0.1.44"
+version = "0.1.45"
 dependencies = [
  "base64 0.21.7",
  "block2",
