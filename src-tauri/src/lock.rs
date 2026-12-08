@@ -82,13 +82,7 @@ pub struct LockStatus {
 }
 
 pub fn init<R: Runtime>(app: &AppHandle<R>) {
-    // A lock.json that can't be read keeps MessDesk locked, with no password
-    // that opens it: only Forgot password does.
-    let secret = match lock_path(app).map(fs::read) {
-        Some(Ok(bytes)) => Some(serde_json::from_slice::<Secret>(&bytes).unwrap_or_else(|_| broken_secret())),
-        Some(Err(err)) if err.kind() != io::ErrorKind::NotFound => Some(broken_secret()),
-        _ => None,
-    };
+    let secret = read_secret(app);
     let locked = secret.is_some();
     app.manage(LockState(Mutex::new(Inner {
         secret,
@@ -99,6 +93,21 @@ pub fn init<R: Runtime>(app: &AppHandle<R>) {
         hidden: Vec::new(),
     })));
     watch_idle(app.clone());
+}
+
+/// The password set, if any. A lock.json that can't be read keeps MessDesk
+/// locked, with no password that opens it (`broken_secret`) until it can be
+/// read again, or Forgot password.
+fn read_secret<R: Runtime>(app: &AppHandle<R>) -> Option<Secret> {
+    match lock_path(app).map(fs::read) {
+        Some(Ok(bytes)) => Some(serde_json::from_slice::<Secret>(&bytes).unwrap_or_else(|_| broken_secret())),
+        Some(Err(err)) if err.kind() != io::ErrorKind::NotFound => Some(broken_secret()),
+        _ => None,
+    }
+}
+
+fn is_broken(secret: &Secret) -> bool {
+    secret.hash.is_empty()
 }
 
 fn inner<R: Runtime>(app: &AppHandle<R>) -> std::sync::MutexGuard<'_, Inner> {
@@ -340,8 +349,18 @@ fn open_up<R: Runtime>(app: &AppHandle<R>) {
 /// one past the free tries. With no password set there is nothing to check.
 async fn check<R: Runtime>(app: &AppHandle<R>, password: String) -> Result<(), String> {
     let lang = i18n::current(app);
+    // lock.json couldn't be read at start (an antivirus or a profile not yet
+    // there at login): it may be readable now.
+    // Read without the lock held: the read can be slow, which is why it failed.
+    let broken = inner(app).secret.as_ref().is_some_and(is_broken);
+    let reread = if broken { read_secret(app) } else { None };
     let secret = {
         let mut inner = inner(app);
+        if let Some(fresh) = reread.filter(|fresh| !is_broken(fresh)) {
+            if inner.secret.as_ref().is_some_and(is_broken) {
+                inner.secret = Some(fresh);
+            }
+        }
         let Some(secret) = inner.secret.clone() else { return Ok(()) };
         if inner.forgetting {
             return Err(pick(lang, "Signing out…", "Đang đăng xuất…").into());
@@ -369,8 +388,10 @@ async fn check<R: Runtime>(app: &AppHandle<R>, password: String) -> Result<(), S
         next.failures += 1;
         next.retry_at = wait_after(next.failures).map_or(0, |wait| unix_now() + wait.as_secs());
     }
-    // Saved before answering, so quitting doesn't skip the wait.
-    let saved = if right && !had_failures { Ok(()) } else { store(app, Some(&next)) };
+    // Saved before answering, so quitting doesn't skip the wait. Never over a
+    // lock.json that couldn't be read: that would replace the real password
+    // with none, for good.
+    let saved = if is_broken(&next) || (right && !had_failures) { Ok(()) } else { store(app, Some(&next)) };
     {
         let mut inner = inner(app);
         inner.checking = false;

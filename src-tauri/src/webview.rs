@@ -470,6 +470,13 @@ fn open_popup<R: Runtime>(
 /// of a screen MessDesk might not even be on.
 fn centred_on_main_window<R: Runtime>(app: &AppHandle<R>, size: Option<(f64, f64)>) -> Option<(f64, f64)> {
     let main = app.get_webview_window(MAIN_WINDOW)?;
+    // Windows reports a minimized window at -32000, -32000: a popup centred
+    // there could never be seen. The system places it instead. (macOS keeps
+    // a minimized window's frame, and the page's own place is off-screen there.)
+    #[cfg(windows)]
+    if main.is_minimized().unwrap_or(false) {
+        return None;
+    }
     let scale = main.scale_factor().ok()?;
     let position = main.outer_position().ok()?.to_logical::<f64>(scale);
     let main_size = main.outer_size().ok()?.to_logical::<f64>(scale);

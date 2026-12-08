@@ -145,3 +145,12 @@
     wait.observe(document, { childList: true });
   };
 
+  // For a timer whose work only changes what the window shows. On Windows
+  // this page's timers keep their full speed in the tray (browser_args in
+  // webview.rs), so such work skips its turns while the page is hidden and
+  // runs once as soon as it is shown again.
+  const whileShown = (work) => {
+    document.addEventListener('visibilitychange', () => document.hidden || work());
+    return () => document.hidden || work();
+  };
+

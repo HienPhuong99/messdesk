@@ -159,7 +159,7 @@
     else if (!details) detailsEdge.remove();
     markUi(main, list, log, details);
   };
-  setInterval(syncPanes, 1000);
+  setInterval(whileShown(syncPanes), 1000);
   // Opening a chat or its details is a click; look again once it has drawn.
   document.addEventListener(
     'click',

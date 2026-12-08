@@ -20,7 +20,7 @@
     if (inViewer !== viewerOpen) {
       viewerOpen = inViewer;
       clearInterval(viewerCloseTimer);
-      if (inViewer) viewerCloseTimer = setInterval(() => (placeViewerClose(), dropStaleZoom()), 100);
+      if (inViewer) viewerCloseTimer = setInterval(() => document.hidden || (placeViewerClose(), dropStaleZoom()), 100);
       else resetZoom();
       listenForViewerWheel(inViewer);
       // On macOS MessDesk gives the photo/video viewer a regular title bar, so
@@ -83,7 +83,7 @@
   window.addEventListener('popstate', syncRoute);
   window.navigation?.addEventListener('currententrychange', syncRoute);
   // The viewer can open and close without a route change.
-  setInterval(() => document.documentElement && viewerOpen !== isViewerOpen() && syncRoute(), 200);
+  setInterval(whileShown(() => document.documentElement && viewerOpen !== isViewerOpen() && syncRoute()), 200);
   withRoot(syncRoute);
 
   // Facebook links in a chat (reels, posts, profiles) open in the browser, so

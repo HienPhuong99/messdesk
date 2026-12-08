@@ -12,13 +12,13 @@
   const ACTIVE_BUTTON = 'data-messdesk-active-button';
   const chatPath = (path) => path.match(/^\/messages\/(?:e2ee\/)?t\/([^/]+)/)?.[1];
   let lastChatPath = null;
-  setInterval(() => {
+  setInterval(whileShown(() => {
     if (!/^\/messages(\/|$)/.test(location.pathname)) return;
     const chat = chatPath(location.pathname);
     const active = chat && chat === currentUserId() ? 'cloud' : 'chats';
     if (active === 'chats' && chat) lastChatPath = location.pathname;
     if (document.documentElement.getAttribute(ACTIVE_BUTTON) !== active) document.documentElement.setAttribute(ACTIVE_BUTTON, active);
-  }, 300);
+  }), 300);
   // Through the page's own link when there is one (a chat in the list), or
   // else as a reply from a notification opens its chat.
   const openPath = (path) => {
@@ -166,7 +166,8 @@
   // Messenger's search field, as ⌘K does, for the theme to show. It carries
   // the field's placeholder, so it reads in Facebook's language.
   const SEARCH_BOX = 'messdesk-search-box';
-  setInterval(() => {
+  // Not in call windows, which get no theme (20-theme.js).
+  if (!window.opener) setInterval(whileShown(() => {
     let box = document.getElementById(SEARCH_BOX);
     if (getComputedStyle(document.documentElement).getPropertyValue('--messdesk-search-box').trim() !== '1') return box?.remove();
     if (!box) {
@@ -181,7 +182,7 @@
     }
     const placeholder = document.querySelector('[role="navigation"] input[type="search"]')?.placeholder ?? '';
     if (box.textContent !== placeholder) box.textContent = placeholder;
-  }, 500);
+  }), 500);
 
   // A theme can put quick reactions in a message's hover actions (the Teams
   // look's emoji row): --messdesk-quick-reactions on :root, emoji as codepoints

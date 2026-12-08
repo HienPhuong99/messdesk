@@ -20,7 +20,7 @@
     } catch {}
     document.documentElement?.toggleAttribute(LOGGED_OUT, out);
   };
-  setInterval(syncLoggedOut, 1000);
+  setInterval(whileShown(syncLoggedOut), 1000);
   // Popups (call windows) keep a normal title bar.
   const titleBarInset = window.opener ? 0 : window.__messdeskTitleBarInset || 0;
   const inset = `${titleBarInset}px`;
@@ -173,5 +173,5 @@
     `;
     withRoot((root) => root.append(gradientStyle));
   };
-  setInterval(paintGradientBubbles, 1000);
+  setInterval(whileShown(paintGradientBubbles), 1000);
 

@@ -67,7 +67,7 @@ pub fn list_themes<R: Runtime>(app: AppHandle<R>) -> Vec<ThemeInfo> {
                 return None;
             }
             let id = path.file_stem()?.to_str()?.to_string();
-            let css = fs::read_to_string(&path).ok()?;
+            let css = read_css(&path).ok()?;
             Some(ThemeInfo {
                 name: header(&css, "name").unwrap_or_else(|| id.clone()),
                 id,
@@ -101,7 +101,7 @@ pub async fn add_theme<R: Runtime>(app: AppHandle<R>) -> Result<Option<String>, 
         return Ok(None);
     };
     let path = picked.into_path().map_err(|err| err.to_string())?;
-    let css = fs::read_to_string(&path).map_err(|err| match lang {
+    let css = read_css(&path).map_err(|err| match lang {
         Lang::En => format!("could not read {}: {err}", path.display()),
         Lang::Vi => format!("Không đọc được {}: {err}", path.display()),
     })?;
@@ -156,9 +156,17 @@ fn css<R: Runtime>(app: &AppHandle<R>, id: &str) -> Option<String> {
     if !is_id(id) {
         return None;
     }
-    let css = fs::read_to_string(folder(app)?.join(format!("{id}.css"))).ok()?;
+    let css = read_css(&folder(app)?.join(format!("{id}.css"))).ok()?;
     check(&css).ok()?;
     Some(old_hooks(&css))
+}
+
+/// A theme file's text without the byte-order mark Notepad saves: in the page
+/// it joined the first selector, so the first rule matched nothing, and the
+/// header (name, mode) was not found.
+fn read_css(path: &std::path::Path) -> std::io::Result<String> {
+    let css = fs::read_to_string(path)?;
+    Ok(css.strip_prefix('\u{feff}').map(str::to_owned).unwrap_or(css))
 }
 
 /// Themes made for fMess, the app this one is forked from, name the page's
@@ -205,7 +213,7 @@ fn check(css: &str) -> Result<(), Problem> {
     // The CSS is read the way the browser reads it, escapes, comments and
     // line breaks included: looking for "url(" in the text missed `\\75rl(`.
     let mut input = ParserInput::new(css);
-    walk(&mut Parser::new(&mut input)).map_err(|err| match err.kind {
+    walk(&mut Parser::new(&mut input), 0).map_err(|err| match err.kind {
         ParseErrorKind::Custom(problem) => problem,
         ParseErrorKind::Basic(_) => Problem::NotATheme,
     })
@@ -214,8 +222,16 @@ fn check(css: &str) -> Result<(), Problem> {
 /// Functions that load something or run script, besides url() and src().
 const LOADING: [&str; 6] = ["image-set", "-webkit-image-set", "image", "cross-fade", "element", "expression"];
 
+/// How deep blocks and functions may nest. Real themes stay far below it; a
+/// file nested thousands deep overflowed the main thread's stack (1 MB on
+/// Windows) each time the theme was applied, MessDesk's start included.
+const MAX_DEPTH: usize = 64;
+
 /// Every token of the CSS, inside blocks and functions too.
-fn walk<'i>(parser: &mut Parser<'i, '_>) -> Result<(), ParseError<'i, Problem>> {
+fn walk<'i>(parser: &mut Parser<'i, '_>, depth: usize) -> Result<(), ParseError<'i, Problem>> {
+    if depth > MAX_DEPTH {
+        return Err(parser.new_custom_error(Problem::NotATheme));
+    }
     while let Ok(token) = parser.next_including_whitespace_and_comments() {
         match token.clone() {
             Token::UnquotedUrl(url) if !is_data(&url) => return Err(parser.new_custom_error(Problem::Link)),
@@ -235,7 +251,7 @@ fn walk<'i>(parser: &mut Parser<'i, '_>) -> Result<(), ParseError<'i, Problem>> 
                 return Err(parser.new_custom_error(Problem::NotATheme));
             }
             Token::Function(_) | Token::ParenthesisBlock | Token::SquareBracketBlock | Token::CurlyBracketBlock => {
-                parser.parse_nested_block(walk)?;
+                parser.parse_nested_block(|nested| walk(nested, depth + 1))?;
             }
             _ => {}
         }
@@ -343,6 +359,19 @@ mod tests {
         assert!(check("a { background: \\75rl(data:image/png;base64,x) }").is_ok());
         // An escape that isn't one of those is fine.
         assert!(check("a::before { content: \"\\201C\" }").is_ok());
+        // Nesting deep enough to overflow a stack is refused, not followed.
+        assert!(check(&format!("a {{ b: {}x{} }}", "(".repeat(50), ")".repeat(50))).is_ok());
+        assert!(check(&format!("a {{ b: {}x{} }}", "(".repeat(100_000), ")".repeat(100_000))).is_err());
+    }
+
+    #[test]
+    fn reads_a_theme_saved_with_a_byte_order_mark() {
+        let path = std::env::temp_dir().join(format!("messdesk-bom-test-{}.css", std::process::id()));
+        fs::write(&path, "\u{feff}/* name: Mine\n   mode: light */\n:root {}").unwrap();
+        let css = read_css(&path).unwrap();
+        fs::remove_file(&path).unwrap();
+        assert_eq!(header(&css, "name").as_deref(), Some("Mine"));
+        assert_eq!(header(&css, "mode").as_deref(), Some("light"));
     }
 
     #[test]

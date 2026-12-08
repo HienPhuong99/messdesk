@@ -183,7 +183,7 @@ jobs:
             esac
           done
           ls -la stable
-          gh release upload "${{ github.ref_name }}" stable/* --clobber --repo "${{ github.repository }}"
+          gh release upload "$GITHUB_REF_NAME" stable/* --clobber --repo "$GITHUB_REPOSITORY"
 
       # Windows also as one .exe that runs without installing, for computers
       # that don't allow installing software. Built again with MESSDESK_PORTABLE
@@ -202,7 +202,7 @@ jobs:
           mkdir -p portable
           cp src-tauri/target/release/messdesk.exe portable/MessDesk-windows-portable.exe
           ls -la portable
-          gh release upload "${{ github.ref_name }}" portable/MessDesk-windows-portable.exe --clobber --repo "${{ github.repository }}"
+          gh release upload "$GITHUB_REF_NAME" portable/MessDesk-windows-portable.exe --clobber --repo "$GITHUB_REPOSITORY"
 
   # Each build adds its platforms to latest.json, the file the app's updater
   # reads, by downloading it and uploading it again: builds that finish together

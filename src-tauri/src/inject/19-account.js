@@ -62,7 +62,7 @@
   }
 
   // Facebook redraws the chat list header now and then, so check each second.
-  setInterval(() => {
+  setInterval(whileShown(() => {
     if (window.opener || !onChatsPage()) return;
     account = currentAccount() || account;
     // The header row holds "Chats" and the new message button.
@@ -92,7 +92,7 @@
       button.style.backgroundImage = account.picture ? `url("${account.picture}")` : '';
       button.textContent = account.picture ? '' : account.initial;
     }
-  }, 1000);
+  }), 1000);
 
   // Called from the account menu. Facebook's own Log Out item posts this
   // form, which carries the logout token, and Facebook signs out from there.

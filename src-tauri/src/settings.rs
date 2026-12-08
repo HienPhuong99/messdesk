@@ -253,10 +253,7 @@ pub struct SettingsView {
 }
 
 pub fn init<R: Runtime>(app: &AppHandle<R>) -> Settings {
-    let settings = settings_path(app)
-        .and_then(|path| fs::read(path).ok())
-        .and_then(|bytes| serde_json::from_slice(&bytes).ok())
-        .unwrap_or_default();
+    let settings = settings_path(app).map_or_else(Settings::default, |path| load(&path));
     app.manage(SettingsState(Mutex::new(Settings::clone(&settings))));
     app.manage(MessengerPrefsState::default());
     settings
@@ -365,6 +362,11 @@ pub fn messenger_sounds_on<R: Runtime>(app: &AppHandle<R>) -> bool {
 /// Messenger's own dialog may have changed.
 #[tauri::command]
 pub fn sync_messenger_prefs<R: Runtime>(app: AppHandle<R>, prefs: MessengerPrefs) -> Result<(), String> {
+    // From the page, which may send anything, and saved in settings.json: a
+    // value of any length would make that file as long.
+    if prefs.dark_mode.len() > 32 {
+        return Err("dark mode too long".into());
+    }
     let previous = app.state::<MessengerPrefsState>().0.lock().unwrap().replace(prefs.clone());
     if !matches!(previous, Some(previous) if previous.dark_mode == prefs.dark_mode) {
         // MessDesk's windows (Settings, title bars, menus) look like Messenger.
@@ -709,10 +711,44 @@ fn save<R: Runtime>(app: &AppHandle<R>, settings: &Settings) -> Result<(), Strin
 /// stops halfway, the old file is still whole (moving replaces the file on
 /// Windows too).
 pub(crate) fn write_whole(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
     let temporary = path.with_extension("json.tmp");
     path.parent().map_or(Ok(()), fs::create_dir_all)?;
-    fs::write(&temporary, bytes)?;
+    let mut file = fs::File::create(&temporary)?;
+    file.write_all(bytes)?;
+    // On disk before the move: otherwise a power cut can leave the moved file
+    // full of zeros (a lock.json no password opens).
+    file.sync_all()?;
+    drop(file);
     fs::rename(&temporary, path)
+}
+
+/// The saved settings, or the defaults. The page saves soon after it loads,
+/// so a settings.json that can't be used is copied aside first (to
+/// settings.json.bad) rather than lost. A read can fail for a moment at login
+/// (an antivirus or backup holding the file), so it is tried again.
+fn load(path: &Path) -> Settings {
+    let mut tries = 0;
+    let problem = loop {
+        match fs::read(path) {
+            Ok(bytes) => match serde_json::from_slice(&bytes) {
+                Ok(settings) => return settings,
+                Err(err) => break err.to_string(),
+            },
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Settings::default(),
+            Err(err) if tries == 2 => break err.to_string(),
+            Err(_) => {
+                tries += 1;
+                std::thread::sleep(std::time::Duration::from_millis(300));
+            }
+        }
+    };
+    let aside = path.with_extension("json.bad");
+    eprintln!("could not use {}: {problem}; starting from the defaults", path.display());
+    if let Err(err) = fs::copy(path, &aside) {
+        eprintln!("could not keep a copy at {}: {err}", aside.display());
+    }
+    Settings::default()
 }
 
 fn settings_path<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
@@ -732,6 +768,19 @@ mod tests {
         write_whole(&path, b"{\"zoom\": 1.25}").unwrap();
         assert_eq!(fs::read_to_string(&path).unwrap(), "{\"zoom\": 1.25}");
         assert!(!path.with_extension("json.tmp").exists(), "the temporary file is left behind");
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn keeps_a_settings_file_it_cannot_use() {
+        let dir = std::env::temp_dir().join(format!("messdesk-load-test-{}", std::process::id()));
+        let path = dir.join("settings.json");
+        assert_eq!(load(&path).zoom, Settings::default().zoom, "no file: the defaults");
+        write_whole(&path, b"{\"zoom\": 1.25}").unwrap();
+        assert_eq!(load(&path).zoom, 1.25);
+        write_whole(&path, b"\0\0\0\0").unwrap();
+        assert_eq!(load(&path).zoom, Settings::default().zoom);
+        assert_eq!(fs::read(path.with_extension("json.bad")).unwrap(), b"\0\0\0\0", "the file is kept aside");
         fs::remove_dir_all(dir).unwrap();
     }
 

@@ -94,6 +94,9 @@
     pictureFrame ||= requestAnimationFrame(() => ((pictureFrame = 0), coverPicturesIn(document)));
   });
   let avatarTimer = 0;
+  // Unmarked pictures stay hidden by the style above, so a hidden window can
+  // skip the scan; it runs again as soon as the window is shown.
+  const coverAll = whileShown(() => privacy.hideAvatars && coverPicturesIn(document));
   const setHideAvatars = (hide) => {
     if (hide === privacy.hideAvatars) return;
     privacy.hideAvatars = hide;
@@ -104,7 +107,7 @@
     pictureFrame = 0;
     if (hide) {
       withRoot((root) => avatarWatcher.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'href'] }));
-      avatarTimer = setInterval(() => coverPicturesIn(document), 1000);
+      avatarTimer = setInterval(coverAll, 1000);
       coverPicturesIn(document);
     } else for (const picture of document.querySelectorAll(`[${AVATAR}]`)) uncoverPicture(picture);
   };
