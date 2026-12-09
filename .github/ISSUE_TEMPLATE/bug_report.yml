@@ -1,28 +1,26 @@
-name: Bug report / Báo lỗi
-description: Something in MessDesk doesn't work / Có gì đó trong MessDesk không chạy đúng
+name: Báo lỗi
+description: Có gì đó trong MessDesk không hoạt động đúng
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting! English or Vietnamese, both are fine.
-        Cảm ơn bạn đã báo lỗi! Viết tiếng Việt hay tiếng Anh đều được.
+        Cảm ơn bạn đã báo lỗi! Vui lòng mô tả bằng tiếng Việt để nhóm bảo trì dễ theo dõi và tái hiện lỗi.
 
   - type: input
     id: version
     attributes:
-      label: MessDesk version / Phiên bản MessDesk
+      label: Phiên bản MessDesk
       description: |
-        In Settings, under Updates, or in About MessDesk (macOS: the MessDesk menu; Windows and Linux: the menu of MessDesk's icon in the tray).
         Xem trong Cài đặt, mục Cập nhật, hoặc Giới thiệu về MessDesk (macOS: menu MessDesk; Windows và Linux: menu của icon MessDesk ở khay hệ thống).
-      placeholder: "0.1.29"
+      placeholder: "0.1.48"
     validations:
       required: true
 
   - type: dropdown
     id: os
     attributes:
-      label: Operating system / Hệ điều hành
+      label: Hệ điều hành
       options:
         - "macOS (Apple Silicon: M1, M2…)"
         - macOS (Intel)
@@ -35,9 +33,8 @@ body:
   - type: input
     id: os-version
     attributes:
-      label: OS version / Phiên bản hệ điều hành
+      label: Phiên bản hệ điều hành
       description: |
-        On Linux, also the distribution and how you installed MessDesk (.deb, .rpm, AppImage).
         Trên Linux, ghi thêm bản phân phối và cách cài MessDesk (.deb, .rpm, AppImage).
       placeholder: "macOS 15.6 / Windows 11 24H2 / Ubuntu 24.04, .deb"
     validations:
@@ -46,9 +43,9 @@ body:
   - type: dropdown
     id: theme
     attributes:
-      label: Theme (Settings → Appearance) / Theme (Cài đặt → Giao diện)
+      label: Theme (Cài đặt → Giao diện)
       options:
-        - Messenger (default / mặc định)
+        - Messenger (mặc định)
         - Zalo
         - WhatsApp
         - Teams
@@ -58,36 +55,34 @@ body:
   - type: dropdown
     id: chats
     attributes:
-      label: Which chats? / Ở đoạn chat nào?
+      label: Ở đoạn chat nào?
       description: |
-        End-to-end encrypted chats show a lock 🔒 in the chat's details. They work differently, so it matters.
-        Đoạn chat mã hoá đầu cuối có hình ổ khoá 🔒 trong phần thông tin đoạn chat. Loại này chạy khác, nên cần biết.
+        Đoạn chat mã hoá đầu cuối có hình ổ khoá 🔒 trong phần thông tin đoạn chat. Loại này hoạt động khác, nên cần biết rõ.
       options:
-        - End-to-end encrypted / Mã hoá đầu cuối
-        - Not encrypted / Không mã hoá
-        - Both / Cả hai
-        - Not about chats / Không liên quan đoạn chat
-        - Not sure / Không rõ
+        - Mã hoá đầu cuối
+        - Không mã hoá
+        - Cả hai
+        - Không liên quan đoạn chat
+        - Không rõ
     validations:
       required: false
 
   - type: textarea
     id: what
     attributes:
-      label: What happened? / Chuyện gì xảy ra?
+      label: Chuyện gì đã xảy ra?
       description: |
-        And what you expected instead.
-        Và bạn mong nó chạy thế nào.
+        Mô tả lỗi gặp phải và cách bạn mong muốn nó hoạt động.
     validations:
       required: true
 
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce / Các bước để gặp lại lỗi
+      label: Các bước để gặp lại lỗi
       placeholder: |
-        1. Open a chat… / Mở một đoạn chat…
-        2. Click… / Bấm vào…
+        1. Mở một đoạn chat…
+        2. Bấm vào…
         3. …
     validations:
       required: false
@@ -95,23 +90,21 @@ body:
   - type: dropdown
     id: browser
     attributes:
-      label: Same in a browser? / Trên trình duyệt có bị không?
+      label: Trên trình duyệt có bị không?
       description: |
-        At facebook.com/messages in Chrome or Safari. If it happens there too, it's on Facebook's side.
-        Ở facebook.com/messages trên Chrome hay Safari. Nếu ở đó cũng bị thì lỗi từ phía Facebook.
+        Thử mở facebook.com/messages trên Chrome hay Safari. Nếu ở đó cũng bị thì lỗi xuất phát từ phía Facebook.
       options:
-        - Didn't try / Chưa thử
-        - "No, only in MessDesk / Không, chỉ MessDesk bị"
-        - "Yes, there too / Có, ở đó cũng bị"
+        - Chưa thử
+        - "Không, chỉ MessDesk bị"
+        - "Có, ở đó cũng bị"
     validations:
       required: false
 
   - type: textarea
     id: media
     attributes:
-      label: Screenshots or a video / Ảnh chụp hoặc video
+      label: Ảnh chụp hoặc video
       description: |
-        Drag them here. Hide names and messages you don't want public.
-        Kéo thả vào đây. Che tên và tin nhắn bạn không muốn công khai.
+        Kéo thả ảnh hoặc video vào đây. Nhớ che tên và tin nhắn bạn không muốn công khai.
     validations:
       required: false

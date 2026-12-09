@@ -306,7 +306,7 @@ release):
      none chosen (`customIcon` false).
 2. Debug build, choose the theme in Settings, check the Dock icon and the "App icon follows
    the theme" switch, then restore.
-3. Docs and site: `grep -rn -i whatsapp README.md README.vi.md site/ ui/` and add the new
+3. Docs and site: `grep -rn -i whatsapp README.md site/ ui/` and add the new
    theme everywhere it's listed:
    - `site/index.html`: carousel `<img data-shot>`, the theme buttons, `shot_title`,
      `shot_note`, `cmp_also`, the image list near the top.

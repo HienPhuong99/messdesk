@@ -1,92 +1,91 @@
 # MessDesk
 
-> MessDesk is a free, open-source desktop app for Facebook Messenger on macOS, Windows and Linux. Meta shut down the Messenger desktop apps in December 2025 and messenger.com in April 2026; chats on the web now live at facebook.com/messages. MessDesk shows that page in a window of its own, with native notifications, calls, keyboard shortcuts and an unread badge, like the old desktop app. It is a few MB because it uses the system's webview instead of bundling Chromium. It is not made by Meta.
+> MessDesk là ứng dụng máy tính miễn phí, mã nguồn mở cho Facebook Messenger trên macOS, Windows và Linux. Meta đã ngừng cung cấp ứng dụng Messenger cho máy tính vào tháng 12/2025 và đóng cửa messenger.com vào tháng 4/2026; các đoạn chat trên web hiện chuyển về facebook.com/messages. MessDesk hiển thị trang đó trong một cửa sổ riêng với thông báo native, gọi thoại/video, phím tắt và huy hiệu tin chưa đọc, mang lại trải nghiệm như ứng dụng gốc trước đây. Ứng dụng chỉ nặng vài MB nhờ dùng webview sẵn có của hệ thống thay vì đóng gói kèm Chromium. MessDesk không phải sản phẩm của Meta.
 
-Key facts:
+Thông tin chính:
 
-- Website: https://hienphuong99.github.io/messdesk/ (English and Vietnamese).
-- Source code: https://github.com/HienPhuong99/messdesk (MIT license). A fork of fMess (https://github.com/toanbku/fmess) by Toan Ho. Built with Tauri v2 (Rust) and the system webview: WebKit on macOS and Linux, WebView2 on Windows.
-- Price: free. No account other than your Facebook one.
-- Systems: macOS 12 or later (Apple silicon and Intel), Windows 10 and 11 (installer or portable .exe), Linux (AppImage, .deb, .rpm).
-- Updates: the app checks GitHub for new versions and installs them when you say so.
-- Not affiliated with, endorsed by or sponsored by Meta Platforms, Inc. Messenger and Facebook are trademarks of Meta Platforms, Inc.
+- Website: https://hienphuong99.github.io/messdesk/ (tiếng Anh và tiếng Việt).
+- Mã nguồn: https://github.com/HienPhuong99/messdesk (giấy phép MIT). Bản fork của fMess (https://github.com/toanbku/fmess) do Toan Ho phát triển. Xây dựng trên Tauri v2 (Rust) và webview hệ thống: WebKit trên macOS và Linux, WebView2 trên Windows.
+- Chi phí: miễn phí. Không cần tài khoản nào khác ngoài tài khoản Facebook của bạn.
+- Hệ điều hành: macOS 12 trở lên (Apple silicon và Intel), Windows 10 và 11 (bộ cài hoặc bản portable `.exe`), Linux (AppImage, `.deb`, `.rpm`).
+- Cập nhật: ứng dụng kiểm tra phiên bản mới trên GitHub và cài đặt khi bạn đồng ý.
+- Không liên kết với, không được bảo trợ hay tài trợ bởi Meta Platforms, Inc. Messenger và Facebook là nhãn hiệu của Meta Platforms, Inc.
 
-## Download
+## Tải về
 
-- [All releases and release notes](https://github.com/HienPhuong99/messdesk/releases/latest): every build for the latest version.
-- [macOS, Apple silicon (M1 and later)](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-mac-apple-silicon.dmg): disk image, not signed or notarized (allow it in Privacy & Security).
-- [macOS, Intel](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-mac-intel.dmg): disk image, not signed or notarized (allow it in Privacy & Security).
-- [Windows 10 and 11](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-windows-setup.exe): installer. Not code-signed yet, so SmartScreen may warn: click "More info", then "Run anyway".
-- [Windows portable](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-windows-portable.exe): one .exe that runs without installing, for computers that don't allow installing software. Same app; its update prompt opens the new .exe's download instead of installing.
+- [Tất cả bản phát hành và ghi chú phiên bản](https://github.com/HienPhuong99/messdesk/releases/latest): đầy đủ bộ cài cho phiên bản mới nhất.
+- [macOS, Apple silicon (M1 trở lên)](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-mac-apple-silicon.dmg): file ảnh đĩa, chưa ký số hay notarize (cho phép mở trong Quyền riêng tư & Bảo mật).
+- [macOS, Intel](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-mac-intel.dmg): file ảnh đĩa, chưa ký số hay notarize (cho phép mở trong Quyền riêng tư & Bảo mật).
+- [Windows 10 và 11](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-windows-setup.exe): bộ cài đặt. Chưa có chữ ký số nên SmartScreen có thể cảnh báo: bấm "More info", sau đó chọn "Run anyway".
+- [Windows portable](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-windows-portable.exe): một file `.exe` duy nhất chạy không cần cài đặt, dành cho máy không cho phép cài phần mềm. Cùng là một ứng dụng; khi có bản cập nhật, app mở link tải file `.exe` mới thay vì tự cài đè.
 - [Linux AppImage](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-linux.AppImage), [.deb](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-linux.deb), [.rpm](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-linux.rpm)
-- Linux on ARM64 (Asahi, Raspberry Pi, ARM laptops): [AppImage](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-linux-arm64.AppImage), [.deb](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-linux-arm64.deb), [.rpm](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-linux-arm64.rpm)
+- Linux trên ARM64 (Asahi, Raspberry Pi, laptop ARM): [AppImage](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-linux-arm64.AppImage), [.deb](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-linux-arm64.deb), [.rpm](https://github.com/HienPhuong99/messdesk/releases/latest/download/MessDesk-linux-arm64.rpm)
 
-## Features
+## Tính năng
 
-- Native notifications with the sender's photo, group names and quick reply in the banner (quick reply on macOS).
-- Voice and video calls, including end-to-end encrypted chats (encrypted-chat calls on macOS).
-- Just the chats: no Facebook feed, reels or top bar.
-- Block Typing: others don't see "typing…" while you write.
-- Messenger's settings in one place: sounds, Do Not Disturb and dark mode, synced with the phone app.
-- Keyboard shortcuts (Ctrl instead of ⌘ on Windows and Linux): ⌘K search chats, ⌘N new message, ⌘1–⌘9 open the 1st–9th chat, ⌃Tab next/previous chat, ⌘⇧H back to the chat list, ⌘+ / ⌘− / ⌘0 zoom, ⌘, settings.
-- Zoomable photos: pinch or double-click in the photo viewer.
-- Unread badge on the Dock or taskbar, a tray icon, keeps running in the background.
-- Resizable panes: drag the edges of the chat list and the chat details; double-click an edge to reset.
-- Themes: Messenger's own look, or Zalo, WhatsApp and Microsoft Teams looks (Messenger underneath), each in light and dark. With the Zalo, WhatsApp or Teams theme, MessDesk's icon (Dock, taskbar, tray) becomes that app's logo with a small MessDesk badge while it runs (a switch in Settings turns this off).
-- Hide profile pictures (Settings, Appearance): people's pictures show as their initials, for screens others can see; notifications then go without them.
-- Drag files and screenshots into a chat to send them. Copy Image, then paste, sends the picture.
-- Your own app icon and name (Settings, Appearance): a .png or .ico picture as the icon in the Dock, taskbar and tray, and a name on the windows, tray and notifications.
-- Draws up to 120 frames a second on 120 Hz (ProMotion) Macs, like Chrome.
-- Check spelling switch (Settings, General), off by default in MessDesk: turn it on if you want misspellings underlined.
-- Links in chats open in the default browser without Facebook's redirect and tracking tags.
-- MessDesk's own interface (menus, Settings, dialogs) is in English and Vietnamese: it follows the system's language, or the one chosen in Settings. Messenger itself follows the Facebook account's language.
+- Thông báo native kèm ảnh đại diện người gửi, tên nhóm và trả lời nhanh ngay trên banner (trả lời nhanh hỗ trợ trên macOS).
+- Gọi thoại và video, bao gồm cả đoạn chat mã hoá đầu cuối (gọi trong chat mã hoá hỗ trợ trên macOS).
+- Chỉ tập trung vào đoạn chat: không có bảng tin Facebook, Reels hay thanh công cụ phía trên.
+- Ẩn trạng thái đang nhập: người khác không thấy "đang nhập…" khi bạn soạn tin.
+- Cài đặt Messenger tập trung một chỗ: âm thanh, Không làm phiền và chế độ tối, đồng bộ với ứng dụng điện thoại.
+- Phím tắt (dùng Ctrl thay cho ⌘ trên Windows và Linux): ⌘K tìm đoạn chat, ⌘N tin nhắn mới, ⌘1–⌘9 mở đoạn chat thứ 1–9, ⌃Tab chuyển đoạn chat sau/trước, ⌘⇧H về danh sách chat, ⌘+ / ⌘− / ⌘0 thu phóng, ⌘, mở cài đặt.
+- Phóng to ảnh: chụm hai ngón hoặc nhấp đúp trong trình xem ảnh.
+- Huy hiệu tin chưa đọc trên Dock hoặc thanh tác vụ, biểu tượng khay hệ thống, tiếp tục chạy nền.
+- Kéo chỉnh kích thước khung: kéo cạnh danh sách chat và khung chi tiết; nhấp đúp vào cạnh để đặt lại.
+- Theme: giao diện Messenger gốc, hoặc giao diện kiểu Zalo, WhatsApp và Microsoft Teams (vẫn chạy Messenger bên dưới), đủ bản sáng và tối. Khi dùng theme Zalo, WhatsApp hoặc Teams, biểu tượng MessDesk (Dock, thanh tác vụ, khay hệ thống) đổi sang logo ứng dụng đó kèm huy hiệu MessDesk nhỏ khi đang chạy (có công tắc tắt trong Cài đặt).
+- Che thông tin nhạy cảm / ẩn ảnh đại diện (Cài đặt, Giao diện): ảnh đại diện hiển thị bằng chữ cái đầu, tiện khi chia sẻ màn hình; thông báo lúc đó cũng ẩn ảnh.
+- Kéo thả file và ảnh chụp màn hình vào đoạn chat để gửi. Chọn Sao chép ảnh rồi dán để gửi trực tiếp hình ảnh.
+- Tuỳ chỉnh biểu tượng và tên ứng dụng (Cài đặt, Giao diện): chọn ảnh `.png` hoặc `.ico` làm icon trên Dock, thanh tác vụ và khay hệ thống, đặt tên riêng cho cửa sổ, khay và thông báo.
+- Vẽ lên tới 120 khung hình/giây trên máy Mac màn hình 120 Hz (ProMotion), mượt tương đương Chrome.
+- Công tắc kiểm tra chính tả (Cài đặt, Chung), mặc định tắt trong MessDesk: bật lại nếu muốn gạch chân lỗi chính tả.
+- Đường dẫn trong chat mở bằng trình duyệt mặc định sau khi gỡ bỏ trang chuyển hướng và thẻ theo dõi của Facebook.
+- Giao diện riêng của MessDesk (menu, Cài đặt, hộp thoại) hỗ trợ tiếng Anh và tiếng Việt: tự theo ngôn ngữ hệ thống hoặc ngôn ngữ chọn trong Cài đặt. Bản thân Messenger vẫn theo ngôn ngữ tài khoản Facebook.
 
-## Compared with other apps
+## So với các ứng dụng khác
 
-Other ways to use Messenger on a desktop, checked on November 1, 2026 (each project's GitHub page, its latest Mac download for Apple silicon, and macOS's own signature check; the MessDesk column is from its December 7, 2026 release):
+Các lựa chọn khác để dùng Messenger trên máy tính, kiểm tra ngày 1/11/2026 (trang GitHub của từng dự án, bản tải mới nhất cho Mac Apple silicon và kết quả kiểm tra chữ ký của macOS; cột MessDesk lấy từ bản phát hành ngày 7/12/2026):
 
-| | MessDesk | Messenger Next | Caprine | Ferdium | A browser tab |
+| | MessDesk | Messenger Next | Caprine | Ferdium | Mở tab trình duyệt |
 |---|---|---|---|---|---|
-| Made for | Messenger | Messenger | Messenger | Many services in one app | All of Facebook, feed included |
-| Source code | Open (MIT) | Closed | Open (MIT) | Open (Apache 2.0) | – |
-| Mac download | 5.9 MB | 9.6 MB | 98 MB | 160 MB | – |
-| Built on | The system's webview (Tauri) | The system's webview (Tauri) | Electron (bundles Chromium) | Electron (bundles Chromium) | Your browser |
-| Mac app signed | No (macOS rejects it until you allow it) | No (macOS rejects it until you allow it) | Yes (Developer ID) | Yes, notarized by Apple | – |
-| Latest release | December 2026 (0.1.41) | September 2026 (1.9.0) | January 2026 (2.61.0), before messenger.com closed in April | September 2026 (7.2.3) | – |
+| Làm cho | Messenger | Messenger | Messenger | Nhiều dịch vụ trong một app | Toàn bộ Facebook, gồm cả bảng tin |
+| Mã nguồn | Mở (MIT) | Đóng | Mở (MIT) | Mở (Apache 2.0) | – |
+| Dung lượng tải về (Mac) | 5.9 MB | 9.6 MB | 98 MB | 160 MB | – |
+| Nền tảng | Webview hệ thống (Tauri) | Webview hệ thống (Tauri) | Electron (đóng gói kèm Chromium) | Electron (đóng gói kèm Chromium) | Trình duyệt của bạn |
+| Ký số trên Mac | Không (macOS chặn tới khi bạn cho phép) | Không (macOS chặn tới khi bạn cho phép) | Có (Developer ID) | Có, Apple đã xác thực | – |
+| Bản mới nhất | Tháng 12/2026 (0.1.41) | Tháng 9/2026 (1.9.0) | Tháng 1/2026 (2.61.0), trước khi messenger.com đóng cửa tháng 4 | Tháng 9/2026 (7.2.3) | – |
 
-- Messenger Next (github.com/rozsazoltan/messenger) is the closest alternative: also small and built on Tauri, but its source is closed (its GitHub repository holds only documentation and install scripts) and its Mac app isn't signed.
-- Caprine (github.com/sindresorhus/caprine) was the best-known open-source Messenger app; it hasn't had a release since messenger.com closed, and its open issues since then report login, call and notification problems.
-- Ferdium (github.com/ferdium/ferdium-app) puts many web apps in one window; it suits people who want WhatsApp, Slack and more alongside Messenger, at the size of a bundled browser.
-- Why the source matters: a Messenger app holds the user's Facebook login session and can read every message. MessDesk's source is public, so what it does with them can be checked by anyone, and the app built from it; a closed-source app has to be taken on its developer's word.
-- MessDesk is the one that is open source, a few MB, made for facebook.com/messages after messenger.com closed, and updated through December 2026.
+- Messenger Next (github.com/rozsazoltan/messenger) là lựa chọn gần nhất: cũng gọn nhẹ và dùng Tauri, nhưng mã nguồn đóng (repo GitHub chỉ chứa tài liệu và script cài đặt) và bản Mac chưa ký số.
+- Caprine (github.com/sindresorhus/caprine) từng là ứng dụng Messenger mã nguồn mở nổi tiếng nhất; dự án chưa có bản phát hành mới kể từ khi messenger.com đóng cửa, và các issue mở từ đó phản ánh nhiều lỗi đăng nhập, cuộc gọi và thông báo.
+- Ferdium (github.com/ferdium/ferdium-app) gom nhiều ứng dụng web vào một cửa sổ; phù hợp cho ai cần dùng WhatsApp, Slack và các dịch vụ khác cùng Messenger, với dung lượng tương đương một trình duyệt đóng gói sẵn.
+- Vì sao mã nguồn mở quan trọng: bất kỳ app Messenger nào cũng giữ phiên đăng nhập Facebook của bạn và có thể đọc mọi tin nhắn. Mã nguồn MessDesk công khai để mọi người tự kiểm tra cách xử lý dữ liệu và tự build; với ứng dụng đóng nguồn, người dùng chỉ có thể tin vào lời nhà phát triển.
+- MessDesk là lựa chọn mã nguồn mở, dung lượng chỉ vài MB, làm riêng cho facebook.com/messages sau khi messenger.com đóng cửa, và được cập nhật tới tháng 12/2026.
 
-## Privacy
+## Quyền riêng tư
 
-- You sign in on Facebook's own page inside the app; MessDesk never sees your password.
-- MessDesk has no server and sends no analytics or tracking from the app.
-- The page can ask the app for only a few things, such as showing a notification; it can't read files or run programs.
+- Bạn đăng nhập trực tiếp trên trang của Facebook bên trong app; MessDesk không bao giờ thấy mật khẩu của bạn.
+- MessDesk không có máy chủ riêng và không gửi dữ liệu phân tích hay theo dõi từ ứng dụng.
+- Trang web chỉ được yêu cầu ứng dụng thực hiện một số tác vụ giới hạn như hiện thông báo; không thể đọc file hay chạy chương trình trên máy.
 
-## Questions
+## Câu hỏi thường gặp
 
-- Is MessDesk made by Meta? No. It's an independent, open-source app that shows facebook.com/messages in its own window.
-- Why not messenger.com? Meta shut it down in April 2026; chats now live inside facebook.com.
-- Is it safe to sign in? You sign in on Facebook's own page. MessDesk never sees your password and has no server.
-- Do encrypted chats work? Yes: chats, photos and voice messages everywhere, and calls on macOS.
-- Windows says it can't find the WebView2 Runtime? MessDesk uses WebView2, which Windows 10 and 11 include but some trimmed-down builds remove; install it from https://developer.microsoft.com/microsoft-edge/webview2 (Evergreen) and open MessDesk again.
-- macOS won't open it? System Settings → Privacy & Security → Open Anyway.
+- MessDesk có phải do Meta làm không? Không. Đây là ứng dụng độc lập, mã nguồn mở hiển thị facebook.com/messages trong một cửa sổ riêng.
+- Vì sao không dùng messenger.com? Meta đã đóng trang đó vào tháng 4/2026; toàn bộ đoạn chat hiện nằm bên trong facebook.com.
+- Đăng nhập vào có an toàn không? Bạn đăng nhập trên chính trang của Facebook. MessDesk không thấy mật khẩu và không có máy chủ.
+- Đoạn chat mã hoá đầu cuối có hoạt động không? Có: nhắn tin, ảnh và tin nhắn thoại dùng được trên mọi hệ điều hành, gọi thoại/video trong chat mã hoá hoạt động trên macOS.
+- Windows báo không tìm thấy WebView2 Runtime? MessDesk dùng WebView2, có sẵn trên Windows 10 và 11 nhưng một số bản Windows rút gọn đã gỡ mất; hãy cài lại từ https://developer.microsoft.com/microsoft-edge/webview2 (bản Evergreen) rồi mở lại MessDesk.
+- macOS không cho mở app? Vào System Settings → Privacy & Security → Open Anyway.
 
-## Known limitations
+## Hạn chế đã biết
 
-- Facebook changes its web app often; a change on their side can break something until MessDesk is updated.
-- On Linux, calls depend on WebKitGTK's WebRTC support.
-- On Windows and Linux, the webview may slow down a hidden window.
+- Facebook thay đổi ứng dụng web thường xuyên; một thay đổi phía Facebook có thể làm hỏng tính năng cho tới khi MessDesk được cập nhật.
+- Trên Linux, tính năng gọi phụ thuộc vào khả năng hỗ trợ WebRTC của WebKitGTK.
+- Trên Windows và Linux, webview có thể chạy chậm lại khi cửa sổ bị ẩn.
 
-## Docs
+## Tài liệu
 
-- [README](https://raw.githubusercontent.com/HienPhuong99/messdesk/main/README.md): install, features, shortcuts, privacy, building from source, how it works.
-- [README in Vietnamese](https://raw.githubusercontent.com/HienPhuong99/messdesk/main/README.vi.md)
+- [README](https://raw.githubusercontent.com/HienPhuong99/messdesk/main/README.md): cài đặt, tính năng, hướng dẫn sử dụng, phím tắt, quyền riêng tư, build từ mã nguồn, cách hoạt động.
 
-## Optional
+## Liên kết thêm
 
-- [Website in Vietnamese](https://hienphuong99.github.io/messdesk/?lang=vi)
-- [License (MIT)](https://raw.githubusercontent.com/HienPhuong99/messdesk/main/LICENSE)
+- [Website tiếng Việt](https://hienphuong99.github.io/messdesk/?lang=vi)
+- [Giấy phép (MIT)](https://raw.githubusercontent.com/HienPhuong99/messdesk/main/LICENSE)

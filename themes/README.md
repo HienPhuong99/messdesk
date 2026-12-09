@@ -1,99 +1,65 @@
-# MessDesk themes
+# Theme cho MessDesk
 
-A theme changes how Messenger looks inside MessDesk. It is one CSS file: MessDesk puts it in the
-page, and you pick it in **Settings › Theme**. Messenger stays underneath, so everything
-keeps working. Zalo, WhatsApp and Teams come with MessDesk. You can add your own, and send
-one in for everybody.
+Theme thay đổi giao diện của Messenger bên trong MessDesk. Mỗi theme chỉ là một file CSS: MessDesk chèn nó vào trang, và bạn chọn trong **Cài đặt › Theme**. Messenger vẫn chạy bên dưới nên mọi tính năng đều hoạt động bình thường. Zalo, WhatsApp và Teams đã được đóng gói sẵn cùng MessDesk. Bạn có thể tự thêm theme của riêng mình, và gửi đóng góp để mọi người cùng dùng.
 
-## Use a theme file
+## Dùng file theme
 
-1. **Settings › Theme › Add…** and pick the `.css` file. MessDesk checks it, keeps a copy and
-   selects it. **Remove** takes the selected one away again.
-2. The copy lives in MessDesk's data folder, named after the file:
+1. Vào **Cài đặt › Theme › Thêm…** rồi chọn file `.css`. MessDesk sẽ kiểm tra file, lưu một bản sao và chọn áp dụng ngay. Bấm **Xoá** để gỡ theme đang chọn.
+2. Bản sao được lưu trong thư mục dữ liệu của MessDesk, đặt tên theo file gốc:
 
-   | System | Folder |
+   | Hệ điều hành | Thư mục |
    |---|---|
    | macOS | `~/Library/Application Support/io.github.hienphuong99.messdesk/themes/` |
    | Windows | `%APPDATA%\io.github.hienphuong99.messdesk\themes\` |
    | Linux | `~/.local/share/io.github.hienphuong99.messdesk/themes/` |
 
-3. To work on a theme, edit that copy (or build straight into it) and **Reload**
-   (Cmd+R on macOS, Ctrl+R on Windows and Linux). MessDesk reads the file again on every
-   page load. No build of MessDesk is needed.
+3. Khi đang viết hoặc chỉnh sửa theme, hãy sửa trực tiếp bản sao trong thư mục trên (hoặc build thẳng vào đó) rồi bấm **Tải lại** (`Cmd+R` trên macOS, `Ctrl+R` trên Windows và Linux). MessDesk đọc lại file mỗi lần tải trang, không cần build lại cả ứng dụng.
 
-A theme is CSS and nothing more: at most 2 MB, no `@import`, and no `url()` other than
-`data:` ones, so it can't load or send anything. Pictures, icons and fonts go inside the
-file as `data:` URLs. MessDesk refuses a file that breaks these rules.
+Theme thuần tuý chỉ là CSS: dung lượng tối đa 2 MB, không có `@import`, và không dùng `url()` ngoài dạng `data:` để không thể tải thêm hay gửi dữ liệu ra ngoài. Hình ảnh, icon và phông chữ phải nhúng trực tiếp vào file dưới dạng URL `data:`. MessDesk sẽ từ chối file nào vi phạm các quy tắc này.
 
-The file starts with a comment that names it:
+File theme bắt đầu bằng phần chú thích khai báo tên và bảng màu xem trước:
 
 ```css
 /* MessDesk theme
-   name: My theme
+   name: Theme của tôi
    preview: #f3f6f6 #ffffff #eef3f2 #0f8b7d #ffffff
 */
 ```
 
-`preview` is five colours for the theme's card in Settings: the bar at the left, the
-chat list, the chat, your messages, theirs. Add `mode: light` only if the theme has no
-dark colours: MessDesk then keeps Messenger light under it.
+`preview` gồm năm mã màu cho thẻ xem trước của theme trong Cài đặt: cột bên trái, danh sách chat, khung chat, tin nhắn của bạn, tin nhắn của người khác. Chỉ thêm `mode: light` nếu theme không có bảng màu tối: khi đó MessDesk sẽ giữ lớp Messenger nền dưới ở chế độ sáng.
 
-## Make one
+## Tự tạo theme
 
-**Your own colours** (Messenger's layout, new colours, rounder bubbles…): copy
-[`starter/starter.css`](starter/starter.css), change the tokens at the top, light and dark,
-and add it as above. Its comments say what each colour paints.
+**Đổi màu theo ý riêng** (giữ bố cục của Messenger, đổi màu mới, bo tròn bóng chat hơn…): sao chép [`starter/starter.css`](starter/starter.css), chỉnh các token màu sáng và tối ở đầu file, rồi thêm vào như hướng dẫn trên. Chú thích trong file giải thích từng biến tô màu cho phần nào.
 
-**A look like another app** (Discord, Slack, Telegram, the old messenger.com…): the repo
-has a skill for coding agents in
-[`.claude/skills/messdesk-theme/`](../.claude/skills/messdesk-theme/SKILL.md). Open the repo in
-Claude Code (or point another agent at that folder), say which app, and give it
-screenshots of that app, light and dark if you can. It works from the screenshots alone,
-or measures the real web app if you're logged in to it in Chrome. It writes the theme
-under `themes/<app>/` and tests it in MessDesk.
+**Mô phỏng giao diện ứng dụng khác** (Discord, Slack, Telegram, messenger.com cũ…): repo có sẵn skill cho coding agent trong [`.claude/skills/messdesk-theme/`](../.claude/skills/messdesk-theme/SKILL.md). Mở repo trong Claude Code (hoặc trỏ agent khác tới thư mục đó), nói tên ứng dụng và gửi kèm ảnh chụp màn hình của ứng dụng đó (cả sáng và tối nếu có). Agent có thể làm việc chỉ từ ảnh chụp, hoặc tự đo trên bản web thật nếu bạn đang đăng nhập ứng dụng đó trong Chrome. Nó sẽ tạo theme dưới `themes/<app>/` và kiểm tra trực tiếp trong MessDesk.
 
-What a theme can reach (MessDesk's marks on the page, Messenger's colour variables, the
-buttons it can draw and the ones MessDesk runs: `account`, `settings`, `chats`, `contacts`,
-`cloud`; the traps) is in [`hooks.md`](../.claude/skills/messdesk-theme/hooks.md).
+Danh sách những gì theme có thể tác động (các thuộc tính đánh dấu của MessDesk trên trang, biến màu của Messenger, các nút theme có thể vẽ và các hành động MessDesk chạy hộ: `account`, `settings`, `chats`, `contacts`, `cloud`; cùng các điểm cần tránh) nằm trong [`hooks.md`](../.claude/skills/messdesk-theme/hooks.md).
 
-## What's here
+## Cấu trúc thư mục `themes/`
 
-| Folder | What |
+| Thư mục | Nội dung |
 |---|---|
-| `starter/` | a small theme to copy: Messenger's layout in your colours |
-| `whatsapp/` | the WhatsApp theme's source: `whatsapp.src.css` with `{{…}}` placeholders, its icons, chat pattern and font, and `build.py` |
-| `teams/` | the Teams theme's source, the same way, plus Fluent Emoji (`emoji/`) and `NOTES.md` (what maps to what, what can't) |
-| `tools/` | colour picking from screenshots, probes for the debug app, demo screenshots ([README](tools/README.md)) |
+| `starter/` | Theme mẫu gọn nhẹ để sao chép: bố cục Messenger với bảng màu của bạn |
+| `whatsapp/` | Mã nguồn theme WhatsApp: `whatsapp.src.css` với các placeholder `{{…}}`, icon, hoạ tiết nền chat, phông chữ và script `build.py` |
+| `teams/` | Mã nguồn theme Teams theo cách tương tự, kèm Fluent Emoji (`emoji/`) và `NOTES.md` (ánh xạ từng thành phần và những điểm Messenger không có) |
+| `tools/` | Công cụ lấy màu từ ảnh chụp màn hình, probe cho bản debug, chụp ảnh demo ([README](tools/README.md)) |
 
-The built themes that ship with MessDesk are in `src-tauri/themes/`. Rebuild one with
-`python3 themes/whatsapp/build.py` (or `teams/`): with no argument it writes
-`src-tauri/themes/<name>.css`, byte for byte the same when nothing changed. Give it a
-path to build somewhere else, such as your data folder above. Zalo's theme has no source
-here: `src-tauri/themes/zalo.css` is edited by hand.
+Các theme đã build sẵn đi kèm MessDesk nằm trong `src-tauri/themes/`. Để build lại một theme, chạy `python3 themes/whatsapp/build.py` (hoặc `teams/`): nếu không truyền tham số, lệnh sẽ ghi ra `src-tauri/themes/<name>.css` (giống hệt từng byte nếu không có gì thay đổi). Có thể truyền đường dẫn đích để build thẳng ra nơi khác, chẳng hạn thư mục dữ liệu ở bảng trên. Riêng theme Zalo không có file nguồn ở đây: `src-tauri/themes/zalo.css` được chỉnh sửa trực tiếp bằng tay.
 
-A theme's measurements and reference screenshots (`themes/<app>/spec/`) are not
-committed: they come from someone's real account.
+Dữ liệu đo đạc và ảnh chụp màn hình tham chiếu của theme (`themes/<app>/spec/`) không được commit lên git vì chúng lấy từ tài khoản thật của người dùng.
 
-## Send a theme in
+## Gửi đóng góp theme
 
-Fork the repo, make the theme, and open a pull request with:
+Fork repo, tạo theme, và mở pull request kèm theo:
 
-- the source in `themes/<app>/` (plus `build.py` if it has placeholders), and the built
-  file in `src-tauri/themes/<app>.css`, under 2 MB;
-- the theme added to `BUILT_IN` in `src-tauri/src/themes.rs`, with `cargo test themes`
-  (in `src-tauri/`) passing;
-- screenshots of the theme in MessDesk, light and dark, showing only demo content or your
-  own test chats: no one else's names, pictures or messages;
-- where its icons, pictures and fonts come from, and their licences.
+- Mã nguồn trong `themes/<app>/` (cùng `build.py` nếu dùng placeholder), và file đã build ở `src-tauri/themes/<app>.css` dưới 2 MB;
+- Thêm theme vào `BUILT_IN` trong `src-tauri/src/themes.rs`, đảm bảo `cargo test themes` (chạy trong `src-tauri/`) vượt qua;
+- Ảnh chụp màn hình theme chạy trong MessDesk, cả chế độ sáng và tối, chỉ hiển thị nội dung demo hoặc đoạn chat thử nghiệm của riêng bạn: tuyệt đối không lộ tên, ảnh đại diện hay tin nhắn của người khác;
+- Nguồn gốc của các icon, hình ảnh, phông chữ đã dùng kèm giấy phép tương ứng.
 
-The maintainer takes care of the rest: the app icon that follows the theme, the website
-and the release. Don't bump the version.
+Người bảo trì sẽ lo các phần còn lại: icon ứng dụng đi theo theme, website và phát hành. Không tự tăng số phiên bản.
 
-## Licences
+## Giấy phép
 
-Roboto (in `whatsapp/`) is under the Apache License 2.0. Fluent Emoji (in `teams/emoji/`)
-is under the MIT licence, in `LICENSE-fluentui-emoji`. The WhatsApp, Teams and Zalo icons,
-logos and patterns belong to their owners and are there only to make those looks. For a
-new theme, prefer icons and fonts under an open licence (Fluent UI System Icons, Material
-Symbols, fonts under OFL or Apache), never bundle a font that isn't (Segoe UI, SF, a
-company's own), and say in the pull request where everything came from.
+Roboto (trong `whatsapp/`) dùng giấy phép Apache License 2.0. Fluent Emoji (trong `teams/emoji/`) dùng giấy phép MIT, đính kèm trong `LICENSE-fluentui-emoji`. Các icon, logo và hoạ tiết của WhatsApp, Teams và Zalo thuộc sở hữu của chủ quản tương ứng và chỉ dùng tại đây để tái hiện giao diện của chính các ứng dụng đó. Khi làm theme mới, hãy ưu tiên icon và phông chữ có giấy phép mở (Fluent UI System Icons, Material Symbols, phông chữ theo OFL hoặc Apache), không bao giờ đóng gói phông chữ độc quyền (Segoe UI, SF, hoặc phông riêng của doanh nghiệp), và ghi rõ nguồn gốc mọi tài nguyên trong pull request.

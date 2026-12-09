@@ -1,70 +1,66 @@
-# Teams theme: notes
+# Theme Teams: ghi chú
 
-Built 2026-11-02 from a `spec/` measured in the maintainer's account (teams.live.com/v2,
-Fluent UI v9 tokens; not in git: it holds screenshots of real chats). `teams.src.css` +
-`icons.json` + `emoji/emoji.css` (Fluent Emoji, MIT, from the emoji agent) →
-`python3 build.py` → `src-tauri/themes/teams.css` (429 KB, 338 KB of it emoji).
+Được dựng ngày 2026-11-02 từ `spec/` đo trên tài khoản của người bảo trì (`teams.live.com/v2`, các token Fluent UI v9; không đưa vào git vì chứa ảnh chụp đoạn chat thật). `teams.src.css` + `icons.json` + `emoji/emoji.css` (Fluent Emoji, MIT, từ agent emoji) → `python3 build.py` → `src-tauri/themes/teams.css` (429 KB, trong đó 338 KB là emoji).
 
-## What maps to what
+## Ánh xạ thành phần
 
-| Teams | Messenger / MessDesk hook | How |
+| Teams | Hook của Messenger / MessDesk | Cách thực hiện |
 |---|---|---|
-| Window #ebebeb / #0a0a0a | `html`, `body`, the nav's parent | `--tm-window` |
-| Title bar, 48px | `html[data-messdesk-chats]::before` (band, z-index 0), `--header-height: 48px` in the chats; the macOS drag strip made 48px with a hole for the search | the window buttons stay where macOS puts them |
-| Title-bar search box, centred | MessDesk's own `#messdesk-search-box` (`--messdesk-search-box: 1`), which focuses Messenger's field; that field stays in the list, folded until used (moving it with `position: fixed` looked right in snapshots but WebKit clipped it on screen) | 32px, 8px corners, 468px or less; "Search" over an English Facebook |
-| "…" (Settings and more) + avatar with presence, top right | `--messdesk-window-buttons: settings -53 8 32, account -12 8 32` (new inject.js hook), pictures in `body::before` | open MessDesk's Settings / account menu; hover = Teams' 70% white pill |
-| App bar, 68px: Teams' logo on top (the window buttons hold its title-bar row), Chat selected (gradient filled icon), Meet, People, Communities, Calendar, Activity | `[data-messdesk-list]` `padding-left: 68px`, `::before` (colour, hover cell), `::after` (one masked layer); `--messdesk-buttons` for hover | outline icons in #242424 (Teams' colorNeutralForeground1, measured), Copilot as Teams' colour picture (assets/copilot.png, rendered from Teams' own image, 48px); hovered: white slot, filled icon in the gradient, Teams' white tooltip with the app's name (`data-messdesk-hover`); they do nothing |
-| Sidebar toggle (title bar) | `sidebar` in `--messdesk-window-buttons`, `body::after` | folds the app bar away as Teams does (`data-messdesk-sidebar-collapsed`): no rail, logo, icons, badge or tooltips; the chat list starts at the window's edge |
-| Unread badge on Chat | `html[data-messdesk-unread]::after` | red counter at the icon's corner |
-| "Chat" title row (61px), its icons, a line | the row holding `#messdesk-account`, `h1`, `[data-messdesk-ui="list-menu"]` (more-horizontal-20: it opens Messenger's menu), `a[href="/messages/new/"]` (compose-20) | 18px/700 at 32px in; "Chat" over an English Facebook, Messenger's title otherwise |
-| Filter pills row (41px), a line | `[role="tab"]` and its row | 24px pills, #d1d1d1 line, 32px in; selected = brand fill |
-| Chat rows | `[role="row"] a[role="link"]` | 52px, 36px pictures (`zoom`), 14/12px type; the time on the name's line at the right (" · " hidden, gone while hovered); read rows grey (`:not(:has([role="button"]))` = no unread dot), selected white, hover 70% white + ring |
-| Chat card | `[role="main"]` | white, 10px corners, shadow8, 8px from the window edges |
-| Header | `chat-header`, `audio-call`, `video-call`, `info` | 20px bold name, 32px avatar; video before audio in brand purple (filled), divider, "more" for info |
-| Bubbles | `--chat-*` vars | 12px corners, 8/12 padding, 14/20 type; yours #e8ebfa / #2b2b40, theirs #f5f5f5 / #1f1f1f |
-| Sender name (groups) | `[data-scope="messages_table"] h4 span` | 12px #616161 |
-| Dates | `[data-scope="date_break"]` | plain 12px grey text |
-| Reactions | the pill under a bubble (structural) + Fluent Emoji | white pill, 1px #e0e0e0 line |
-| Seen | the reader's 14px picture (structural) | Teams' brand eye |
-| Composer | `composer`, `emoji`, `attach`, `more-actions`, like/`send` | 1px #e0e0e0 box, 6px corners, 2px brand line while focused; emoji, attach, +, │, send |
-| Quote card in the box (replying, link preview) | `composer-bar` + `composer` as one bordered box; the bar's content as Teams' card | #fafafa, 1px #f0f0f0, 4px corners, shadow2, 3px #c7c7c7 bar, 12px grey name line, 14px dark text, 20px X; dark #242424 / #3d3d3d / #757575 (bar UNMEASURED) |
-| Hover actions card | Messenger's react / reply / more (by icon) + MessDesk's quick reactions (`--messdesk-quick-reactions`) | above the message (theirs from its start, yours ending at its end), white, 8px corners, shadow16: 👍 ❤️ 😆 😮, add-reaction, divider, reply, more |
-| Tooltips | `[role="tooltip"]` | white card (dark in dark), 12px text, 4px corners, drop shadow; not inverted |
-| Menus | `[role="menu"]` (not reactions) | 4px corners, shadow16, 32px items #424242, grey hover, no arrow |
-| Focus ring | `--focus-ring-*` | Fluent's 2px black (white in dark) |
-| Font | font stack | Teams' own stack, nothing bundled |
+| Cửa sổ #ebebeb / #0a0a0a | `html`, `body`, phần tử cha của nav | `--tm-window` |
+| Thanh tiêu đề, 48px | `html[data-messdesk-chats]::before` (dải nền, z-index 0), `--header-height: 48px` trong giao diện chat; dải kéo trên macOS cao 48px và chừa khoảng trống cho ô tìm kiếm | các nút cửa sổ giữ nguyên tại vị trí macOS đặt |
+| Ô tìm kiếm trên thanh tiêu đề, căn giữa | `#messdesk-search-box` của riêng MessDesk (`--messdesk-search-box: 1`), chuyển focus vào ô nhập của Messenger; ô gốc vẫn ở trong danh sách nhưng gập lại cho đến khi dùng (dùng `position: fixed` nhìn ổn trên ảnh chụp nhưng WebKit cắt mất trên màn hình thật) | cao 32px, bo góc 8px, rộng tối đa 468px; hiện chữ "Search" khi Facebook dùng tiếng Anh |
+| Nút "…" (Settings and more) + ảnh đại diện kèm trạng thái, góc trên phải | `--messdesk-window-buttons: settings -53 8 32, account -12 8 32` (hook mới trong `inject.js`), ảnh vẽ trên `body::before` | mở Cài đặt / menu tài khoản của MessDesk; khi rê chuột = viên thuốc trắng 70% kiểu Teams |
+| Thanh ứng dụng, 68px: logo Teams ở trên cùng (các nút cửa sổ giữ hàng tiêu đề của nó), Chat đang chọn (icon tô chuyển sắc), Meet, People, Communities, Calendar, Activity | `[data-messdesk-list]` `padding-left: 68px`, `::before` (màu nền, ô khi rê chuột), `::after` (một lớp mask); `--messdesk-buttons` cho hiệu ứng hover | icon nét mảnh màu #242424 (`colorNeutralForeground1` của Teams, đã đo), Copilot dùng ảnh màu của Teams (`assets/copilot.png`, xuất từ chính ảnh của Teams, 48px); khi rê chuột: nền trắng, icon tô chuyển sắc, tooltip nền trắng kèm tên mục của Teams (`data-messdesk-hover`); các nút phụ không thực thi hành động |
+| Nút bật/tắt thanh bên (thanh tiêu đề) | `sidebar` trong `--messdesk-window-buttons`, `body::after` | gập hẳn thanh ứng dụng như Teams (`data-messdesk-sidebar-collapsed`): ẩn dải cột, logo, icon, badge và tooltip; danh sách chat bắt đầu ngay từ mép cửa sổ |
+| Badge chưa đọc trên Chat | `html[data-messdesk-unread]::after` | bộ đếm màu đỏ ở góc icon |
+| Hàng tiêu đề "Chat" (61px), các icon, đường kẻ dưới | hàng chứa `#messdesk-account`, `h1`, `[data-messdesk-ui="list-menu"]` (`more-horizontal-20`: mở menu của Messenger), `a[href="/messages/new/"]` (`compose-20`) | chữ 18px/700 cách lề 32px; hiện "Chat" khi Facebook dùng tiếng Anh, ngôn ngữ khác giữ tiêu đề của Messenger |
+| Hàng thẻ lọc (41px), đường kẻ dưới | `[role="tab"]` và hàng chứa nó | viên thuốc 24px, đường kẻ #d1d1d1, cách lề 32px; thẻ đang chọn tô màu thương hiệu |
+| Hàng đoạn chat | `[role="row"] a[role="link"]` | cao 52px, ảnh đại diện 36px (`zoom`), chữ 14/12px; thời gian nằm bên phải cùng hàng với tên (ẩn dấu " · ", biến mất khi rê chuột); đoạn đã đọc nền xám (`:not(:has([role="button"]))` = không có chấm chưa đọc), đang chọn nền trắng, rê chuột trắng 70% + viền |
+| Thẻ khung chat | `[role="main"]` | nền trắng, bo góc 10px, `shadow8`, cách mép cửa sổ 8px |
+| Tiêu đề đoạn chat | `chat-header`, `audio-call`, `video-call`, `info` | tên đậm 20px, ảnh đại diện 32px; nút video đứng trước nút gọi thoại với màu tím thương hiệu (tô đặc), vạch ngăn, icon "more" cho nút thông tin |
+| Bong bóng tin nhắn | các biến `--chat-*` | bo góc 12px, padding 8/12, chữ 14/20; tin của bạn #e8ebfa / #2b2b40, của họ #f5f5f5 / #1f1f1f |
+| Tên người gửi (trong nhóm) | `[data-scope="messages_table"] h4 span` | 12px #616161 |
+| Mốc ngày | `[data-scope="date_break"]` | chữ xám 12px đơn giản |
+| Biểu tượng cảm xúc (reactions) | viên thuốc dưới bong bóng (theo cấu trúc DOM) + Fluent Emoji | viên thuốc trắng, viền 1px #e0e0e0 |
+| Đã xem (seen) | ảnh nhỏ 14px của người đọc (theo cấu trúc DOM) | icon con mắt màu thương hiệu Teams |
+| Ô soạn tin | `composer`, `emoji`, `attach`, `more-actions`, like/`send` | hộp viền 1px #e0e0e0, bo góc 6px, gạch chân 2px màu thương hiệu khi focus; emoji, đính kèm, +, │, gửi |
+| Thẻ trích dẫn trong ô nhập (trả lời, xem trước link) | gộp `composer-bar` + `composer` thành một hộp có viền; nội dung bên trong bar định dạng như thẻ Teams | #fafafa, viền 1px #f0f0f0, bo góc 4px, `shadow2`, vạch trái 3px #c7c7c7, dòng tên xám 12px, chữ tối 14px, nút X 20px; nền tối #242424 / #3d3d3d / #757575 (thanh bar nền tối chưa đo được trực tiếp) |
+| Thẻ thao tác khi rê chuột | nút react / reply / more của Messenger (nhận diện qua icon) + nút thả cảm xúc nhanh của MessDesk (`--messdesk-quick-reactions`) | nằm phía trên tin nhắn (tin của họ canh từ đầu tin, tin của bạn kết thúc ở cuối tin), nền trắng, bo góc 8px, `shadow16`: 👍 ❤️ 😆 😮, thêm cảm xúc, vạch ngăn, trả lời, thêm |
+| Tooltip | `[role="tooltip"]` | thẻ trắng (nền tối ở chế độ tối), chữ 12px, bo góc 4px, đổ bóng; không đảo màu |
+| Menu | `[role="menu"]` (trừ bảng chọn cảm xúc) | bo góc 4px, `shadow16`, mục cao 32px màu #424242, rê chuột nền xám, không mũi tên |
+| Vòng focus | `--focus-ring-*` | nét 2px màu đen kiểu Fluent (trắng ở chế độ tối) |
+| Phông chữ | bộ font stack | dùng font stack của chính Teams, không đóng gói kèm file font |
 
-## What Messenger can't have
+## Những thứ Messenger không có
 
-- The title bar's sidebar toggle and Teams logo (no such controls; the window buttons sit there on macOS).
-- Names above every incoming message group in 1:1 chats, section headers (Favorites / Chats), "Last read" line, hover-only timestamps: Messenger doesn't render them.
-- The hover card's pencil (edit) on your messages: Messenger's own actions are react, reply, more; editing stays in "more". Theirs sit from the message's start, not ending at its end as in Teams. The hover time is Messenger's tooltip, not Teams' plain text.
-- Words ("Chat", "Search", "Type a message") only over an English Facebook; other languages keep Messenger's own.
-- The Chat / Files / Photos tabs: left out (the "Chat" label would be English-only and do nothing).
-- Typing indicator (Teams' animated balls): no mark and can't be triggered without typing; it keeps Messenger's dots in the bubble colours.
-- Teams' account card at the avatar: MessDesk's native menu opens instead.
-- Calls keep Facebook's look (call windows get no theme).
+- Nút gập thanh bên trên thanh tiêu đề và logo Teams ở góc đó (không có nút điều khiển tương ứng; trên macOS vị trí đó dành cho các nút cửa sổ).
+- Tên người gửi phía trên mỗi cụm tin nhắn đến trong chat 1:1, tiêu đề phân nhóm (Favorites / Chats), vạch "Last read", dấu thời gian chỉ hiện khi rê chuột: Messenger không render các phần tử này.
+- Icon cây bút (sửa tin nhắn) trên thẻ thao tác khi rê chuột vào tin nhắn của bạn: thao tác gốc của Messenger chỉ có cảm xúc, trả lời, thêm; tính năng sửa vẫn nằm trong mục "thêm". Thẻ thao tác tin của bạn nằm canh từ đầu bong bóng chứ không kết thúc ở đuôi bong bóng như Teams. Dấu giờ khi rê chuột dùng tooltip của Messenger thay vì chữ phẳng của Teams.
+- Chữ thay thế ("Chat", "Search", "Type a message") chỉ áp dụng khi Facebook dùng tiếng Anh; các ngôn ngữ khác giữ nguyên chữ của Messenger.
+- Các tab Chat / Files / Photos: bỏ qua (nhãn "Chat" sẽ chỉ có tiếng Anh và không bấm chuyển gì được).
+- Chỉ báo đang nhập (các chấm bi động kiểu Teams): không có dấu hiệu đánh dấu riêng và không thể kích hoạt để đo khi không gõ; giữ nguyên dấu chấm của Messenger nhưng tô theo màu bong bóng.
+- Thẻ tài khoản của Teams khi bấm ảnh đại diện: thay vào đó sẽ mở menu native của MessDesk.
+- Cửa sổ cuộc gọi giữ nguyên giao diện của Facebook (cửa sổ cuộc gọi không nhận theme).
 
-## Known differences from Teams
+## Khác biệt đã biết so với Teams
 
-- Messenger's "All" tab is always selected, so one purple pill shows; Teams shows none selected.
-- Search results stay in the list (Messenger's typeahead panel), not in a popup under the box; while searching, Messenger's back button sits left of the box. The box is Teams' CSS fallback width (468px, less on narrow windows), not its JS-computed one.
-- The send arrow on an empty box is a picture (no clicks), in #424242 as Teams'; with text it's Messenger's send in brand purple (Teams' "has text" state is UNMEASURED).
-- Composer box is 48px tall (Teams 46); chat header 57px (Teams 61).
-- Reaction pills stay where Messenger puts them (bottom corner of the bubble), not under its start.
-- Group chats show one eye per reader picture.
-- Unread badge colour/size: UNMEASURED in Teams (no badge on screen); Fluent's danger counter used.
-- The premium diamond isn't on the bar; the avatar is 28px in a 32px button (Teams: 40px). The app names in the tooltips are Teams' English ones.
-- On macOS the band drags the window except over the search box and the two buttons.
-- The list is at least 348px (68 bar + 280, Teams' minimum); Messenger's own minimum was 300.
-- Scroll fps with the theme 52 vs 57 without (one 2 s run each, same chat).
+- Thẻ "All" của Messenger luôn ở trạng thái được chọn, nên luôn có một viên thuốc tím nổi bật; Teams không làm nổi sẵn thẻ nào.
+- Kết quả tìm kiếm hiện ngay trong danh sách (bảng gợi ý của Messenger), không bật popup bên dưới ô tìm kiếm; khi đang tìm, nút quay lại của Messenger nằm bên trái ô tìm kiếm. Chiều rộng ô tìm kiếm dùng giá trị CSS dự phòng của Teams (468px, hẹp hơn trên cửa sổ nhỏ), không dùng giá trị tính bằng JS.
+- Mũi tên gửi khi ô soạn tin trống chỉ là hình ảnh vẽ (không bấm được), màu #424242 giống Teams; khi có chữ, nó là nút gửi của Messenger tô màu tím thương hiệu (trạng thái "có chữ" của Teams chưa đo được trực tiếp).
+- Ô soạn tin cao 48px (Teams là 46px); tiêu đề đoạn chat cao 57px (Teams là 61px).
+- Viên thuốc cảm xúc vẫn nằm tại chỗ Messenger đặt (góc dưới bong bóng), không nằm ngay dưới mép đầu bong bóng.
+- Chat nhóm hiện một icon con mắt cho từng ảnh đại diện người đã xem.
+- Màu và kích thước badge chưa đọc: chưa đo được trong Teams (không có badge trên màn hình lúc đo); đang dùng bộ đếm cảnh báo (danger counter) chuẩn Fluent.
+- Không có biểu tượng kim cương cao cấp trên thanh ứng dụng; ảnh đại diện cỡ 28px nằm trong nút 32px (Teams là 40px). Tên các mục trong tooltip giữ nguyên tiếng Anh của Teams.
+- Trên macOS, dải nền phía trên dùng để kéo cửa sổ, trừ vùng ô tìm kiếm và hai nút bên phải.
+- Danh sách chat rộng tối thiểu 348px (68px thanh ứng dụng + 280px, mức tối thiểu của Teams); mức tối thiểu gốc của Messenger là 300px.
+- Tốc độ cuộn đạt 52 fps khi bật theme so với 57 fps khi tắt (đo mỗi lượt 2 giây, cùng một đoạn chat).
 
-## inject.js hooks this theme added
+## Các hook `inject.js` mà theme này bổ sung
 
-- `data-messdesk-hover` / `data-messdesk-window-hover`: the lit theme button's name (round 5), for Teams' app-bar tooltips.
-- `sidebar` window button + `data-messdesk-sidebar-collapsed` (round 6; was `list`, folding the chat list), and `data-messdesk-reacted` after a quick reaction (the lead, round 4); tested with a 👍 on one of your own messages, then taken back.
-- `--messdesk-quick-reactions` (round 3): emoji buttons in a message's hover actions that pick that emoji in Messenger's picker; tested end to end once (a 👍 on one of your own messages, then taken back).
-- `--messdesk-search-box` (the lead, round 3): MessDesk's own search box, which the theme puts in the band.
-- `--messdesk-window-buttons` (round 2): theme buttons anywhere in the window, like
-  `--messdesk-buttons` but on `:root` and in window px; in the skill's hooks.md.
-- Messenger's own thumbs-up is marked `like` (1537252), so no workaround here.
+- `data-messdesk-hover` / `data-messdesk-window-hover`: tên nút theme đang sáng (vòng 5), phục vụ tooltip trên thanh ứng dụng của Teams.
+- Nút cửa sổ `sidebar` + `data-messdesk-sidebar-collapsed` (vòng 6; trước đây là `list`, gập danh sách chat), và `data-messdesk-reacted` sau khi thả cảm xúc nhanh (nhóm trưởng, vòng 4); đã test bằng cách thả 👍 vào một tin nhắn của chính mình rồi gỡ lại.
+- `--messdesk-quick-reactions` (vòng 3): các nút emoji trong thanh thao tác khi rê chuột vào tin nhắn, tự chọn emoji tương ứng trong bảng chọn của Messenger; đã test thông suốt một lần (thả 👍 vào một tin nhắn của chính mình rồi gỡ lại).
+- `--messdesk-search-box` (nhóm trưởng, vòng 3): ô tìm kiếm riêng của MessDesk mà theme đặt lên dải tiêu đề.
+- `--messdesk-window-buttons` (vòng 2): các nút của theme đặt ở bất kỳ đâu trên cửa sổ, tương tự `--messdesk-buttons` nhưng khai báo trên `:root` và tính theo px cửa sổ; đã ghi trong `hooks.md` của skill.
+- Nút thích (ngón tay cái) gốc của Messenger đã được đánh dấu là `like` (1537252), nên không cần đường vòng ở đây.
