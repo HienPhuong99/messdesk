@@ -322,7 +322,7 @@
   <h2 data-i18n="appLock">App Lock</h2>
   <div class="group">
     <div class="row">
-      <span class="label"><span data-i18n="lockPassword">Password</span>
+      <span class="label"><span data-i18n="lockPassword">PIN</span>
         <span class="hint" id="lock-state"></span>
       </span>
       <span class="controls">
@@ -333,8 +333,8 @@
     <form class="row" id="lock-form" hidden>
       <span class="label fields">
         <input type="password" id="lock-current" autocomplete="current-password">
-        <input type="password" id="lock-new" autocomplete="new-password">
-        <input type="password" id="lock-confirm" autocomplete="new-password">
+        <input type="password" id="lock-new" autocomplete="new-password" inputmode="numeric" maxlength="4">
+        <input type="password" id="lock-confirm" autocomplete="new-password" inputmode="numeric" maxlength="4">
         <span class="hint warning" id="lock-error" role="alert"></span>
       </span>
       <span class="controls">
@@ -511,7 +511,7 @@
     on: 'Bật',
     minutes15: '15 phút',
     appLock: 'Khoá ứng dụng',
-    lockPassword: 'Mật khẩu',
+    lockPassword: 'Mã khoá',
     cancel: 'Huỷ',
     autoLock: 'Tự khoá sau',
     autoLockHint: 'Khi không dùng MessDesk trong khoảng thời gian này.',
@@ -659,8 +659,8 @@
     const on = lockStatus.enabled;
     lockEl('lock-state').textContent = on
       ? say('On. Asked when MessDesk starts and after the time below.', 'Đang bật. Hỏi khi mở MessDesk và sau thời gian bên dưới.')
-      : say('Off. Set one to lock MessDesk like a phone screen.', 'Đang tắt. Đặt mật khẩu để khoá MessDesk như màn hình điện thoại.');
-    lockEl('lock-set').textContent = on ? say('Change…', 'Đổi…') : say('Set Password…', 'Đặt mật khẩu…');
+      : say('Off. Set a 4-digit PIN to lock MessDesk like a phone screen.', 'Đang tắt. Đặt mã 4 số để khoá MessDesk như màn hình điện thoại.');
+    lockEl('lock-set').textContent = on ? say('Change…', 'Đổi…') : say('Set PIN…', 'Đặt mã khoá…');
     lockEl('lock-off').textContent = say('Turn Off…', 'Tắt…');
     lockEl('lock-off').hidden = !on;
     for (const id of ['lock-timeout-row', 'lock-now-row']) lockEl(id).classList.toggle('disabled', !on);
@@ -679,9 +679,9 @@
     if (!mode) return;
     const fields = { current: mode !== 'set', new: mode !== 'off', confirm: mode !== 'off' };
     for (const [name, shown] of Object.entries(fields)) lockEl(`lock-${name}`).hidden = !shown;
-    lockEl('lock-current').placeholder = say('Current password', 'Mật khẩu hiện tại');
-    lockEl('lock-new').placeholder = say('New password (4+ characters)', 'Mật khẩu mới (từ 4 ký tự)');
-    lockEl('lock-confirm').placeholder = say('New password again', 'Nhập lại mật khẩu mới');
+    lockEl('lock-current').placeholder = lockStatus?.pin ? say('Current PIN', 'Mã khoá hiện tại') : say('Current password', 'Mật khẩu hiện tại');
+    lockEl('lock-new').placeholder = say('New PIN (4 digits)', 'Mã khoá mới (4 chữ số)');
+    lockEl('lock-confirm').placeholder = say('New PIN again', 'Nhập lại mã khoá mới');
     lockEl('lock-save').textContent = mode === 'off' ? say('Turn Off', 'Tắt khoá') : say('Save', 'Lưu');
   }
   function openLockForm(mode) {
@@ -698,7 +698,7 @@
     const current = lockEl('lock-current').value;
     const password = lockEl('lock-new').value;
     if (lockMode !== 'off' && password !== lockEl('lock-confirm').value) {
-      lockEl('lock-error').textContent = say("The new passwords don't match.", 'Hai mật khẩu mới không khớp.');
+      lockEl('lock-error').textContent = say("The new PINs don't match.", 'Hai mã khoá mới không khớp.');
       return;
     }
     lockEl('lock-save').disabled = true;

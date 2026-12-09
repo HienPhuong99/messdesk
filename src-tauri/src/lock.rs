@@ -37,7 +37,8 @@ use crate::{
 pub const LOCK_WINDOW: &str = "lock";
 const ITERATIONS: u32 = 210_000;
 const DEFAULT_TIMEOUT_SECS: u64 = 300;
-const MIN_PASSWORD_CHARS: usize = 4;
+/// The password is a PIN of this many digits, typed into one box per digit.
+const PIN_DIGITS: usize = 4;
 /// Wrong passwords allowed before each try has to wait.
 const FREE_TRIES: u32 = 5;
 
@@ -57,6 +58,10 @@ struct Secret {
     failures: u32,
     #[serde(default)]
     retry_at: u64,
+    /// Set as a PIN: lock.html asks for it in one box per digit. Passwords
+    /// set before PINs keep the single field, so they still open MessDesk.
+    #[serde(default)]
+    pin: bool,
 }
 
 struct Inner {
@@ -78,6 +83,7 @@ pub struct LockState(Mutex<Inner>);
 #[serde(rename_all = "camelCase")]
 pub struct LockStatus {
     enabled: bool,
+    pin: bool,
     timeout_secs: u64,
 }
 
@@ -334,7 +340,11 @@ fn ensure_lock_window<R: Runtime>(app: &AppHandle<R>, focus: bool) {
         let lang = i18n::current(app);
         let builder = WebviewWindowBuilder::new(app, LOCK_WINDOW, WebviewUrl::App("lock.html".into()))
             .title(settings::current(app).app_name())
-            .initialization_script(format!("window.__messdeskLang = {};", serde_json::json!(lang)))
+            .initialization_script(format!(
+                "window.__messdeskLang = {}; window.__messdeskPin = {};",
+                serde_json::json!(lang),
+                inner(app).secret.as_ref().is_some_and(|secret| secret.pin),
+            ))
             .inner_size(380.0, 440.0)
             .resizable(false)
             .maximizable(false)
@@ -430,6 +440,7 @@ async fn check<R: Runtime>(app: &AppHandle<R>, password: String) -> Result<(), S
     saved?;
     Err(match wait_after(next.failures) {
         Some(wait) => wait_message(lang, wait.as_secs()),
+        None if next.pin => pick(lang, "Wrong PIN.", "Sai mã khoá.").into(),
         None => pick(lang, "Wrong password.", "Sai mật khẩu.").into(),
     })
 }
@@ -460,6 +471,7 @@ fn broken_secret() -> Secret {
         timeout_secs: DEFAULT_TIMEOUT_SECS,
         failures: 0,
         retry_at: 0,
+        pin: false,
     }
 }
 
@@ -475,7 +487,12 @@ fn new_secret(password: &str, timeout_secs: u64) -> Secret {
         timeout_secs,
         failures: 0,
         retry_at: 0,
+        pin: is_pin(password),
     }
+}
+
+fn is_pin(password: &str) -> bool {
+    password.len() == PIN_DIGITS && password.bytes().all(|b| b.is_ascii_digit())
 }
 
 fn verify(secret: &Secret, password: &str) -> bool {
@@ -594,6 +611,7 @@ pub fn lock_status<R: Runtime>(app: AppHandle<R>) -> LockStatus {
     let inner = inner(&app);
     LockStatus {
         enabled: inner.secret.is_some(),
+        pin: inner.secret.as_ref().is_some_and(|secret| secret.pin),
         timeout_secs: inner.secret.as_ref().map_or(DEFAULT_TIMEOUT_SECS, |secret| secret.timeout_secs),
     }
 }
@@ -601,8 +619,8 @@ pub fn lock_status<R: Runtime>(app: AppHandle<R>) -> LockStatus {
 /// Sets the password, or changes it: then the current one is asked first.
 #[tauri::command]
 pub async fn set_lock_password<R: Runtime>(app: AppHandle<R>, current: String, password: String) -> Result<LockStatus, String> {
-    if password.chars().count() < MIN_PASSWORD_CHARS {
-        return Err(pick(i18n::current(&app), "Use at least 4 characters.", "Mật khẩu cần ít nhất 4 ký tự.").into());
+    if !is_pin(&password) {
+        return Err(pick(i18n::current(&app), "Use 4 digits.", "Mã khoá cần đúng 4 chữ số.").into());
     }
     check(&app, current).await?;
     let timeout = inner(&app).secret.as_ref().map_or(DEFAULT_TIMEOUT_SECS, |secret| secret.timeout_secs);
@@ -657,6 +675,9 @@ mod tests {
         let saved: Secret = serde_json::from_slice(&serde_json::to_vec(&secret).unwrap()).unwrap();
         assert!(verify(&saved, "1234"));
         assert_eq!(saved.timeout_secs, 60);
+        assert!(saved.pin, "4 digits are asked in 4 boxes");
+        assert!(!new_secret("12a4", 60).pin);
+        assert!(!new_secret("12345", 60).pin);
     }
 
     #[test]
@@ -664,7 +685,7 @@ mod tests {
         assert!(!verify(&broken_secret(), ""));
         assert!(!verify(&broken_secret(), "1234"));
         let old: Secret = serde_json::from_str(r#"{"salt":"","hash":"","iterations":1,"timeoutSecs":30}"#).unwrap();
-        assert_eq!((old.failures, old.retry_at), (0, 0));
+        assert_eq!((old.failures, old.retry_at, old.pin), (0, 0, false));
     }
 
     #[test]

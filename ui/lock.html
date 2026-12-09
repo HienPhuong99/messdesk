@@ -59,6 +59,33 @@
   button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
   button.link { background: none; border: none; color: var(--accent); padding: 2px; }
   button:disabled { opacity: 0.6; cursor: default; }
+  /* PIN: one real input laid over a box per digit, so typing, deleting,
+     pasting and screen readers work as in any field. */
+  .pin { position: relative; display: flex; justify-content: center; gap: 10px; margin: 4px 0; }
+  .pin span {
+    width: 46px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--control);
+    border: 1px solid var(--control-border);
+    border-radius: 8px;
+    transition: border-color 0.12s, box-shadow 0.12s;
+  }
+  .pin span.filled::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--text); }
+  .pin:focus-within span.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .pin.wrong span { border-color: var(--error); }
+  .pin input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: none;
+    opacity: 0;
+    cursor: text;
+  }
   #error { min-height: 20px; margin: 0; color: var(--error); font-size: 12.5px; }
   .hint { margin: 0; color: var(--muted); font-size: 12.5px; }
 </style>
@@ -70,7 +97,11 @@
   <h1 id="title">MessDesk is locked</h1>
 
   <form id="unlock">
-    <input id="password" type="password" autocomplete="current-password" autofocus aria-label="Password" placeholder="Password">
+    <div class="pin" id="pin-boxes" hidden>
+      <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <input id="password" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password" hidden>
     <button class="primary" type="submit" id="open">Unlock</button>
     <p id="error" role="alert"></p>
     <button class="link" type="button" id="forgot">Forgot password?</button>
@@ -90,10 +121,16 @@
   const $ = (id) => document.getElementById(id);
   document.documentElement.lang = lang;
   $('title').textContent = say('MessDesk is locked', 'MessDesk đang khoá');
+  // A PIN is asked in its boxes; a password set before PINs, in its field.
+  const usesPin = window.__messdeskPin === true;
+  const field = usesPin ? $('pin') : $('password');
+  (usesPin ? $('pin-boxes') : $('password')).hidden = false;
+  field.focus();
+  $('pin').setAttribute('aria-label', say('PIN', 'Mã khoá'));
   $('password').placeholder = say('Password', 'Mật khẩu');
   $('password').setAttribute('aria-label', say('Password', 'Mật khẩu'));
   $('open').textContent = say('Unlock', 'Mở khoá');
-  $('forgot').textContent = say('Forgot password?', 'Quên mật khẩu?');
+  $('forgot').textContent = usesPin ? say('Forgot PIN?', 'Quên mã khoá?') : say('Forgot password?', 'Quên mật khẩu?');
   $('forget-hint').textContent = say(
     "MessDesk will sign out of Facebook and clear the chats saved on this computer, then turn the lock off. You'll sign in again with your Facebook password.",
     'MessDesk sẽ đăng xuất Facebook và xoá dữ liệu chat lưu trên máy này, rồi tắt khoá. Bạn sẽ đăng nhập lại bằng mật khẩu Facebook.'
@@ -101,24 +138,54 @@
   $('forget-yes').textContent = say('Sign out and remove lock', 'Đăng xuất và gỡ khoá');
   $('forget-no').textContent = say('Back', 'Quay lại');
 
+  const boxes = [...document.querySelectorAll('#pin-boxes span')];
+  const drawPin = () => {
+    const typed = $('pin').value.length;
+    boxes.forEach((box, i) => {
+      box.classList.toggle('filled', i < typed);
+      box.classList.toggle('current', i === Math.min(typed, boxes.length - 1));
+    });
+  };
+  $('pin').addEventListener('input', () => {
+    $('pin').value = $('pin').value.replace(/\D/g, '').slice(0, boxes.length);
+    $('pin-boxes').classList.remove('wrong');
+    drawPin();
+    if ($('pin').value.length === boxes.length) $('unlock').requestSubmit();
+  });
+  // Keep the caret at the end: the boxes fill left to right.
+  for (const type of ['focus', 'click', 'keyup', 'select']) {
+    $('pin').addEventListener(type, () => $('pin').setSelectionRange(9, 9));
+  }
+  drawPin();
+
+  let checking = false;
   $('unlock').addEventListener('submit', async (event) => {
     event.preventDefault();
-    const password = $('password').value;
-    if (!password) return;
+    const password = field.value;
+    if (!password || checking) return;
+    checking = true;
     $('open').disabled = true;
     try {
       await invoke('unlock', { password });
     } catch (err) {
       $('error').textContent = String(err);
-      $('password').select();
+      if (usesPin) {
+        $('pin').value = '';
+        $('pin-boxes').classList.add('wrong');
+        drawPin();
+      } else {
+        field.select();
+      }
     } finally {
+      checking = false;
       $('open').disabled = false;
+      field.focus();
     }
   });
   const showForget = (shown) => {
     $('unlock').hidden = shown;
     $('forget').hidden = !shown;
-    (shown ? $('forget-no') : $('password')).focus();
+    (shown ? $('forget-no') : field).focus();
   };
   $('forgot').addEventListener('click', () => showForget(true));
   $('forget-no').addEventListener('click', () => showForget(false));

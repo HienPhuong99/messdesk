@@ -137,7 +137,7 @@ Bấm **`⌘/`** (hoặc **`Ctrl+/`** trên Windows và Linux) trong app để x
 | `⌘⇧H` | Về danh sách chat |
 | `⌘+` / `⌘−` / `⌘0` | Phóng to / thu nhỏ / về cỡ mặc định |
 | `⌘,` | Mở Cài đặt |
-| `⌘L` | Khoá MessDesk ngay (cần đặt mật khẩu ở Cài đặt › Khoá ứng dụng) |
+| `⌘L` | Khoá MessDesk ngay (cần đặt mã khoá ở Cài đặt › Khoá ứng dụng) |
 | `⌘R` | Tải lại Messenger khi bị đơ |
 | `F11` (Windows / Linux) | Toàn màn hình |
 | `⌘/` | Xem tất cả phím tắt |
@@ -171,7 +171,7 @@ Mở bằng nút **Cài đặt** ở cuối cột trái, hoặc bấm `⌘,` / `
 | Thông báo › Hiện người gửi và nội dung | Tắt đi thì thông báo chỉ ghi "Tin nhắn mới", tiện khi ở văn phòng |
 | Quyền riêng tư › Ẩn trạng thái đang nhập | Người khác không thấy "đang nhập…" khi bạn soạn tin |
 | Quyền riêng tư › Che thông tin nhạy cảm | Che tên, nội dung và ảnh, dùng khi chụp hoặc chia sẻ màn hình |
-| Khoá ứng dụng › Mật khẩu | Khoá MessDesk như màn hình điện thoại: hỏi mật khẩu khi mở app và sau một lúc không dùng (Tự khoá sau: 30 giây đến 1 giờ). Khoá ngay bằng `⌘L` / `Ctrl+L` hoặc menu ở khay hệ thống. Khi khoá, thông báo chỉ ghi "Tin nhắn mới". Quên mật khẩu thì MessDesk đăng xuất Facebook và gỡ khoá |
+| Khoá ứng dụng › Mã khoá | Khoá MessDesk như màn hình điện thoại: hỏi mã 4 số (nhập vào 4 ô) khi mở app và sau một lúc không dùng (Tự khoá sau: 30 giây đến 1 giờ). Khoá ngay bằng `⌘L` / `Ctrl+L` hoặc menu ở khay hệ thống. Khi khoá, thông báo chỉ ghi "Tin nhắn mới". Mật khẩu đặt từ bản cũ vẫn dùng được cho tới khi đổi. Quên mã thì MessDesk đăng xuất Facebook và gỡ khoá |
 | Khoá ứng dụng › Xoá thông báo khi khoá chủ động / khi tự khoá | Khi khoá, gỡ các thông báo đã hiện (có tên người gửi và nội dung) khỏi danh sách thông báo của Windows/macOS, để người khác không đọc được ở đó. Bật sẵn cả hai |
 | Giao diện › Theme | Zalo, WhatsApp, Teams, hoặc giao diện Messenger gốc, mỗi loại có bản sáng và tối |
 | Giao diện › Chế độ tối | Sáng, tối, hoặc Tự động theo hệ thống |
