@@ -413,12 +413,15 @@ async fn check<R: Runtime>(app: &AppHandle<R>, password: String) -> Result<(), S
     };
     let had_failures = secret.failures > 0;
     let mut next = secret.clone();
+    let typed_pin = is_pin(&password);
     let right = tauri::async_runtime::spawn_blocking(move || verify(&secret, &password))
         .await
         .unwrap_or(false);
+    let mut learned_pin = false;
     if right {
         next.failures = 0;
         next.retry_at = 0;
+        learned_pin = learn_pin(&mut next, typed_pin);
     } else {
         next.failures += 1;
         next.retry_at = wait_after(next.failures).map_or(0, |wait| unix_now() + wait.as_secs());
@@ -426,7 +429,7 @@ async fn check<R: Runtime>(app: &AppHandle<R>, password: String) -> Result<(), S
     // Saved before answering, so quitting doesn't skip the wait. Never over a
     // lock.json that couldn't be read: that would replace the real password
     // with none, for good.
-    let saved = if is_broken(&next) || (right && !had_failures) { Ok(()) } else { store(app, Some(&next)) };
+    let saved = if is_broken(&next) || (right && !had_failures && !learned_pin) { Ok(()) } else { store(app, Some(&next)) };
     {
         let mut inner = inner(app);
         inner.checking = false;
@@ -489,6 +492,14 @@ fn new_secret(password: &str, timeout_secs: u64) -> Secret {
         retry_at: 0,
         pin: is_pin(password),
     }
+}
+
+/// A password set before PINs that turns out to be 4 digits is asked in the
+/// boxes from then on: known only once it has been typed right.
+fn learn_pin(secret: &mut Secret, typed_pin: bool) -> bool {
+    let learned = typed_pin && !secret.pin;
+    secret.pin |= learned;
+    learned
 }
 
 fn is_pin(password: &str) -> bool {
@@ -686,6 +697,16 @@ mod tests {
         assert!(!verify(&broken_secret(), "1234"));
         let old: Secret = serde_json::from_str(r#"{"salt":"","hash":"","iterations":1,"timeoutSecs":30}"#).unwrap();
         assert_eq!((old.failures, old.retry_at, old.pin), (0, 0, false));
+    }
+
+    #[test]
+    fn an_old_password_of_4_digits_becomes_a_pin() {
+        let mut old: Secret = serde_json::from_str(r#"{"salt":"","hash":"","iterations":1,"timeoutSecs":30}"#).unwrap();
+        assert!(!learn_pin(&mut old, false), "a longer password stays one field");
+        assert!(!old.pin);
+        assert!(learn_pin(&mut old, true), "saved once");
+        assert!(old.pin);
+        assert!(!learn_pin(&mut old, true), "already a PIN: nothing to save");
     }
 
     #[test]
